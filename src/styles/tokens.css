@@ -1,0 +1,15 @@
+:root {
+  --void: #090a0c;
+  --graphite: #15171b;
+  --steel: #24272d;
+  --chalk: #f3f4f5;
+  --muted: #a5a9b0;
+  --disabled: #6b6f77;
+  --lime: #b7f34d;
+  --violet: #9b7bff;
+  --violet-light: #c3b0ff;
+  --coral: #f05f71;
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  color-scheme: dark;
+}
