@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Encerrar treino</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#F3F4F5;font-family:Inter,system-ui,sans-serif;box-sizing:border-box;background:radial-gradient(90% 38% at 50% 100%,rgba(183,243,77,.12),transparent 65%),#090A0C">
+<div style="padding:16px 16px 0;opacity:.35" aria-hidden="true">
+<div style="height:52px;display:flex;align-items:center;justify-content:center"><span style="height:40px;border-radius:20px;background:#000;border:1px solid rgba(255,255,255,.12);padding:0 16px;display:flex;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700">32:14</span></div>
+<div style="margin-top:36px;display:flex;justify-content:center"><svg width="220" height="220" viewBox="0 0 220 220"><g fill="none" stroke-width="16" stroke-linecap="round" transform="rotate(-90 110 110)"><circle cx="110" cy="110" r="90" stroke="#24272D"/><circle cx="110" cy="110" r="90" stroke="#B7F34D" stroke-dasharray="130 435.6"/></g></svg></div>
+</div>
+<div style="position:absolute;inset:0;background:rgba(9,10,12,.6)"></div>
+<div role="dialog" aria-labelledby="enc-t" style="position:absolute;left:8px;right:8px;bottom:8px;border-radius:32px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#1E2025,#141619);box-shadow:0 -12px 48px rgba(0,0,0,.6);padding:12px 20px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="align-self:center;width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)"></div>
+<div><div id="enc-t" style="font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:28px;font-weight:700">Encerrar o treino?</div><div style="font-size:14px;line-height:21px;color:#C9CCD1;margin-top:4px">Você fez 3 de 5 exercícios em 32 min. O que foi feito fica salvo.</div></div>
+<div style="display:flex;gap:8px"><div style="flex:1;border-radius:18px;background:rgba(183,243,77,.12);border:1px solid rgba(183,243,77,.35);padding:10px 12px"><div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">11</div><div style="font-size:12px;color:#C9CCD1">séries feitas</div></div><div style="flex:1;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:10px 12px"><div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">7</div><div style="font-size:12px;color:#C9CCD1">séries restantes</div></div></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<button style="height:56px;border-radius:28px;border:0;background:#B7F34D;color:#090A0C;font-size:16px;font-weight:700;box-shadow:0 8px 28px rgba(183,243,77,.35)">Encerrar e salvar</button>
+<button style="height:52px;border-radius:26px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F3F4F5;font-size:14px;font-weight:600">Pausar e continuar depois</button>
+<button style="height:52px;border-radius:26px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F3F4F5;font-size:14px;font-weight:600">Voltar ao treino</button>
+<button style="height:48px;border:0;background:transparent;color:#F05F71;font-size:14px;font-weight:600">Descartar este treino</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

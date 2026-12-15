@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Privacidade</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(90% 36% at 0% 0%,rgba(183,243,77,.14),transparent 62%),radial-gradient(70% 30% at 100% 100%,rgba(240,95,113,.10),transparent 65%),#090A0C;color:#F3F4F5;font-family:Inter,system-ui,sans-serif;box-sizing:border-box;padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:12px;height:48px">
+<button aria-label="Voltar" style="width:48px;height:48px;margin-left:-8px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F4F5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div style="font-family:'Space Grotesk',sans-serif;font-size:28px;line-height:34px;font-weight:700">Privacidade</div>
+</div>
+<div style="font-size:13px;line-height:18px;color:#A5A9B0">Você decide o que o AFTERSTEP guarda. Desligar corta o uso na hora; apagar os dados é um passo separado.</div>
+<div style="border-radius:28px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);padding:4px 16px">
+<div style="display:flex;align-items:center;gap:12px;height:64px;border-bottom:1px solid rgba(255,255,255,.07)"><div style="flex:1"><div style="font-size:14px;line-height:20px;font-weight:600">Dados de saúde</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Treino e check-ins, para montar sua ficha</div></div>
+<button role="switch" aria-checked="true" aria-label="Dados de saúde" style="position:relative;flex:none;width:88px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(90deg,#101216 20%,rgba(183,243,77,.45));padding:0;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)"><span style="position:absolute;left:12px;top:14px;font-size:12px;line-height:16px;font-weight:700;color:#F3F4F5">ON</span><span style="position:absolute;right:4px;top:4px;width:40px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(255,255,255,.75) 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(145deg,rgba(255,255,255,.45),rgba(183,243,77,.55));box-shadow:0 0 18px rgba(183,243,77,.6)"></span></button></div>
+<div style="display:flex;align-items:center;gap:12px;height:64px;border-bottom:1px solid rgba(255,255,255,.07)"><div style="flex:1"><div style="font-size:14px;line-height:20px;font-weight:600">Medidas corporais</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Peso, medidas e avaliações</div></div>
+<button role="switch" aria-checked="true" aria-label="Medidas corporais" style="position:relative;flex:none;width:88px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(90deg,#101216 20%,rgba(183,243,77,.45));padding:0;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)"><span style="position:absolute;left:12px;top:14px;font-size:12px;line-height:16px;font-weight:700;color:#F3F4F5">ON</span><span style="position:absolute;right:4px;top:4px;width:40px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(255,255,255,.75) 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(145deg,rgba(255,255,255,.45),rgba(183,243,77,.55));box-shadow:0 0 18px rgba(183,243,77,.6)"></span></button></div>
+<div style="display:flex;align-items:center;gap:12px;height:64px;border-bottom:1px solid rgba(255,255,255,.07)"><div style="flex:1"><div style="font-size:14px;line-height:20px;font-weight:600">Nutrição</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Alimentos, metas e água</div></div>
+<button role="switch" aria-checked="false" aria-label="Nutrição" style="position:relative;flex:none;width:88px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:#15171B;padding:0;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)"><span style="position:absolute;right:12px;top:14px;font-size:12px;line-height:16px;font-weight:700;color:#A5A9B0">OFF</span><span style="position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.3);background:radial-gradient(circle,rgba(255,255,255,.5) 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08))"></span></button></div>
+<div style="display:flex;align-items:center;gap:12px;height:64px;border-bottom:1px solid rgba(255,255,255,.07)"><div style="flex:1"><div style="font-size:14px;line-height:20px;font-weight:600">Fotos de progresso</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Só para você, em área privada</div></div>
+<button role="switch" aria-checked="false" aria-label="Fotos de progresso" style="position:relative;flex:none;width:88px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:#15171B;padding:0;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)"><span style="position:absolute;right:12px;top:14px;font-size:12px;line-height:16px;font-weight:700;color:#A5A9B0">OFF</span><span style="position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.3);background:radial-gradient(circle,rgba(255,255,255,.5) 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08))"></span></button></div>
+<div style="display:flex;align-items:center;gap:12px;height:64px;border-bottom:1px solid rgba(255,255,255,.07)"><div style="flex:1"><div style="font-size:14px;line-height:20px;font-weight:600">Aprendizado do app</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Aprender com seus treinos neste aparelho</div></div>
+<button role="switch" aria-checked="true" aria-label="Aprendizado do app" style="position:relative;flex:none;width:88px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(90deg,#101216 20%,rgba(183,243,77,.45));padding:0;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)"><span style="position:absolute;left:12px;top:14px;font-size:12px;line-height:16px;font-weight:700;color:#F3F4F5">ON</span><span style="position:absolute;right:4px;top:4px;width:40px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(255,255,255,.75) 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(145deg,rgba(255,255,255,.45),rgba(183,243,77,.55));box-shadow:0 0 18px rgba(183,243,77,.6)"></span></button></div>
+<div style="display:flex;align-items:center;gap:12px;height:64px"><div style="flex:1"><div style="font-size:14px;line-height:20px;font-weight:600">Estatísticas de uso</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Contagens anônimas para melhorar o app</div></div>
+<button role="switch" aria-checked="false" aria-label="Estatísticas de uso" style="position:relative;flex:none;width:88px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:#15171B;padding:0;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)"><span style="position:absolute;right:12px;top:14px;font-size:12px;line-height:16px;font-weight:700;color:#A5A9B0">OFF</span><span style="position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.3);background:radial-gradient(circle,rgba(255,255,255,.5) 1px,transparent 1.6px) 0 0/7px 7px,linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08))"></span></button></div>
+</div>
+<div style="font-size:12px;line-height:16px;color:#A5A9B0;padding:0 4px">Body Scan por foto não está disponível nesta versão.</div>
+<div style="flex:1"></div>
+<button style="height:52px;border-radius:26px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F3F4F5;font-size:14px;font-weight:600">Apagar o que o app aprendeu</button>
+<button style="height:52px;border-radius:26px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F3F4F5;font-size:14px;font-weight:600">Exportar meus dados</button>
+<button style="height:52px;border-radius:26px;border:1px solid rgba(240,95,113,.6);background:rgba(240,95,113,.08);color:#F05F71;font-size:14px;font-weight:600">Excluir minha conta</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

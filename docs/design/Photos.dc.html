@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fotos de progresso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#F3F4F5;font-family:Inter,system-ui,sans-serif;box-sizing:border-box;background:radial-gradient(90% 36% at 0% 0%,rgba(155,123,255,.22),transparent 62%),#090A0C">
+<div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:12px;height:52px"><button aria-label="Voltar" style="flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F4F5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div style="font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:32px;font-weight:700">Fotos de progresso</div></div>
+<div style="border-radius:22px;border:1px solid rgba(195,176,255,.4);background:rgba(155,123,255,.1);padding:12px 14px;display:flex;gap:10px;align-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C3B0FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div style="font-size:13px;line-height:19px;color:#E4DCFF">Só você vê estas fotos. Elas ficam em área privada e você pode apagar todas quando quiser.</div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="height:196px;border-radius:24px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(120% 90% at 50% 0%,rgba(155,123,255,.35),transparent 70%),#17181C;position:relative;overflow:hidden"><svg width="100%" height="140" viewBox="0 0 160 140" aria-hidden="true" style="position:absolute;top:12px;left:0"><circle cx="80" cy="42" r="16" fill="rgba(255,255,255,.14)"/><path d="M44 130c0-26 16-44 36-44s36 18 36 44z" fill="rgba(255,255,255,.14)"/></svg><div style="position:absolute;left:12px;right:12px;bottom:10px"><div style="font-size:13px;font-weight:600">Frente</div><div style="font-size:12px;color:#C9CCD1">12 dez</div></div></div><div style="height:196px;border-radius:24px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(120% 90% at 50% 0%,rgba(72,201,222,.3),transparent 70%),#17181C;position:relative;overflow:hidden"><svg width="100%" height="140" viewBox="0 0 160 140" aria-hidden="true" style="position:absolute;top:12px;left:0"><circle cx="80" cy="42" r="16" fill="rgba(255,255,255,.14)"/><path d="M44 130c0-26 16-44 36-44s36 18 36 44z" fill="rgba(255,255,255,.14)"/></svg><div style="position:absolute;left:12px;right:12px;bottom:10px"><div style="font-size:13px;font-weight:600">Lado</div><div style="font-size:12px;color:#C9CCD1">12 dez</div></div></div>
+<div style="height:196px;border-radius:24px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(120% 90% at 50% 0%,rgba(155,123,255,.2),transparent 70%),#17181C;position:relative;overflow:hidden"><svg width="100%" height="140" viewBox="0 0 160 140" aria-hidden="true" style="position:absolute;top:12px;left:0"><circle cx="80" cy="42" r="16" fill="rgba(255,255,255,.14)"/><path d="M44 130c0-26 16-44 36-44s36 18 36 44z" fill="rgba(255,255,255,.14)"/></svg><div style="position:absolute;left:12px;right:12px;bottom:10px"><div style="font-size:13px;font-weight:600">Frente</div><div style="font-size:12px;color:#C9CCD1">14 nov</div></div></div>
+<button aria-label="Adicionar foto" style="height:196px;border-radius:24px;border:1.5px dashed rgba(255,255,255,.3);background:transparent;color:#F3F4F5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:600"><span style="width:48px;height:48px;border-radius:50%;border:2px solid #C3B0FF;display:flex;align-items:center;justify-content:center;color:#C3B0FF;font-size:26px;box-shadow:0 0 18px rgba(155,123,255,.5)">+</span>Nova foto</button>
+</div>
+</div>
+<div style="position:absolute;left:16px;right:16px;bottom:20px;display:flex;flex-direction:column;gap:10px"><button style="height:56px;border-radius:28px;border:0;background:#C3B0FF;color:#090A0C;font-size:16px;font-weight:700;box-shadow:0 8px 28px rgba(155,123,255,.4)">Comparar 12 dez com 14 nov</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

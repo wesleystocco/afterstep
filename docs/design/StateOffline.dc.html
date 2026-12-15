@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estado offline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#F3F4F5;font-family:Inter,system-ui,sans-serif;box-sizing:border-box;background:radial-gradient(90% 38% at 100% 0%,rgba(183,243,77,.12),transparent 62%),#090A0C">
+<div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:12px">
+<div style="height:52px;display:flex;align-items:center;padding:0 4px"><div style="font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:36px;font-weight:700">Hoje</div></div>
+<div role="status" style="border-radius:24px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF9C55" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M2 8.8a15 15 0 0 1 4-2.3M22 8.8a15 15 0 0 0-9.5-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3-2.2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>
+<div><div style="font-size:14px;line-height:20px;font-weight:600">Você está sem internet</div><div style="font-size:13px;line-height:19px;color:#C9CCD1">Treinos e check-ins continuam sendo salvos neste aparelho e são enviados quando a conexão voltar.</div></div>
+</div>
+<div style="border-radius:28px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(70% 100% at 100% 0%,rgba(183,243,77,.24),transparent 70%),linear-gradient(160deg,#1B1E23,#101216);padding:18px;box-sizing:border-box;position:relative;height:124px">
+<div style="font-size:11px;line-height:14px;font-weight:600;letter-spacing:.1em;color:#B7F34D">TREINO DE HOJE</div>
+<div style="font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:36px;font-weight:700;margin-top:4px">Upper A</div>
+<div style="font-size:13px;line-height:18px;color:#A5A9B0">Disponível sem internet</div>
+<button aria-label="Começar treino Upper A" style="position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:0;background:#B7F34D;box-shadow:0 8px 24px rgba(183,243,77,.4);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="#090A0C" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0"><span style="font-size:14px;font-weight:600">Aguardando envio</span><span style="font-size:12px;color:#A5A9B0">3 itens</span></div>
+<div style="height:60px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:12px;padding:0 14px"><div style="flex:1"><div style="font-size:14px;line-height:18px;font-weight:600">Treino Lower A</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Ontem, 7 séries</div></div><span style="height:26px;border-radius:13px;padding:0 10px;display:flex;align-items:center;font-size:11px;font-weight:600;color:#FF9C55;border:1px solid #FF9C55">No aparelho</span></div>
+<div style="height:60px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:12px;padding:0 14px"><div style="flex:1"><div style="font-size:14px;line-height:18px;font-weight:600">Check-in</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Hoje, 08:10</div></div><span style="height:26px;border-radius:13px;padding:0 10px;display:flex;align-items:center;font-size:11px;font-weight:600;color:#FF9C55;border:1px solid #FF9C55">No aparelho</span></div>
+<div style="height:60px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:12px;padding:0 14px"><div style="flex:1"><div style="font-size:14px;line-height:18px;font-weight:600">Água 500 ml</div><div style="font-size:12px;line-height:16px;color:#A5A9B0">Hoje, 10:32</div></div><span style="height:26px;border-radius:13px;padding:0 10px;display:flex;align-items:center;font-size:11px;font-weight:600;color:#FF9C55;border:1px solid #FF9C55">No aparelho</span></div>
+<div style="font-size:12px;line-height:18px;color:#A5A9B0;padding:4px 4px 0">A busca de alimentos novos fica indisponível até a conexão voltar; os que você já usou aparecem normalmente.</div>
+</div>
+<div style="position:absolute;left:8px;right:8px;bottom:16px;height:68px;border-radius:34px;background:rgba(30,32,38,.78);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+<button aria-label="HOME" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+<button aria-label="TRAIN" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></button>
+<button aria-label="Adicionar: série, refeição ou água" style="width:48px;height:48px;border-radius:50%;border:4px solid #B7F34D;background:#090A0C;margin-top:-18px;box-shadow:0 0 22px rgba(183,243,77,.55);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B7F34D" stroke-width="2.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button aria-label="BODY" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><path d="M7 21v-6a5 5 0 0 1 10 0v6"/></svg></button>
+<div style="height:44px;border-radius:22px;background:rgba(183,243,77,.14);border:1px solid rgba(183,243,77,.5);box-shadow:0 0 16px rgba(183,243,77,.25);display:flex;align-items:center;gap:6px;padding:0 10px;color:#B7F34D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B7F34D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-3-3-8-1-8 4 0 5 4 9 8 9s8-4 8-9c0-5-5-7-8-4zM12 7V3"/></svg><span style="font-size:11px;line-height:14px;font-weight:600">HOME</span></div>
+<button aria-label="EVOLUTION" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

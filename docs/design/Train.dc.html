@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TRAIN plano semanal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(90% 38% at 100% 0%,rgba(183,243,77,.16),transparent 62%),radial-gradient(70% 30% at 0% 80%,rgba(155,123,255,.08),transparent 65%),#090A0C;color:#F3F4F5;font-family:Inter,system-ui,sans-serif;box-sizing:border-box">
+<div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 4px">
+<div style="font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:36px;font-weight:700">Treino</div>
+<button style="height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#F3F4F5;font-size:13px;font-weight:600;padding:0 16px">+ Nova ficha</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px" role="list" aria-label="Plano da semana">
+<div role="listitem" aria-label="Segunda: Upper A concluído" style="height:80px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0"><span style="font-size:11px;line-height:14px;color:#A5A9B0">Seg</span><span style="width:28px;height:28px;border-radius:50%;background:#B7F34D;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#090A0C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-size:10px;line-height:12px;color:#A5A9B0">Up A</span></div>
+<div role="listitem" aria-label="Terça, hoje: Upper A" style="height:80px;border-radius:24px;background:rgba(183,243,77,.14);border:2px solid #B7F34D;box-shadow:0 0 18px rgba(183,243,77,.35);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9px 0"><span style="font-size:11px;line-height:14px;font-weight:600;color:#B7F34D">Ter</span><span style="width:28px;height:28px;border-radius:50%;border:2px solid #B7F34D;box-sizing:border-box"></span><span style="font-size:10px;line-height:12px;font-weight:600">Up A</span></div>
+<div role="listitem" aria-label="Quarta: Lower A" style="height:80px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0"><span style="font-size:11px;line-height:14px;color:#A5A9B0">Qua</span><span style="width:28px;height:28px;border-radius:50%;border:1px solid #6B6F77;box-sizing:border-box"></span><span style="font-size:10px;line-height:12px;color:#A5A9B0">Low A</span></div>
+<div role="listitem" aria-label="Quinta: descanso" style="height:80px;border-radius:24px;border:1px dashed rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0"><span style="font-size:11px;line-height:14px;color:#A5A9B0">Qui</span><span style="width:28px;height:28px"></span><span style="font-size:10px;line-height:12px;color:#A5A9B0">descanso</span></div>
+<div role="listitem" aria-label="Sexta: Upper B" style="height:80px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0"><span style="font-size:11px;line-height:14px;color:#A5A9B0">Sex</span><span style="width:28px;height:28px;border-radius:50%;border:1px solid #6B6F77;box-sizing:border-box"></span><span style="font-size:10px;line-height:12px;color:#A5A9B0">Up B</span></div>
+<div role="listitem" aria-label="Sábado: descanso" style="height:80px;border-radius:24px;border:1px dashed rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0"><span style="font-size:11px;line-height:14px;color:#A5A9B0">Sáb</span><span style="width:28px;height:28px"></span><span style="font-size:10px;line-height:12px;color:#A5A9B0">descanso</span></div>
+<div role="listitem" aria-label="Domingo: descanso" style="height:80px;border-radius:24px;border:1px dashed rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0"><span style="font-size:11px;line-height:14px;color:#A5A9B0">Dom</span><span style="width:28px;height:28px"></span><span style="font-size:10px;line-height:12px;color:#A5A9B0">descanso</span></div>
+</div>
+<div style="position:relative;height:132px;border-radius:28px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(70% 100% at 100% 0%,rgba(183,243,77,.28),transparent 70%),linear-gradient(160deg,#1B1E23,#101216);padding:18px;box-sizing:border-box">
+<div style="font-size:11px;line-height:14px;font-weight:600;letter-spacing:.1em;color:#B7F34D">HOJE · TERÇA</div>
+<div style="font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:36px;font-weight:700;margin-top:4px">Upper A</div>
+<div style="font-size:13px;line-height:18px;color:#A5A9B0">5 exercícios · 18 séries · ~50 min</div>
+<button aria-label="Começar treino Upper A" style="position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:0;background:#B7F34D;box-shadow:0 8px 24px rgba(183,243,77,.4);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="#090A0C" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px"><span style="font-size:14px;font-weight:600">Minhas fichas</span><button style="height:44px;border:0;background:transparent;color:#A5A9B0;font-size:13px;font-weight:600;padding:0 4px">Ver todas</button></div>
+<div style="display:flex;gap:12px;margin:-8px -16px 0 0">
+<div style="flex:none;width:156px;height:132px;border-radius:24px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(120% 100% at 100% 100%,rgba(183,243,77,.42),transparent 62%),#17181C;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between"><div style="font-family:'Space Grotesk',sans-serif;font-size:20px;line-height:26px;font-weight:700">Upper A</div><div style="font-size:12px;line-height:16px;color:#C9CCD1">Peito, costas<br>5 ex · 50 min<br><span style="color:#F3F4F5">regras</span></div></div>
+<div style="flex:none;width:156px;height:132px;border-radius:24px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(120% 100% at 100% 100%,rgba(72,201,222,.45),transparent 62%),#17181C;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between"><div style="font-family:'Space Grotesk',sans-serif;font-size:20px;line-height:26px;font-weight:700">Lower A</div><div style="font-size:12px;line-height:16px;color:#C9CCD1">Pernas, glúteos<br>6 ex · 55 min<br><span style="color:#F3F4F5">regras</span></div></div>
+<div style="flex:none;width:156px;height:132px;border-radius:24px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(120% 100% at 100% 100%,rgba(155,123,255,.5),transparent 62%),#17181C;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between"><div style="font-family:'Space Grotesk',sans-serif;font-size:20px;line-height:26px;font-weight:700">Upper B</div><div style="font-size:12px;line-height:16px;color:#C9CCD1">Ombros, braços<br>5 ex · 45 min<br><span style="color:#F3F4F5">manual</span></div></div>
+</div>
+</div>
+<div style="position:absolute;left:8px;right:8px;bottom:16px;height:68px;border-radius:34px;background:rgba(30,32,38,.78);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+<button aria-label="HOME" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+<div style="height:44px;border-radius:22px;background:rgba(183,243,77,.14);border:1px solid rgba(183,243,77,.5);box-shadow:0 0 16px rgba(183,243,77,.25);display:flex;align-items:center;gap:6px;padding:0 10px;color:#B7F34D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B7F34D" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><span style="font-size:11px;line-height:14px;font-weight:600">TRAIN</span></div>
+<button aria-label="Adicionar: série, refeição ou água" style="width:48px;height:48px;border-radius:50%;border:4px solid #B7F34D;background:#090A0C;margin-top:-18px;box-shadow:0 0 22px rgba(183,243,77,.55);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B7F34D" stroke-width="2.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button aria-label="BODY" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><path d="M7 21v-6a5 5 0 0 1 10 0v6"/></svg></button>
+<button aria-label="NUTRITION" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-3-3-8-1-8 4 0 5 4 9 8 9s8-4 8-9c0-5-5-7-8-4zM12 7V3"/></svg></button>
+<button aria-label="EVOLUTION" style="width:48px;height:48px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A5A9B0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

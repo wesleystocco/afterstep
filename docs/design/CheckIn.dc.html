@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Check-in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#F3F4F5;font-family:Inter,system-ui,sans-serif;box-sizing:border-box;background:radial-gradient(90% 36% at 100% 0%,rgba(183,243,77,.18),transparent 62%),#090A0C">
+<div style="padding:16px 16px 0;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px;height:52px"><button aria-label="Voltar" style="flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F3F4F5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div style="font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:32px;font-weight:700">Check-in</div></div>
+<div><div style="font-family:'Space Grotesk',sans-serif;font-size:28px;line-height:34px;font-weight:700">Como você está hoje?</div><div style="font-size:13px;line-height:19px;color:#A5A9B0;margin-top:4px">Leva cerca de 20 segundos. Você pode pular qualquer pergunta.</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:600">Sono</div><div role="radiogroup" aria-label="Sono" style="display:flex;gap:4px;height:52px;border-radius:26px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:4px;box-sizing:border-box"><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Ruim</button><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Regular</button><button role="radio" aria-checked="true" style="flex:1;border-radius:22px;border:0;background:#B7F34D;color:#090A0C;font-size:12px;font-weight:700;padding:0;box-shadow:0 0 16px rgba(183,243,77,.5)">Bom</button><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Ótimo</button></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:600">Energia</div><div role="radiogroup" aria-label="Energia" style="display:flex;gap:4px;height:52px;border-radius:26px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:4px;box-sizing:border-box"><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Baixa</button><button role="radio" aria-checked="true" style="flex:1;border-radius:22px;border:0;background:#B7F34D;color:#090A0C;font-size:12px;font-weight:700;padding:0;box-shadow:0 0 16px rgba(183,243,77,.5)">Média</button><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Alta</button></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:600">Dor muscular</div><div role="radiogroup" aria-label="Dor muscular" style="display:flex;gap:4px;height:52px;border-radius:26px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:4px;box-sizing:border-box"><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Nenhuma</button><button role="radio" aria-checked="true" style="flex:1;border-radius:22px;border:0;background:#B7F34D;color:#090A0C;font-size:12px;font-weight:700;padding:0;box-shadow:0 0 16px rgba(183,243,77,.5)">Leve</button><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Forte</button></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:14px;font-weight:600">Humor</div><div role="radiogroup" aria-label="Humor" style="display:flex;gap:4px;height:52px;border-radius:26px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:4px;box-sizing:border-box"><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Baixo</button><button role="radio" aria-checked="false" style="flex:1;border-radius:22px;border:0;background:transparent;color:#F3F4F5;font-size:12px;font-weight:600;padding:0;">Ok</button><button role="radio" aria-checked="true" style="flex:1;border-radius:22px;border:0;background:#B7F34D;color:#090A0C;font-size:12px;font-weight:700;padding:0;box-shadow:0 0 16px rgba(183,243,77,.5)">Bom</button></div></div>
+<div style="font-size:12px;line-height:18px;color:#A5A9B0">O Coach usa estas respostas só para sugerir a carga do dia. Nada aqui é avaliação de saúde.</div>
+</div>
+<div style="position:absolute;left:16px;right:16px;bottom:20px;display:flex;flex-direction:column;gap:10px"><button style="height:56px;border-radius:28px;border:0;background:#B7F34D;color:#090A0C;font-size:16px;font-weight:700;box-shadow:0 8px 28px rgba(183,243,77,.4)">Concluir check-in</button><button style="height:48px;border:0;background:transparent;color:#C9CCD1;font-size:14px;font-weight:600">Pular hoje</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
