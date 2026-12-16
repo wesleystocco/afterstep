@@ -1,0 +1,11 @@
+.picker { position: fixed; inset: 0; z-index: 40; background: var(--void); display: flex; flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) 16px 16px; max-width: 430px; margin: 0 auto; }
+.picker__bar { display: flex; gap: 8px; align-items: center; }
+.picker__close { background: none; border: 0; color: var(--lime); font-weight: 600; }
+.picker__chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; flex: none; }
+.chip { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--graphite);
+  border: 1px solid rgba(243, 244, 245, 0.1); font-size: 14px; }
+.chip--on { background: var(--lime); color: var(--void); border-color: var(--lime); }
+.picker__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.picker__item { width: 100%; display: grid; gap: 2px; text-align: left; padding: 14px 4px; background: none; border: 0;
+  border-bottom: 1px solid rgba(243, 244, 245, 0.06); }

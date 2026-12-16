@@ -9,6 +9,9 @@ import { OnboardingGate } from './profile/OnboardingGate';
 import { SyncProvider } from './sync/SyncProvider';
 import { AppLayout } from './ui/AppLayout';
 import { Screen } from './ui/Screen';
+import { Ficha } from './train/Ficha';
+import { FichaEdit } from './train/FichaEdit';
+import { Train } from './train/Train';
 
 const placeholder = (title: string) => (
   <Screen title={title}>
@@ -40,7 +43,10 @@ export const routes: RouteObject[] = [
                 element: <AppLayout />,
                 children: [
                   { path: '/', element: placeholder('Home') },
-                  { path: '/treino', element: placeholder('Treino') },
+                  { path: '/treino', element: <Train /> },
+                  { path: '/treino/nova', element: <FichaEdit /> },
+                  { path: '/treino/ficha/:id', element: <Ficha /> },
+                  { path: '/treino/ficha/:id/editar', element: <FichaEdit /> },
                   { path: '/perfil', element: placeholder('Perfil') },
                 ],
               },
