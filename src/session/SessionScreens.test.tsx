@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { db, resetLocalData, setMeta } from '../db/local';
 import { saveRow } from '../db/repo';
 import { defaultConsent, saveProfile } from '../profile/profile';
+import { Finish } from './Finish';
 import { finishSession, logSet, startSession } from './session';
 import { SessionScreen } from './SessionScreen';
 import { SummaryScreen } from './SummaryScreen';
@@ -13,6 +14,7 @@ const at = (path: string) => render(
     <Routes>
       <Route path="/sessao/:id" element={<SessionScreen />} />
       <Route path="/sessao/:id/resumo" element={<SummaryScreen />} />
+      <Route path="/sessao/:id/encerrar" element={<Finish />} />
       <Route path="*" element={null} />
     </Routes>
     <Where />
@@ -83,5 +85,33 @@ describe('Resumo do treino', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Concluir' }));
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/'));
     expect((await db.workout_sessions.get(id))?.rating).toBe(4);
+  });
+});
+
+describe('Encerrar treino', () => {
+  it('shows the progress ring and numbers so far, and ending saves and opens the summary', async () => {
+    const id = await plan();
+    await logSet({ sessionId: id, exerciseId: 'e1', setIndex: 0, loadText: '60', repsText: '10', rir: 2 });
+    at(`/sessao/${id}/encerrar`);
+    expect(await screen.findByRole('heading', { name: 'Encerrar o treino?' })).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'Séries feitas' }).getAttribute('aria-valuenow')).toBe('25');
+    const nums = screen.getByRole('list', { name: 'Treino até agora' });
+    expect(within(nums).getByText('1 de 2')).toBeTruthy();
+    expect(within(nums).getByText('3')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Encerrar e salvar' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(`/sessao/${id}/resumo`));
+    expect((await db.workout_sessions.get(id))?.status).toBe('finished');
+  });
+
+  it('discarding asks first, then deletes the workout and goes home', async () => {
+    const id = await plan();
+    at(`/sessao/${id}/encerrar`);
+    fireEvent.click(await screen.findByRole('button', { name: 'Descartar este treino' }));
+    expect(await screen.findByRole('heading', { name: 'Descartar este treino?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Descartar este treino' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Descartar' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/'));
+    expect((await db.workout_sessions.get(id))?.status).toBe('discarded');
   });
 });

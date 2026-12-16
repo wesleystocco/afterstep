@@ -68,3 +68,36 @@
 .ficha__actions { margin-top: 20px; }
 .ficha__actions .btn--cta { padding: 0 8px 0 24px; box-shadow: var(--glow-lime); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Editar ficha: cartão de vidro com nome e dia, exercícios com botões − e +, botão de adicionar tracejado. */
+.ficha-edit__spacer { width: 44px; flex: none; }
+.ficha-edit__card { display: grid; gap: 14px; margin-bottom: 18px; }
+.ficha-edit__days { display: grid; gap: 8px; }
+.week--seg { margin: 0; gap: 4px; }
+.week__pick { min-height: 44px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05);
+  color: var(--muted); font-size: 12px; font-weight: 600; transition: background var(--dur), color var(--dur), box-shadow var(--dur), transform var(--dur) var(--ease-out); }
+.week__pick:active { transform: scale(0.95); }
+.week__pick--on { background: var(--lime); border-color: var(--lime); color: var(--void); box-shadow: 0 0 18px rgba(183, 243, 77, 0.35); }
+.ficha-edit__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.edit-ex { padding: 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: rise 360ms var(--ease-out) both; }
+.edit-ex__head { display: flex; align-items: center; gap: 8px; }
+.edit-ex__head .ficha__ex strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edit-ex__remove:hover { color: var(--coral); }
+.edit-ex__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.num-step { display: grid; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(0, 0, 0, 0.22); }
+.num-step__label { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+.num-step__row { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 4px; }
+.num-step__row button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.06);
+  font-size: 20px; line-height: 1; transition: background var(--dur), transform var(--dur) var(--ease-out); }
+.num-step__row button:hover:not(:disabled) { background: rgba(183, 243, 77, 0.16); }
+.num-step__row button:active:not(:disabled) { transform: scale(0.92); }
+.num-step__row button:disabled { opacity: 0.3; cursor: default; }
+.num-step output { text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ficha-edit__add { width: 100%; min-height: 56px; margin-top: 10px; border-radius: 20px; border: 1.5px dashed rgba(183, 243, 77, 0.45); background: rgba(183, 243, 77, 0.06);
+  color: var(--lime); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background var(--dur), border-color var(--dur), transform var(--dur) var(--ease-out); }
+.ficha-edit__add:hover { background: rgba(183, 243, 77, 0.12); border-color: var(--lime); }
+.ficha-edit__add:active { transform: scale(0.98); }
+.ficha-edit__actions { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); display: grid; gap: 8px; margin-top: 20px; z-index: 2; }
+.ficha-edit__actions .btn--cta { width: 100%; box-shadow: var(--glow-lime); }

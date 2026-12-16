@@ -99,3 +99,23 @@
   .app-shell .session, .app-shell .summary { max-width: 720px; }
   .app-shell .session__name { font-size: 36px; line-height: 40px; }
 }
+
+/* Encerrar treino: anel com o quanto foi feito, números até agora e ações em ordem de peso. */
+.finish__head { margin-bottom: 14px; justify-content: space-between; }
+.finish__head .icon-btn { text-decoration: none; }
+.finish__spacer { width: 44px; flex: none; }
+.finish__name { flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finish__hero { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 26px 20px; margin: 0 0 14px; }
+.finish__hero .screen__title { margin: 6px 0 0; }
+.finish__hero .form-note { margin: 0; max-width: 30ch; }
+.finish__confirm { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 28px 20px; margin: 8px 0 16px; }
+.finish__confirm .screen__title { margin: 0; }
+.finish__confirm p { margin: 0; color: var(--muted); line-height: 22px; max-width: 34ch; }
+.finish__badge { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; animation: done-pop 600ms var(--ease-out) both; }
+.finish__badge--danger { color: var(--coral); background: rgba(255, 107, 107, 0.14); box-shadow: 0 0 0 8px rgba(255, 107, 107, 0.06), 0 10px 30px rgba(255, 107, 107, 0.25); }
+.finish__actions { display: grid; gap: 10px; }
+.finish__actions .btn--cta { width: 100%; box-shadow: var(--glow-lime); }
+.finish__actions .btn--ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.finish__discard { justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; background: none;
+  color: var(--coral); font-size: 14px; font-weight: 600; border-radius: 999px; transition: background var(--dur); }
+.finish__discard:hover { background: rgba(255, 107, 107, 0.1); }

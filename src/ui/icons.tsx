@@ -1,5 +1,5 @@
 import {
-  ArrowRight, ArrowsClockwise, Barbell, Calendar, Camera, CaretLeft, CaretRight, ChartLineUp, Check, Clock, CloudCheck, CloudSlash, DotsThree, Drop, Eye, Fire, ForkKnife, Gear, Heartbeat, House, Lightning, ListChecks, Moon, PencilSimple, PersonSimpleRun, Play, Pause, Plus, Ruler, Scan, ShieldCheck, SignOut, Sparkle, Star, Target, Timer, Trash, Trophy, User, Warning, WifiSlash, X,
+  ArrowRight, ArrowsClockwise, Barbell, Calendar, Camera, CaretDown, CaretLeft, CaretRight, CaretUp, ChartLineUp, Check, Clock, CloudCheck, CloudSlash, DotsThree, Drop, Eye, Fire, ForkKnife, Gear, Heartbeat, House, Lightning, ListChecks, Moon, PencilSimple, PersonSimpleRun, Play, Pause, Plus, Ruler, Scan, ShieldCheck, SignOut, Sparkle, Star, Target, Timer, Trash, Trophy, User, Warning, WifiSlash, X,
   type Icon as PhosphorIcon, type IconWeight,
 } from '@phosphor-icons/react';
 
@@ -47,6 +47,8 @@ const ICONS = {
   edit: PencilSimple,
   clock: Clock,
   trophy: Trophy,
+  'chevron-up': CaretUp,
+  'chevron-down': CaretDown,
 } satisfies Record<string, PhosphorIcon>;
 
 export type IconName = keyof typeof ICONS;
