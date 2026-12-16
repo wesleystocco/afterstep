@@ -41,7 +41,7 @@ export function Train() {
 
       {todays ? (
         <Link to={`/treino/ficha/${todays.routine.id}`} className="plain-link">
-          <GlassCard className="today-card">
+          <GlassCard className="today-card glass--hero">
             <span className="eyebrow">HOJE · {DAY_LONG[today].toUpperCase()}</span>
             <h2>{todays.routine.name}</h2>
             <span className="form-note">{todays.exercises} exercícios · {todays.sets} séries · ~{todays.minutes} min</span>
