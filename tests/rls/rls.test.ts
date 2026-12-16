@@ -16,7 +16,7 @@ const newClient = (): SupabaseClient =>
 
 async function signup(label: string) {
   const client = newClient();
-  const email = `rls-${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  const email = `rls-${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@${env.TEST_EMAIL_DOMAIN ?? "mailinator.com"}`;
   const { data, error } = await client.auth.signUp({ email, password: PASSWORD, options: { data: { invite_code: code } } });
   if (error || !data.user) throw new Error(`signUp ${label}: ${error?.message}`);
   return { client, email, id: data.user.id };
@@ -43,7 +43,7 @@ d('RLS e funcoes do banco', () => {
 
   it('recusa cadastro com convite invalido', async () => {
     const { error } = await newClient().auth.signUp({
-      email: `rls-bad-${Date.now()}@example.com`, password: PASSWORD, options: { data: { invite_code: 'NAO-EXISTE' } },
+      email: `rls-bad-${Date.now()}@${env.TEST_EMAIL_DOMAIN ?? "mailinator.com"}`, password: PASSWORD, options: { data: { invite_code: 'NAO-EXISTE' } },
     });
     expect(error).not.toBeNull();
     const { data } = await newClient().rpc('check_invite', { p_code: 'NAO-EXISTE' });
