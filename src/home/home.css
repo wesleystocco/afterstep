@@ -16,6 +16,6 @@
 .home__water-text strong { font-family: var(--font-display); font-size: 18px; white-space: nowrap; }
 .home__water .ring { --ring-color: var(--cyan); --ring-glow: rgba(72, 201, 222, 0.5); margin: 0; }
 .home__water .ring__text strong { font-size: 15px; }
-.home__water .btn { width: auto; min-height: 44px; padding: 0 16px; font-size: 14px; }
+.home__water .btn { white-space: nowrap; width: auto; min-height: 44px; padding: 0 16px; font-size: 14px; }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--lime); text-transform: uppercase; }
 .home__water .eyebrow { color: var(--soft); }

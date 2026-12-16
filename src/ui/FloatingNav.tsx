@@ -1,3 +1,4 @@
+import { m } from 'motion/react';
 import { Fragment, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Icon } from './icons';
@@ -24,8 +25,15 @@ export function FloatingNav({ items, onAdd }: { items: NavItem[]; onAdd?: () => 
         <Fragment key={item.to}>
           {onAdd && i === Math.min(ADD_AFTER, items.length) && addButton}
           <NavLink to={item.to} end={item.to === '/'} className="floating-nav__item">
-            <span className="floating-nav__icon" aria-hidden="true">{item.icon}</span>
-            <span className="floating-nav__label">{item.label}</span>
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <m.span layoutId="nav-pill" className="floating-nav__pill" transition={{ type: 'spring', stiffness: 520, damping: 38 }} />
+                )}
+                <span className="floating-nav__icon" aria-hidden="true">{item.icon}</span>
+                <span className="floating-nav__label">{item.label}</span>
+              </>
+            )}
           </NavLink>
         </Fragment>
       ))}

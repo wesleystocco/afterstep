@@ -10,7 +10,9 @@ import { SyncChip } from '../sync/SyncChip';
 import { estimateMinutes, getRoutineWithExercises, listRoutines } from '../train/routines';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
+import { Icon } from '../ui/icons';
 import { Ring } from '../ui/Ring';
+import { Tilt } from '../ui/Tilt';
 import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, sumMl } from '../water/water';
@@ -64,14 +66,19 @@ export function Home() {
       )}
 
       {routine && detail ? (
+        <Tilt>
         <GlassCard className="home__card glass--hero home__hero">
           <span className="eyebrow">TREINO DE HOJE</span>
           <h2>{routine.name}</h2>
           <p className="form-note">{detail.items.length} exercícios · ~{minutes} min</p>
           {!active && (
-            <Button onClick={async () => navigate(`/sessao/${await startSession(routine.id)}`)}>Começar treino</Button>
+            <Button className="btn--cta" onClick={async () => navigate(`/sessao/${await startSession(routine.id)}`)}>
+              Começar treino
+              <span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
+            </Button>
           )}
         </GlassCard>
+        </Tilt>
       ) : (
         <GlassCard className="home__card">
           <span className="eyebrow">TREINO DE HOJE</span>

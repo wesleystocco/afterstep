@@ -22,7 +22,7 @@ describe('Icon', () => {
   });
 
   it('draws every icon name with at least one path', () => {
-    const expected: IconName[] = ['home', 'dumbbell', 'user', 'plus', 'droplet', 'check', 'close', 'chevron-left', 'chevron-right', 'alert', 'wifi-off', 'trash'];
+    const expected: IconName[] = ['home', 'dumbbell', 'user', 'plus', 'droplet', 'check', 'close', 'chevron-left', 'chevron-right', 'alert', 'wifi-off', 'trash', 'arrow-right'];
     expect([...ICON_NAMES].sort()).toEqual([...expected].sort());
     for (const name of ICON_NAMES) {
       const { container, unmount } = render(<Icon name={name} />);
