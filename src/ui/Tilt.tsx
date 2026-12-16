@@ -30,7 +30,10 @@ export function Tilt({ children, max = 7 }: { children: ReactNode; max?: number 
 
   return (
     <div ref={ref} className="tilt" onPointerMove={move} onPointerLeave={leave} onPointerUp={leave} onPointerCancel={leave}>
-      {children}
+      <div className="tilt__body">
+        {children}
+        <span className="tilt__glare" aria-hidden="true" />
+      </div>
     </div>
   );
 }

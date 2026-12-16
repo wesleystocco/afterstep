@@ -16,7 +16,7 @@ beforeEach(async () => {
 });
 
 describe('FloatingNav add button', () => {
-  const items = [{ to: '/', label: 'Home', icon: <span /> }];
+  const items = [{ to: '/', label: 'Home', icon: 'home' as const }];
   it('has no add button without onAdd', () => {
     withRouter(<FloatingNav items={items} />);
     expect(screen.queryByRole('button', { name: 'Adicionar' })).toBeNull();

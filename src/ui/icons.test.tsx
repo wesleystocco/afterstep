@@ -2,6 +2,12 @@ import { render, screen } from '@testing-library/react';
 import { Icon, ICON_NAMES, type IconName } from './icons';
 
 describe('Icon', () => {
+  it('draws the duotone weight with a translucent layer', () => {
+    const { container } = render(<Icon name="droplet" weight="duotone" />);
+    expect(container.querySelectorAll('svg path').length).toBeGreaterThan(1);
+    expect(container.querySelector('svg [opacity]')).not.toBeNull();
+  });
+
   it('is hidden from screen readers when it has no title', () => {
     const { container } = render(<Icon name="home" />);
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
@@ -22,7 +28,11 @@ describe('Icon', () => {
   });
 
   it('draws every icon name with at least one path', () => {
-    const expected: IconName[] = ['home', 'dumbbell', 'user', 'plus', 'droplet', 'check', 'close', 'chevron-left', 'chevron-right', 'alert', 'wifi-off', 'trash', 'arrow-right'];
+    const expected: IconName[] = [
+      'home', 'dumbbell', 'user', 'plus', 'droplet', 'check', 'close', 'chevron-left', 'chevron-right', 'alert', 'wifi-off', 'trash', 'arrow-right',
+      'food', 'chart', 'heart', 'ruler', 'bolt', 'sparkle', 'run', 'timer', 'fire', 'moon', 'target', 'cloud-check', 'cloud-off', 'sync',
+      'eye', 'shield', 'play', 'pause', 'gear', 'logout', 'camera', 'scan', 'calendar', 'list', 'more', 'edit', 'clock', 'trophy',
+    ];
     expect([...ICON_NAMES].sort()).toEqual([...expected].sort());
     for (const name of ICON_NAMES) {
       const { container, unmount } = render(<Icon name={name} />);

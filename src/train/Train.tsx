@@ -55,7 +55,7 @@ export function Train() {
         <h2>Minhas fichas</h2>
         <Link to="/treino/nova">+ Nova ficha</Link>
       </div>
-      <div className="stack">
+      <div className="stack train__fichas">
         {summaries.map((s) => (
           <Link key={s.routine.id} to={`/treino/ficha/${s.routine.id}`} className="plain-link">
             <GlassCard className="row-card">

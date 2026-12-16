@@ -45,3 +45,32 @@
 .form-error { color: var(--coral); font-size: 14px; margin: 0 0 16px; }
 .form-note { color: var(--muted); font-size: 14px; }
 .stack { display: grid; gap: 12px; }
+
+/* Luz que vaza do objeto para o fundo: cada cartão colorido acende o que está atrás dele e "respira". */
+.glass { isolation: isolate; }
+.glass--hero, .glass--live { --glow: 183 243 77; }
+.glass--cyan { --glow: 72 201 222; }
+.glass--violet { --glow: 155 123 255; border-color: rgba(155, 123, 255, 0.35);
+  background: radial-gradient(120% 100% at 100% 100%, rgba(155, 123, 255, 0.45), transparent 62%), linear-gradient(160deg, #1b1e23, #14161a); }
+.glass--hero::before, .glass--live::before, .glass--cyan::before, .glass--violet::before {
+  content: ''; position: absolute; z-index: -1; inset: -34px -22px -46px; border-radius: 48px; pointer-events: none;
+  background: radial-gradient(60% 60% at 72% 30%, rgb(var(--glow) / 0.42), transparent 72%),
+              radial-gradient(70% 50% at 30% 100%, rgb(var(--glow) / 0.22), transparent 70%);
+  filter: blur(26px);
+  animation: breathe 6.5s ease-in-out infinite;
+  animation-delay: var(--phase, 0s);
+}
+.screen > :nth-child(2n) { --phase: -2.2s; }
+.screen > :nth-child(3n) { --phase: -4.1s; }
+@keyframes breathe { 0%, 100% { opacity: 0.7; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.04); } }
+
+/* Objetos com vida própria */
+.eyebrow { background: linear-gradient(90deg, currentColor 0%, currentColor 40%, #fff 50%, currentColor 60%, currentColor 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: eyebrow-sheen 5s ease-in-out infinite; }
+@keyframes eyebrow-sheen { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+.btn--ghost:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 0 22px rgba(255, 255, 255, 0.08); }
+@media (hover: hover) {
+  .glass { transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+  a > .glass:hover, .glass:has(> a:only-child):hover { transform: translateY(-2px); }
+}

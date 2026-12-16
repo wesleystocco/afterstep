@@ -1,54 +1,56 @@
 .floating-nav {
-  position: fixed;
-  left: 8px;
-  right: 8px;
-  max-width: 414px;
-  margin: 0 auto;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  z-index: 20;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 6px;
-  border-radius: 34px;
-  background: rgba(30, 32, 38, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: var(--shadow-pop);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  position: fixed; left: 8px; right: 8px; max-width: 414px; margin: 0 auto; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20;
+  height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; border-radius: 34px;
+  background: rgba(24, 26, 31, 0.66); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: var(--shadow-pop), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
+.floating-nav__brand { display: none; }
 .floating-nav__item {
-  min-width: 48px;
-  height: 48px;
-  padding: 0 12px;
-  border-radius: 24px;
-  border: 1px solid transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  position: relative;
+  position: relative; min-width: 48px; height: 48px; padding: 0 12px; border-radius: 24px; display: flex; align-items: center; justify-content: center;
+  gap: 8px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
   transition: color var(--dur) var(--ease-out);
 }
+.floating-nav__item:hover { color: var(--chalk); }
 .floating-nav__label { display: none; }
 .floating-nav__item[aria-current='page'] { color: var(--lime); }
-.floating-nav__pill { position: absolute; inset: 0; border-radius: 24px; background: rgba(183, 243, 77, 0.14);
-  border: 1px solid rgba(183, 243, 77, 0.5); box-shadow: 0 0 16px rgba(183, 243, 77, 0.25); }
 .floating-nav__item[aria-current='page'] .floating-nav__label { display: inline; }
+.floating-nav__item[aria-current='page'] .floating-nav__icon { animation: icon-pop 420ms var(--ease-out); filter: drop-shadow(0 0 8px rgba(183, 243, 77, 0.6)); }
+@keyframes icon-pop { 0% { transform: scale(0.7) rotate(-8deg); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+.floating-nav__pill { position: absolute; inset: 0; border-radius: 24px; background: rgba(183, 243, 77, 0.14);
+  border: 1px solid rgba(183, 243, 77, 0.5); box-shadow: 0 0 18px rgba(183, 243, 77, 0.3), inset 0 0 12px rgba(183, 243, 77, 0.12); }
 .floating-nav__icon, .floating-nav__label { position: relative; }
 .floating-nav__icon { display: grid; place-items: center; }
+
 .floating-nav__add {
-  width: 52px; height: 52px; margin-top: -22px; padding: 0; border-radius: 50%;
-  border: 4px solid var(--lime); background: var(--void); color: var(--lime);
-  display: grid; place-items: center;
-  box-shadow: 0 0 22px rgba(183, 243, 77, 0.55);
+  position: relative; width: 54px; height: 54px; margin-top: -24px; padding: 0; border-radius: 50%; border: 0;
+  background: var(--void); color: var(--lime); display: grid; place-items: center; box-shadow: 0 0 26px rgba(183, 243, 77, 0.55);
   transition: transform var(--dur-fast) var(--ease-out);
 }
+.floating-nav__add > svg { position: relative; transition: transform var(--dur) var(--ease-out); }
+.floating-nav__add:hover > svg { transform: rotate(90deg); }
 .floating-nav__add:active { transform: scale(0.92); }
+/* anel de luz girando em volta do + */
+.floating-nav__add-ring { position: absolute; inset: 0; border-radius: 50%; padding: 4px;
+  background: conic-gradient(from var(--spin, 0deg), var(--lime), #e8ffb8, var(--lime), rgba(183, 243, 77, 0.35), var(--lime));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin-ring 4s linear infinite; }
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes spin-ring { to { --spin: 360deg; } }
+.floating-nav__add-label { display: none; }
+
+/* Computador: barra lateral de vidro com marca, botão Adicionar e rótulos */
+@media (min-width: 960px) {
+  .floating-nav {
+    left: 20px; right: auto; top: 20px; bottom: 20px; width: 236px; max-width: none; height: auto; margin: 0;
+    flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 22px 14px; border-radius: 30px;
+  }
+  .floating-nav__brand { display: block; font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.08em;
+    padding: 4px 12px 18px; background: linear-gradient(90deg, var(--chalk), var(--lime)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .floating-nav__item { justify-content: flex-start; height: 50px; padding: 0 16px; font-size: 14px; letter-spacing: 0; text-transform: none; gap: 14px; }
+  .floating-nav__label { display: inline; }
+  .floating-nav__add { order: -1; width: 100%; height: 52px; margin: 0 0 14px; border-radius: 26px; display: flex; gap: 10px; justify-content: center;
+    background: var(--lime); color: var(--void); box-shadow: var(--glow-lime); }
+  .floating-nav__add-ring { display: none; }
+  .floating-nav__brand { order: -2; }
+  .floating-nav__add-label { display: inline; position: relative; font-weight: 700; font-size: 15px; }
+}

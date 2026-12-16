@@ -1,0 +1,43 @@
+/* Mobile primeiro; a partir de 960 px o app vira painel de computador com barra lateral. */
+@media (min-width: 960px) {
+  .app-shell > .app-shell__main { padding-left: 276px; }
+  .app-shell .screen { max-width: 1100px; padding: 44px 40px 64px; }
+  .app-shell .screen__title { font-size: 40px; margin-top: 0; }
+  .app-shell .offline-banner { max-width: 1020px; margin: 16px auto 0; }
+
+  .app-shell .home__head h1 { font-size: 40px; }
+  .app-shell .home__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .app-shell .home__grid > * { grid-column: span 6; margin-bottom: 0; }
+  .app-shell .home__grid > .tilt { grid-column: span 7; }
+  .app-shell .home__grid > .home__water { grid-column: span 5; align-self: stretch; }
+  .app-shell .home__grid > .glass--live:not(.home__coach) { grid-column: 1 / -1; }
+  .app-shell .home__grid > .home__coach { grid-column: span 5; }
+  .app-shell .home__grid > .home__week { grid-column: span 7; }
+  .app-shell .home__grid > .home__recent { grid-column: 1 / -1; }
+  .app-shell .recent { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px 18px; }
+  .app-shell .week-strip__day { padding: 14px 4px; font-size: 12px; }
+  .app-shell .week-strip__dot { width: 40px; height: 40px; font-size: 15px; }
+  .app-shell .week-strip__name { font-size: 11px; }
+  .app-shell .home__hero { min-height: 260px; align-content: end; }
+  .app-shell .home__hero h2 { font-size: 48px; line-height: 52px; }
+  .app-shell .home__water { flex-direction: column; align-items: stretch; justify-content: center; gap: 18px; padding: 28px; }
+
+  .app-shell .water__host { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'hero list' 'short list'; gap: 8px 40px; align-items: start; }
+  .app-shell .water__hero { grid-area: hero; }
+  .app-shell .water__shortcuts { grid-area: short; }
+  .app-shell .water__host > .water__list, .app-shell .water__host > .empty { grid-area: list; }
+  .app-shell .orbhero { width: 380px; height: 340px; }
+
+  .app-shell .week { gap: 12px; }
+  .app-shell .week__day { padding: 16px 4px; font-size: 13px; }
+  .app-shell .week__day:hover { transform: translateY(-3px); }
+  .app-shell .train__fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .app-shell .today-card.glass--hero { min-height: 180px; align-content: end; }
+  .app-shell .today-card h2 { font-size: 40px; }
+
+  .app-shell .sheet__backdrop { align-items: center; }
+  .app-shell .sheet { margin: 0; border-radius: 32px; max-width: 480px; }
+}
+@media (min-width: 1400px) {
+  .app-shell .screen { max-width: 1240px; }
+}

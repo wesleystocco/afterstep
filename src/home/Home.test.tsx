@@ -67,3 +67,29 @@ describe('Água card on HOME', () => {
     expect(within(bar).getByText('200%')).toBeTruthy();
   });
 });
+
+describe('week and history on HOME', () => {
+  it('shows the seven days of the week with today highlighted', async () => {
+    renderHome();
+    const week = await screen.findByRole('list', { name: 'Sua semana' });
+    expect(within(week).getAllByRole('listitem')).toHaveLength(7);
+    expect(week.querySelectorAll('[aria-current="date"]')).toHaveLength(1);
+  });
+
+  it('lists finished workouts linking to their summary, newest first', async () => {
+    const start = new Date(Date.now() - 2 * 86400000);
+    await db.workout_sessions.put({
+      id: 's1', user_id: 'u1', routine_id: null, routine_name: 'Lower B', status: 'finished', started_at: start.toISOString(),
+      ended_at: new Date(start.getTime() + 42 * 60000).toISOString(), rating: null, updated_at: '', deleted_at: null, server_seq: null, dirty: 0,
+    } as never);
+    renderHome();
+    const link = await screen.findByRole('link', { name: /Lower B/ });
+    expect(link.getAttribute('href')).toBe('/sessao/s1/resumo');
+    expect(link.textContent).toContain('42 min');
+  });
+
+  it('explains the empty history', async () => {
+    renderHome();
+    expect(await screen.findByText('Seus treinos concluídos aparecem aqui.')).toBeTruthy();
+  });
+});
