@@ -70,7 +70,7 @@ describe('with the permission on', () => {
     fireEvent.change(await screen.findByLabelText('Quantidade em ml'), { target: { value: '300' } });
     fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(within(ring()).getByText('0,3 L')).toBeTruthy();
+    await waitFor(() => expect(within(ring()).getByText('0,3 L')).toBeTruthy());
   });
 
   it('the × removes an entry and the total goes back', async () => {
