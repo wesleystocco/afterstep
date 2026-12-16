@@ -49,18 +49,30 @@ function normalize(row: Row): Row {
 
 async function run(remote: Remote): Promise<SyncResult> {
   const result: SyncResult = { pushed: 0, pulled: 0 };
-  try {
-    await syncProfile(remote);
-    result.pulled += await pullExercises(remote);
-    for (const table of SYNC_TABLES) {
+  // Cada etapa roda mesmo que outra falhe; só a primeira falha é reportada.
+  const attempt = async (step: () => Promise<void>): Promise<void> => {
+    try {
+      await step();
+    } catch (e) {
+      result.error ??= e instanceof Error ? e.message : String(e);
+    }
+  };
+
+  await attempt(() => syncProfile(remote));
+  await attempt(async () => { result.pulled += await pullExercises(remote); });
+  for (const table of SYNC_TABLES) {
+    // Envio e puxada de uma tabela formam uma unidade: se o envio falha, a puxada dela é pulada.
+    await attempt(async () => {
       result.pushed += await pushTable(remote, table);
       result.pulled += await pullTable(remote, table);
-    }
-    const stamp = nowIso();
-    await setMeta('last_sync_at', stamp);
-    await remote.pushProfile({ last_sync_at: stamp });
-  } catch (e) {
-    result.error = e instanceof Error ? e.message : String(e);
+    });
+  }
+  if (!result.error) {
+    await attempt(async () => {
+      const stamp = nowIso();
+      await setMeta('last_sync_at', stamp);
+      await remote.pushProfile({ last_sync_at: stamp });
+    });
   }
   return result;
 }

@@ -19,6 +19,8 @@ class FakeRemote implements Remote {
   failBeforeWrite = false;
   failAfterWrite = false;
   failPull = false;
+  failTable: SyncTable | null = null;
+  failProfile = false;
   gate: Promise<void> | null = null;
   started!: () => void;
   pushStarted = new Promise<void>((r) => { this.started = r; });
@@ -26,6 +28,7 @@ class FakeRemote implements Remote {
   async push(table: SyncTable, rows: Row[]) {
     this.pushCalls++;
     this.pushOrder.push(table);
+    if (this.failTable === table) throw new Error('tabela ausente: ' + table);
     this.started();
     for (const r of rows) {
       expect('dirty' in r).toBe(false);
@@ -49,7 +52,10 @@ class FakeRemote implements Remote {
   async pullExercises(afterSeq: number, limit: number) {
     return this.exercises.filter((e) => (e.server_seq ?? 0) > afterSeq).slice(0, limit);
   }
-  async pushProfile(patch: Record<string, unknown>) { this.profilePatches.push(patch); }
+  async pushProfile(patch: Record<string, unknown>) {
+    if (this.failProfile) throw new Error('coluna ausente');
+    this.profilePatches.push(patch);
+  }
   async pullProfile() { return this.profile; }
   seed(table: SyncTable, row: Row) { this.tables[table].set(row.id, { ...row, server_seq: ++this.seq }); }
 }
@@ -205,5 +211,39 @@ describe('profile', () => {
     expect((await db.profile.get('u1'))!.dirty).toBe(0);
     expect(await getMeta('role')).toBe('admin');
     expect(await getMeta('disabled')).toBe(false);
+  });
+});
+
+describe('isolated failures', () => {
+  it('a failing profile push does not stop the tables', async () => {
+    const { saveProfile } = await import('../profile/profile');
+    await saveProfile({ display_name: 'Ana' });
+    await saveRow('routines', routine());
+    remote.failProfile = true;
+    const res = await syncOnce(remote);
+    expect(res.error).toBe('coluna ausente');
+    expect((await db.routines.get('r1'))!.dirty).toBe(0);
+  });
+
+  it('a failing table does not stop the next ones and keeps its own rows dirty', async () => {
+    await saveRow('routines', routine());
+    await saveRow('workout_sessions', {
+      id: 's1', routine_id: null, routine_name: 'X', status: 'active' as const, started_at: '2026-01-01T10:00:00.000Z',
+      ended_at: null, rating: null,
+    });
+    remote.failTable = 'routines';
+    const res = await syncOnce(remote);
+    expect(res.error).toBe('tabela ausente: routines');
+    expect((await db.routines.get('r1'))!.dirty).toBe(1);
+    expect(await getMeta('cursor:routines')).toBeUndefined();
+    expect((await db.workout_sessions.get('s1'))!.dirty).toBe(0);
+    expect(remote.profilePatches.some((p) => 'last_sync_at' in p)).toBe(false);
+  });
+
+  it('a clean sync reports no error and records last_sync_at', async () => {
+    await saveRow('routines', routine());
+    const res = await syncOnce(remote);
+    expect(res.error).toBeUndefined();
+    expect(remote.profilePatches.some((p) => 'last_sync_at' in p)).toBe(true);
   });
 });
