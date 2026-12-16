@@ -1,0 +1,126 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
+import { loadEnv } from 'vite';
+
+const env = loadEnv('test', process.cwd(), '');
+const code = env.TEST_INVITE_CODE;
+const url = env.VITE_SUPABASE_URL;
+const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const PASSWORD = 'senha-de-teste-123';
+
+if (!code) console.warn('rls.test: defina TEST_INVITE_CODE em .env.test.local para rodar estes testes.');
+const d = code ? describe : describe.skip;
+
+const newClient = (): SupabaseClient =>
+  createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+async function signup(label: string) {
+  const client = newClient();
+  const email = `rls-${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  const { data, error } = await client.auth.signUp({ email, password: PASSWORD, options: { data: { invite_code: code } } });
+  if (error || !data.user) throw new Error(`signUp ${label}: ${error?.message}`);
+  return { client, email, id: data.user.id };
+}
+
+const routine = (id: string, userId: string, name: string, updated_at: string) => ({
+  id, user_id: userId, name, origin: 'manual', position: 0, updated_at,
+});
+
+d('RLS e funcoes do banco', () => {
+  const users: Array<{ client: SupabaseClient }> = [];
+  let A: Awaited<ReturnType<typeof signup>>;
+  let B: Awaited<ReturnType<typeof signup>>;
+
+  beforeAll(async () => {
+    A = await signup('a');
+    B = await signup('b');
+    users.push(A, B);
+  });
+
+  afterAll(async () => {
+    for (const u of users) await u.client.rpc('delete_my_account');
+  });
+
+  it('recusa cadastro com convite invalido', async () => {
+    const { error } = await newClient().auth.signUp({
+      email: `rls-bad-${Date.now()}@example.com`, password: PASSWORD, options: { data: { invite_code: 'NAO-EXISTE' } },
+    });
+    expect(error).not.toBeNull();
+    const { data } = await newClient().rpc('check_invite', { p_code: 'NAO-EXISTE' });
+    expect(data).toBe(false);
+  });
+
+  it('aceita check_invite com o convite de teste', async () => {
+    const { data } = await newClient().rpc('check_invite', { p_code: code });
+    expect(data).toBe(true);
+  });
+
+  it('isola linhas entre contas', async () => {
+    const id = randomUUID();
+    const ins = await A.client.from('routines').insert(routine(id, A.id, 'Ficha de A', new Date().toISOString()));
+    expect(ins.error).toBeNull();
+
+    const seen = await B.client.from('routines').select('*').eq('id', id);
+    expect(seen.data).toEqual([]);
+
+    const upd = await B.client.from('routines').update({ name: 'invadida' }).eq('id', id).select();
+    expect(upd.data).toEqual([]);
+
+    const forged = await B.client.from('routines').insert(routine(randomUUID(), A.id, 'forjada', new Date().toISOString()));
+    expect(forged.error).not.toBeNull();
+  });
+
+  it('impede que o usuario se torne administrador', async () => {
+    const { error } = await A.client.from('profiles').update({ role: 'admin' }).eq('id', A.id);
+    expect(error).not.toBeNull();
+    const { data } = await A.client.from('profiles').select('role').eq('id', A.id).single();
+    expect(data?.role).toBe('user');
+  });
+
+  it('bloqueia funcoes de administrador para usuario comum', async () => {
+    for (const [fn, args] of [
+      ['admin_list_users', {}], ['admin_create_invite', { p_max_uses: 1 }], ['admin_list_invites', {}],
+      ['admin_delete_user', { p_user: B.id }], ['admin_set_disabled', { p_user: B.id, p_disabled: true }],
+    ] as const) {
+      const { error } = await A.client.rpc(fn, args);
+      expect(error, fn).not.toBeNull();
+    }
+  });
+
+  it('mantem a edicao mais recente (LWW) e renumera server_seq', async () => {
+    const id = randomUUID();
+    const first = await A.client.from('routines')
+      .upsert(routine(id, A.id, 'Nome novo', '2026-01-02T00:00:00Z'), { onConflict: 'id' }).select().single();
+    expect(first.error).toBeNull();
+    const stale = await A.client.from('routines')
+      .upsert(routine(id, A.id, 'Nome velho', '2026-01-01T00:00:00Z'), { onConflict: 'id' }).select().single();
+    expect(stale.error).toBeNull();
+    expect(stale.data?.name).toBe('Nome novo');
+    expect(stale.data?.server_seq).toBeGreaterThan(first.data?.server_seq);
+  });
+
+  it('upsert repetido nao duplica', async () => {
+    const id = randomUUID();
+    const row = routine(id, A.id, 'Repetida', new Date().toISOString());
+    await A.client.from('routines').upsert(row, { onConflict: 'id' });
+    await A.client.from('routines').upsert(row, { onConflict: 'id' });
+    const { data } = await A.client.from('routines').select('id').eq('id', id);
+    expect(data).toHaveLength(1);
+  });
+
+  it('exercicios: leitura para todos, escrita so do administrador', async () => {
+    const read = await A.client.from('exercises').select('id');
+    expect(read.data!.length).toBeGreaterThanOrEqual(30);
+    const write = await A.client.from('exercises')
+      .insert({ slug: `x-${Date.now()}`, name: 'X', muscle_group: 'Teste' });
+    expect(write.error).not.toBeNull();
+  });
+
+  it('delete_my_account remove a conta', async () => {
+    const C = await signup('c');
+    const del = await C.client.rpc('delete_my_account');
+    expect(del.error).toBeNull();
+    const login = await newClient().auth.signInWithPassword({ email: C.email, password: PASSWORD });
+    expect(login.error).not.toBeNull();
+  });
+});
