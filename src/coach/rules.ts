@@ -2,7 +2,7 @@ import { formatKg } from '../lib/format';
 
 export interface PerfSet { load: number; reps: number; rir: number | null }
 export interface Target { sets: number; repsMin: number; repsMax: number }
-export interface Suggestion { load: number; reps: number; reason: 'progress' | 'keep' }
+export interface Suggestion { load: number; reps: number; reason: 'progress' | 'keep' | 'readiness'; flags?: string[] }
 
 /** Provisional value, not reviewed by a fitness professional yet. */
 export const INCREMENT_KG = 2.5;
@@ -21,9 +21,23 @@ export function suggestNext(last: PerfSet[] | null, target: Target): Suggestion 
 }
 
 export function explain(s: Suggestion, last: PerfSet[]): string {
+  if (s.reason === 'readiness') {
+    return `Check-in de hoje: ${(s.flags ?? []).join(', ')}. Mantenha a carga de hoje (${formatKg(s.load)}). Isto não é avaliação de saúde.`;
+  }
   if (s.reason === 'keep') return `Mantenha ${formatKg(s.load)} e busque ${s.reps} repetições.`;
   const final = last[last.length - 1];
   const known = last.map((x) => x.rir).filter((r): r is number => r !== null);
   const reserve = known.length > 0 ? ` com ${Math.min(...known)} de sobra` : '';
   return `Você fez ${formatKg(final.load)} × ${final.reps}${reserve}. Que tal subir para ${formatKg(s.load)} × ${s.reps}?`;
+}
+
+/**
+ * Check-in com sinal (sono ruim, energia baixa ou dor forte): a sugestão vira manter a carga da última vez.
+ * Nunca reduz carga; sem sinal, devolve a sugestão como veio.
+ */
+export function applyReadiness(s: Suggestion | null, last: PerfSet[] | null, flags: string[]): Suggestion | null {
+  if (!s || flags.length === 0 || !last || last.length === 0) return s;
+  const load = last[last.length - 1].load;
+  const reps = Math.min(...last.map((x) => x.reps));
+  return { load, reps, reason: 'readiness', flags };
 }

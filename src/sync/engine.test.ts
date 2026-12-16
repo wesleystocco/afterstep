@@ -7,7 +7,7 @@ type Row = Record<string, any>;
 
 class FakeRemote implements Remote {
   tables: Record<string, Map<string, Row>> = {
-    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(),
+    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(), check_ins: new Map(),
   };
   exercises: Exercise[] = [];
   profile: RemoteProfile | null = null;
@@ -245,6 +245,17 @@ describe('isolated failures', () => {
     const res = await syncOnce(remote);
     expect(res.error).toBeUndefined();
     expect(remote.profilePatches.some((p) => 'last_sync_at' in p)).toBe(true);
+  });
+});
+
+describe('check-in', () => {
+  it('pushes today\'s check-in and clears dirty', async () => {
+    const { saveCheckIn } = await import('../checkin/checkin');
+    const saved = await saveCheckIn({ sleep: 3, energy: 2, soreness: 0, mood: 3 });
+    const res = await syncOnce(remote);
+    expect(res.error).toBeUndefined();
+    expect(remote.pushOrder).toContain('check_ins');
+    expect((await db.check_ins.get(saved.id))!.dirty).toBe(0);
   });
 });
 
