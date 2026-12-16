@@ -44,6 +44,7 @@ Requisitos: Node 22 ou mais novo.
    ```
 
 3. **Authentication → Sign in / Providers → Email:** desligue *Confirm email* e use senha mínima de 8 caracteres.
+4. **Água (etapa 2):** execute também `supabase/migrations/0002_water.sql` (pode rodar mais de uma vez sem erro). Execute **antes** de publicar a versão do app com água; sem isso o treino continua sincronizando e só a água fica pendente neste aparelho.
 
 ## Como testar o banco (RLS)
 
@@ -86,6 +87,10 @@ O GitHub Pages publica a branch `main` pelo workflow `.github/workflows/deploy.y
 - O pacote principal passa de 500 kB (aviso do build); sem divisão de código ainda.
 - Contraste de cores ainda não medido; nome AFTERSTEP ainda sem busca de marcas.
 
+## Água
+
+O atalho **+** da barra (ou a tela *Água*) registra água offline; o total do dia usa a data local do aparelho. A meta diária (padrão 2,5 L) e os registros sincronizam com a conta. A função pertence à permissão **Nutrição**: desligada, o cartão some da HOME e a tela pede para ativar antes de registrar nada.
+
 ## Checklist de aceite da etapa 1
 
 Rodar no site publicado, em **iPhone (Safari e instalado)**, **Android** e **computador**. Anote o resultado de cada item.
@@ -101,5 +106,7 @@ Rodar no site publicado, em **iPhone (Safari e instalado)**, **Android** e **com
 | 7 | Sair da conta com pendências offline pede confirmação | | | |
 | 8 | Administrador: criar convite, desativar (login falha com "Conta desativada"), reativar, excluir; usuário comum não acessa `/admin` | | | |
 | 9 | No Table Editor, confirmar que o painel de administrador não expõe treinos | | | |
+| 10 | Água em modo avião: registrar +250 ml, recarregar, o total continua; ao voltar a rede a linha chega em `water_logs` sem duplicar | | | |
+| 11 | Permissão Nutrição: desligada, a HOME não mostra Água e `/agua` pede para ativar; ligar e desligar persiste ao recarregar | | | |
 
 Já verificado durante o desenvolvimento (computador, sem Supabase): 116 testes unitários passando; build sem erro de tipos; service worker registra, faz pré-cache e o app abre com a rede desligada (Chromium); sessão de treino sobrevive a recarregar a página; carga com vírgula decimal; aviso de sair com itens pendentes.

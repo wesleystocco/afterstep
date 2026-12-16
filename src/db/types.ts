@@ -1,7 +1,7 @@
-export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs';
+export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs' | 'water_logs';
 
 /** Dependency order: parents before children. */
-export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs'];
+export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs'];
 
 export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude';
 
@@ -61,11 +61,17 @@ export interface SetLog extends SyncRow {
   done_at: string;
 }
 
+export interface WaterLog extends SyncRow {
+  ml: number;
+  logged_at: string;
+}
+
 export interface TableRows {
   routines: Routine;
   routine_exercises: RoutineExercise;
   workout_sessions: WorkoutSession;
   set_logs: SetLog;
+  water_logs: WaterLog;
 }
 
 export interface Consent {
@@ -79,6 +85,7 @@ export interface Profile {
   display_name: string | null;
   goal: Goal | null;
   days_per_week: number;
+  water_goal_ml: number;
   consent: Consent | null;
   dirty: 0 | 1;
   updated_at: string;

@@ -1,0 +1,18 @@
+.water__hero { display: grid; gap: 8px; justify-items: center; margin-bottom: 18px; }
+.water__hero .ring { --ring-color: var(--cyan); --ring-glow: rgba(72, 201, 222, 0.5); }
+.water__hero .ring__text strong { font-size: 48px; line-height: 52px; }
+.water__hero .ring__text span { color: var(--soft); }
+.water__goal { margin: 0; color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.water__goal button { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--cyan); font-weight: 600; }
+.water__shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 16px; }
+.water__shortcuts .water__btn { min-height: 56px; padding: 0; font-weight: 700; font-size: 15px; color: var(--cyan);
+  background: rgba(72, 201, 222, 0.1); border: 1px solid rgba(72, 201, 222, 0.5); box-shadow: none; }
+.water__shortcuts .water__btn--solid { background: var(--cyan); color: var(--void); border: 0; box-shadow: var(--glow-cyan); }
+.water__shortcuts .water__other { grid-column: 1 / -1; min-height: 48px; background: transparent; border: 1px dashed rgba(255, 255, 255, 0.28);
+  color: var(--soft); font-size: 13px; }
+.water__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.water__item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 6px 0 16px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); }
+.water__time { flex: 1; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.water__ml { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+.water__remove { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); border-radius: 50%; display: grid; place-items: center; }

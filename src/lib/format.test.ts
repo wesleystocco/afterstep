@@ -43,3 +43,15 @@ describe('stepText', () => {
     expect(stepText('abc', 1)).toBe('1');
   });
 });
+
+import { formatLiters } from './format';
+
+describe('formatLiters', () => {
+  it('formats ml as liters with a decimal comma and up to two places', () => {
+    expect(formatLiters(1250)).toBe('1,25 L');
+    expect(formatLiters(2500)).toBe('2,5 L');
+    expect(formatLiters(0)).toBe('0 L');
+    expect(formatLiters(150)).toBe('0,15 L');
+    expect(formatLiters(3000)).toBe('3 L');
+  });
+});

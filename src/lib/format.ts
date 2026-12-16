@@ -23,3 +23,6 @@ export function stepText(text: string, delta: number, min = 0): string {
   const next = Math.max(min, Math.round((current + delta) * 100) / 100);
   return String(next).replace('.', ',');
 }
+
+/** 1250 -> "1,25 L". Até duas casas, sem zeros à direita. */
+export const formatLiters = (ml: number): string => `${decimal.format(ml / 1000)} L`;
