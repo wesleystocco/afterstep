@@ -81,4 +81,12 @@ describe('QuickAddSheet', () => {
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/checkin'));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('opens the measurement form when Medidas corporais is on', async () => {
+    const { setBodyConsent } = await import('../profile/profile');
+    await setBodyConsent(true);
+    withRouter(<QuickAddSheet open onClose={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Registrar medidas/ }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/corpo/medir'));
+  });
 });

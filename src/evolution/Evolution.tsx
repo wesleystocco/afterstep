@@ -3,7 +3,7 @@ import { m } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db/local';
-import { listMeasurements } from '../body/body';
+import { dayLabel, listMeasurements } from '../body/body';
 import { bodyEnabled, getProfile } from '../profile/profile';
 import { useCountUp } from '../fx/useCountUp';
 import { BarChart, LineChart } from '../ui/charts';
@@ -90,8 +90,8 @@ export function Evolution() {
           {lastWeight ? (
             <>
               <div className="evo__load-row"><BigNumber value={lastWeight.weightKg} /><span className="evo__unit">kg</span></div>
-              <LineChart values={weights.map((p) => p.weightKg)} color="var(--violet)" ariaLabel={`Peso corporal: ${weights.map((p) => `${p.measuredOn}, ${kg(p.weightKg)} kg`).join('; ')}`} />
-              <div className="evo__axis"><span>{weights[0].measuredOn}</span><span>{lastWeight.measuredOn}</span></div>
+              <LineChart values={weights.map((p) => p.weightKg)} color="var(--violet-light)" ariaLabel={`Peso corporal: ${weights.map((p) => `${dayLabel(p.measuredOn)}, ${kg(p.weightKg)} kg`).join('; ')}`} />
+              <div className="evo__axis"><span>{dayLabel(weights[0].measuredOn)}</span><span>{dayLabel(lastWeight.measuredOn)}</span></div>
             </>
           ) : (
             <p className="form-note evo__none">Registre seu peso para acompanhar a tendência neste período. <Link to="/corpo">Registrar medidas</Link></p>

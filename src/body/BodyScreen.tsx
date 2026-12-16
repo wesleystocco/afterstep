@@ -1,169 +1,162 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getProfile, bodyEnabled } from '../profile/profile';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { BodyMeasurement } from '../db/types';
+import { bodyEnabled, getProfile, setBodyConsent } from '../profile/profile';
 import { Button } from '../ui/Button';
+import { LineChart } from '../ui/charts';
+import { EmptyState } from '../ui/EmptyState';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
+import { Ring } from '../ui/Ring';
 import { Screen } from '../ui/Screen';
+import { Sheet } from '../ui/Sheet';
 import { Skeleton } from '../ui/Skeleton';
-import { latestMeasurement, listMeasurements, parseDecimal, removeMeasurement, saveMeasurement } from './body';
+import { dayLabel, dec, leanMass, listMeasurements, removeMeasurement, weightChange } from './body';
 import './body.css';
 
-const OPTIONAL_FIELDS = [
-  { key: 'bodyFatPct', label: 'Gordura corporal', unit: '%' },
-  { key: 'waistCm', label: 'Cintura', unit: 'cm' },
-  { key: 'armCm', label: 'Braço direito', unit: 'cm' },
-  { key: 'thighCm', label: 'Coxa direita', unit: 'cm' },
-] as const;
+export { dayLabel, dec } from './body';
 
-type OptionalKey = typeof OPTIONAL_FIELDS[number]['key'];
+function changeText(delta: number | null): string | null {
+  if (delta === null) return null;
+  if (delta === 0) return 'igual à medida anterior';
+  return `${dec(Math.abs(delta))} kg a ${delta > 0 ? 'mais' : 'menos'} que a medida anterior`;
+}
+
+/** Valor mais recente de cada medida opcional (a lista vem da mais nova para a mais antiga). */
+function latestOf(rows: BodyMeasurement[], key: 'waist_cm' | 'arm_cm' | 'thigh_cm'): number | null {
+  return rows.find((r) => r[key] !== null)?.[key] ?? null;
+}
+
+async function load() {
+  const profile = await getProfile();
+  return { enabled: bodyEnabled(profile), rows: bodyEnabled(profile) ? await listMeasurements() : [] };
+}
 
 export function BodyScreen() {
-  const navigate = useNavigate();
-  const profile = useLiveQuery(() => getProfile(), []);
-  const rows = useLiveQuery(async () => bodyEnabled(await getProfile()) ? listMeasurements() : [], [profile?.consent?.optional.body]);
-  const [weight, setWeight] = useState('');
-  const [source, setSource] = useState<'Manual' | 'BIA'>('Manual');
-  const [editingId, setEditingId] = useState<string | undefined>();
-  const [editingDate, setEditingDate] = useState<string | undefined>();
-  const [values, setValues] = useState<Record<OptionalKey, string>>({
-    bodyFatPct: '', waistCm: '', armCm: '', thighCm: '',
-  });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const data = useLiveQuery(load, []);
+  const [deleting, setDeleting] = useState<BodyMeasurement | null>(null);
 
-  useEffect(() => {
-    if (!bodyEnabled(profile)) return;
-    void latestMeasurement().then((latest) => {
-      if (latest) setWeight(String(latest.weight_kg).replace('.', ','));
-    });
-  }, [profile?.consent?.optional.body]);
-
-  if (profile === undefined) return <Screen title="Medidas corporais"><Skeleton height="200px" /></Screen>;
-
-  if (!bodyEnabled(profile)) {
+  if (!data) return <Screen title="Corpo"><Skeleton height="200px" /></Screen>;
+  if (!data.enabled) {
     return (
-      <Screen title="Medidas corporais">
-        <GlassCard>
-          <h2>Ative Medidas corporais</h2>
-          <p className="form-note">Esta função pertence à permissão de Dados corporais.</p>
-          <Button onClick={() => navigate('/perfil')}>Ir para Privacidade</Button>
-        </GlassCard>
+      <Screen title="Corpo" className="screen--violet">
+        <EmptyState
+          icon="ruler" title="Ative Medidas corporais"
+          text="Peso e medidas ficam guardados na sua conta e só você vê. Você pode desligar quando quiser em Privacidade."
+          action={<Button onClick={() => setBodyConsent(true)}>Ativar</Button>}
+        />
       </Screen>
     );
   }
 
-  async function save() {
-    setBusy(true);
-    setError(null);
-    try {
-      const weightKg = parseDecimal(weight, 20, 500);
-      if (weightKg === null) throw new Error('Informe um peso entre 20 e 500 kg');
-      const parsed: Record<OptionalKey, number | null> = { bodyFatPct: null, waistCm: null, armCm: null, thighCm: null };
-      for (const field of OPTIONAL_FIELDS) {
-        if (field.key === 'bodyFatPct' && source !== 'BIA') continue;
-        if (values[field.key].trim()) {
-          const max = field.key === 'bodyFatPct' ? 70 : 300;
-          const value = parseDecimal(values[field.key], 0, max);
-          if (value === null) throw new Error(`${field.label} inválida`);
-          parsed[field.key] = value;
-        }
-      }
-      await saveMeasurement({
-        id: editingId,
-        measuredOn: editingDate,
-        weightKg,
-        source,
-        bodyFatPct: parsed.bodyFatPct,
-        waistCm: parsed.waistCm,
-        armCm: parsed.armCm,
-        thighCm: parsed.thighCm,
-      });
-      setEditingId(undefined);
-      setEditingDate(undefined);
-      setValues({ bodyFatPct: '', waistCm: '', armCm: '', thighCm: '' });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível salvar.');
-    } finally {
-      setBusy(false);
-    }
+  const { rows } = data;
+  const register = (
+    <Link to="/corpo/medir" className="btn btn--primary body__register">
+      <Icon name="plus" size={18} weight="bold" /> Registrar medidas
+    </Link>
+  );
+  if (rows.length === 0) {
+    return (
+      <Screen title="Corpo" className="screen--violet">
+        <EmptyState icon="ruler" title="Nenhuma medida ainda" text="Registre seu peso para ver a tendência e o histórico aqui." action={register} />
+      </Screen>
+    );
   }
 
+  const latest = rows[0];
+  const spark = rows.slice(0, 6).map((r) => r.weight_kg).reverse();
+  const change = changeText(weightChange(rows));
+  const bia = rows.find((r) => r.source === 'BIA' && r.body_fat_pct !== null);
+  const tiles = [
+    { label: 'Cintura', value: latestOf(rows, 'waist_cm') },
+    { label: 'Braço', value: latestOf(rows, 'arm_cm') },
+    { label: 'Coxa', value: latestOf(rows, 'thigh_cm') },
+  ];
+
   return (
-    <Screen title="Registrar medidas" className="body-screen">
-      <GlassCard className="body__weight-card">
-        <span className="eyebrow">Peso de hoje</span>
-        <div className="body__weight">
-          <button type="button" aria-label="Diminuir 0,1 kg" disabled={parseDecimal(weight, 20.1, 500) === null} onClick={() => {
-            const value = parseDecimal(weight, 20.1, 500);
-            if (value !== null) setWeight(String(Math.round((value - 0.1) * 10) / 10).replace('.', ','));
-          }}>−</button>
-          <strong><input aria-label="Peso em quilogramas" inputMode="decimal" placeholder="—" value={weight} onChange={(e) => setWeight(e.target.value)} /><small>kg</small></strong>
-          <button type="button" aria-label="Aumentar 0,1 kg" disabled={parseDecimal(weight, 20, 499.9) === null} onClick={() => {
-            const value = parseDecimal(weight, 20, 499.9);
-            if (value !== null) setWeight(String(Math.round((value + 0.1) * 10) / 10).replace('.', ','));
-          }}>+</button>
-        </div>
-        <div className="body__source" role="group" aria-label="Origem da medida">
-          {(['Manual', 'BIA'] as const).map((option) => (
-            <button type="button" aria-pressed={source === option} className={source === option ? 'is-on' : ''} key={option} onClick={() => setSource(option)}>{option}</button>
-          ))}
-        </div>
-      </GlassCard>
+    <Screen title="Corpo" className="screen--violet body">
+      <div className="body__grid">
+        <GlassCard className="glass--violet body__weight">
+          <div className="body__weight-head">
+            <span className="eyebrow eyebrow--violet">PESO</span>
+            <span className="form-note">Método: {latest.source}</span>
+          </div>
+          <div className="body__weight-row">
+            <span className="body__big">{dec(latest.weight_kg)}</span><span className="body__unit">kg</span>
+          </div>
+          <p className="form-note body__when">
+            {dayLabel(latest.measured_on)}
+            {change && <> · <span>{change}</span></>}
+          </p>
+          {spark.length > 1 && (
+            <LineChart
+              values={spark} color="var(--violet-light)" height={80}
+              ariaLabel={`Peso nas últimas ${spark.length} medidas, de ${dec(Math.min(...spark))} a ${dec(Math.max(...spark))} kg`}
+            />
+          )}
+        </GlassCard>
 
-      {OPTIONAL_FIELDS.filter((field) => field.key !== 'bodyFatPct' || source === 'BIA').map((field) => (
-        <label className="body__field" key={field.key}>
-          <span>{field.label}</span>
-          <input
-            inputMode="decimal"
-            value={values[field.key]}
-            placeholder="—"
-            onChange={(e) => setValues((cur) => ({ ...cur, [field.key]: e.target.value }))}
-          />
-          <small>{field.unit}</small>
-        </label>
-      ))}
-
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <Button className="btn--cta body__save" disabled={busy} onClick={save}>{editingId ? 'Atualizar medidas' : 'Salvar medidas'}</Button>
-      {editingId && <Button variant="ghost" onClick={() => { setEditingId(undefined); setEditingDate(undefined); }}>Cancelar edição</Button>}
-
-      {rows && rows.length > 0 && (
-        <section className="body__history">
-          <span className="eyebrow">Histórico</span>
-          {rows.slice(0, 10).map((row) => (
-            <GlassCard className="body__row" key={row.id}>
-              <div>
-                <strong>{String(row.weight_kg).replace('.', ',')} kg</strong>
-                <p className="form-note">{row.source} · {row.measured_on}</p>
-              </div>
-              <div className="body__row-actions">
-                <button type="button" aria-label="Editar medida" onClick={() => {
-                  setEditingId(row.id);
-                  setEditingDate(row.measured_on);
-                  setWeight(String(row.weight_kg).replace('.', ','));
-                  setSource(row.source);
-                  setValues({
-                    bodyFatPct: row.body_fat_pct == null ? '' : String(row.body_fat_pct).replace('.', ','),
-                    waistCm: row.waist_cm == null ? '' : String(row.waist_cm).replace('.', ','),
-                    armCm: row.arm_cm == null ? '' : String(row.arm_cm).replace('.', ','),
-                    thighCm: row.thigh_cm == null ? '' : String(row.thigh_cm).replace('.', ','),
-                  });
-                }}><Icon name="edit" /></button>
-                <button type="button" aria-label="Excluir medida" onClick={async () => {
-                  try {
-                    await removeMeasurement(row.id);
-                    if (editingId === row.id) { setEditingId(undefined); setEditingDate(undefined); }
-                  } catch {
-                    setError('Não foi possível excluir esta medida.');
-                  }
-                }}><Icon name="trash" /></button>
-              </div>
+        <div className="body__tiles">
+          {tiles.map((t) => (
+            <GlassCard key={t.label} className="body__tile">
+              <span className="form-note">{t.label}</span>
+              <strong>{t.value === null ? '—' : `${dec(t.value)} cm`}</strong>
             </GlassCard>
           ))}
-        </section>
-      )}
+        </div>
+
+        {bia && (
+          <GlassCard className="body__bia">
+            <Ring
+              value={bia.body_fat_pct! / 100} size={96} stroke={10} label={`${dec(bia.body_fat_pct!)}%`}
+              ariaLabel={`Gordura corporal ${dec(bia.body_fat_pct!)}%, bioimpedância`}
+            />
+            <div className="body__bia-text">
+              <span className="eyebrow eyebrow--violet">AVALIAÇÃO · {dayLabel(bia.measured_on).toUpperCase()}</span>
+              <span className="badge">BIA</span>
+              <strong>{`${dec(leanMass(bia.weight_kg, bia.body_fat_pct)!)} kg`}</strong>
+              <span className="form-note">massa magra</span>
+              <p className="form-note">Varia com hidratação e horário. Compare só com o mesmo aparelho.</p>
+            </div>
+          </GlassCard>
+        )}
+
+        <div className="body__history-wrap">
+          <div className="section-head body__history-head">
+            <h2>Histórico</h2>
+            {register}
+          </div>
+          <ul className="body__history" aria-label="Histórico de medidas">
+            {rows.map((r) => (
+              <li key={r.id} className="body__row">
+                <span className="body__row-date">{dayLabel(r.measured_on)}</span>
+                <span className="body__row-main">
+                  <strong>{dec(r.weight_kg)} kg</strong>
+                  <span className="form-note">
+                    {[r.source, r.body_fat_pct !== null && `${dec(r.body_fat_pct)}% gordura`, r.waist_cm !== null && `cintura ${dec(r.waist_cm)}`]
+                      .filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <Link to={`/corpo/medir/${r.id}`} className="body__icon-btn" aria-label={`Editar medida de ${dayLabel(r.measured_on)}`}>
+                  <Icon name="edit" size={18} />
+                </Link>
+                <button type="button" className="body__icon-btn" aria-label={`Excluir medida de ${dayLabel(r.measured_on)}`} onClick={() => setDeleting(r)}>
+                  <Icon name="trash" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <Sheet open={deleting !== null} onClose={() => setDeleting(null)} title="Excluir esta medida?">
+        <p className="form-note">{deleting && `${dayLabel(deleting.measured_on)} · ${dec(deleting.weight_kg)} kg. Ela some do histórico e dos gráficos.`}</p>
+        <div className="stack">
+          <Button variant="danger" onClick={async () => { if (deleting) await removeMeasurement(deleting.id); setDeleting(null); }}>Excluir</Button>
+          <Button variant="ghost" onClick={() => setDeleting(null)}>Cancelar</Button>
+        </div>
+      </Sheet>
     </Screen>
   );
 }

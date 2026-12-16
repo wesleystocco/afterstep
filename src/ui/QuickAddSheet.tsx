@@ -43,7 +43,7 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
         {bodyEnabled(profile) && (
           <Row
             icon="ruler" tone="var(--violet)" title="Registrar medidas" subtitle="Peso e medidas corporais"
-            onClick={() => { onClose(); navigate('/corpo'); }}
+            onClick={() => { onClose(); navigate('/corpo/medir'); }}
           />
         )}
         <Row

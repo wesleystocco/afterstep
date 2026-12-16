@@ -49,3 +49,11 @@
   .app-shell .home__grid:has(> .home__checkin) > .home__recent { grid-column: span 5; }
   .app-shell .home__grid:has(> .home__checkin) .recent { grid-template-columns: 1fr; }
 }
+@media (min-width: 960px) {
+  .app-shell .home__grid > .home__body-link { grid-column: span 5; }
+  .app-shell .home__body-link > .glass { margin-bottom: 0; height: 100%; }
+  .app-shell .home__grid:has(> .home__body-link) > .home__recent { grid-column: span 7; }
+  .app-shell .home__grid:has(> .home__checkin):has(> .home__body-link) > .home__recent { grid-column: 1 / -1; }
+  .app-shell .home__grid:has(> .home__checkin):has(> .home__body-link) .recent { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .app-shell .home__grid:has(> .home__body-link) .recent { grid-template-columns: 1fr; }
+}

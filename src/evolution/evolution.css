@@ -42,10 +42,13 @@
   .app-shell .evo__periods { max-width: 420px; }
   .app-shell .evo__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
   .app-shell .evo__load { grid-column: span 8; grid-row: span 2; padding: 26px; }
-  .app-shell .evo__weight { grid-column: span 8; }
+  .app-shell .evo__weight { grid-column: 1 / -1; }
+  .app-shell .evo__weight .linechart { height: 130px; }
   .app-shell .evo__tile { grid-column: span 4; }
   .app-shell .evo__cons { grid-column: 1 / -1; }
   .app-shell .evo__big { font-size: 64px; line-height: 68px; }
   .app-shell .evo__dots { grid-template-columns: repeat(28, 12px); }
   .app-shell .evo__dot { width: 12px; height: 12px; }
 }
+.evo__weight { order: 10; }
+.evo__weight .linechart { height: 90px; }

@@ -21,6 +21,7 @@ import { Finish } from './session/Finish';
 import { SessionScreen } from './session/SessionScreen';
 import { SummaryScreen } from './session/SummaryScreen';
 import { BodyScreen } from './body/BodyScreen';
+import { MeasureScreen } from './body/MeasureScreen';
 
 export const routes: RouteObject[] = [
   { path: '/entrar', element: <Login /> },
@@ -57,6 +58,8 @@ export const routes: RouteObject[] = [
                   { path: '/checkin', element: <CheckInScreen /> },
                   { path: '/evolucao', element: <Evolution /> },
                   { path: '/corpo', element: <BodyScreen /> },
+                  { path: '/corpo/medir', element: <MeasureScreen /> },
+                  { path: '/corpo/medir/:id', element: <MeasureScreen /> },
                   { path: '/perfil', element: <ProfileScreen /> },
                   { element: <RequireAdmin />, children: [{ path: '/admin', element: <AdminPanel /> }] },
                 ],
