@@ -8,7 +8,7 @@ import { QuickAddSheet } from './QuickAddSheet';
 import './desktop.css';
 import { getProfile, bodyEnabled, nutritionEnabled } from '../profile/profile';
 
-const FOCUS_ROUTES = ['/checkin'];
+const FOCUS_ROUTES = ['/checkin', '/corpo/medir'];
 
 export function AppLayout() {
   const [adding, setAdding] = useState(false);
@@ -19,10 +19,11 @@ export function AppLayout() {
     ...(nutritionEnabled(profile) ? [{ to: '/agua', label: 'Água', icon: 'droplet' as const }] : []),
     ...(bodyEnabled(profile) ? [{ to: '/corpo', label: 'Corpo', icon: 'ruler' as const }] : []),
     { to: '/evolucao', label: 'Evolução', icon: 'chart' },
-    { to: '/perfil', label: 'Perfil', icon: 'user' },
+    { to: '/perfil', label: 'Perfil', icon: 'user', desktopOnly: true },
   ];
   // telas de foco (check-in) escondem a barra no celular; no computador a lateral continua
-  const focus = FOCUS_ROUTES.includes(useLocation().pathname);
+  const { pathname } = useLocation();
+  const focus = FOCUS_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
   return (
     <div className={`app-shell${focus ? ' app-shell--focus' : ''}`}>
       <AmbientLight />

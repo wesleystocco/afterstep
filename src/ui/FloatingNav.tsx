@@ -8,6 +8,8 @@ export interface NavItem {
   to: string;
   label: string;
   icon: IconName;
+  /** só na barra lateral do computador (no celular fica em outro lugar) */
+  desktopOnly?: boolean;
 }
 
 /** No celular o botão + fica no meio da barra; no computador vira o primeiro botão da barra lateral. */
@@ -27,7 +29,7 @@ export function FloatingNav({ items, onAdd }: { items: NavItem[]; onAdd?: () => 
       {items.map((item, i) => (
         <Fragment key={item.to}>
           {onAdd && i === Math.min(ADD_AFTER, items.length) && addButton}
-          <NavLink to={item.to} end={item.to === '/'} className="floating-nav__item">
+          <NavLink to={item.to} end={item.to === '/'} className={`floating-nav__item${item.desktopOnly ? ' floating-nav__item--desktop' : ''}`}>
             {({ isActive }) => (
               <>
                 {isActive && (

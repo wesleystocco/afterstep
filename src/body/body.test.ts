@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, resetLocalData, setMeta } from '../db/local';
-import { latestMeasurement, listMeasurements, parseDecimal, removeMeasurement, saveMeasurement } from './body';
+import { latestMeasurement, listMeasurements, parseDecimal, removeMeasurement, saveMeasurement, leanMass, stepWeight, weightChange } from './body';
 
 describe('body measurements', () => {
   beforeEach(async () => {
@@ -43,5 +43,22 @@ describe('body measurements', () => {
     expect(updated.id).toBe(created.id);
     expect((await listMeasurements())).toHaveLength(1);
     expect((await latestMeasurement())?.weight_kg).toBe(71.5);
+  });
+});
+
+describe('helpers for the Corpo screen', () => {
+  it('stepWeight moves 0,1 kg without floating point noise and stays in 20–500', () => {
+    expect(stepWeight(72.4, 1)).toBe(72.5);
+    expect(stepWeight(0.3 + 0.6 + 70, 1)).toBe(71);
+    expect(stepWeight(20, -1)).toBe(20);
+    expect(stepWeight(500, 1)).toBe(500);
+  });
+  it('weightChange compares with the previous measurement', () => {
+    expect(weightChange([{ weight_kg: 72.4 }, { weight_kg: 71.6 }])).toBe(0.8);
+    expect(weightChange([{ weight_kg: 71 }])).toBeNull();
+  });
+  it('leanMass is weight minus fat mass, one decimal', () => {
+    expect(leanMass(72.4, 19.2)).toBe(58.5);
+    expect(leanMass(72.4, null)).toBeNull();
   });
 });

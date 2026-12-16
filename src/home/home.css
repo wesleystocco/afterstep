@@ -58,3 +58,16 @@
 .home__checkin-go { display: inline-flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; }
 .home__checkin-go svg { transition: transform var(--dur) var(--ease-out); }
 .home__checkin-go:hover svg { transform: translateX(4px); }
+.home__head-actions { display: flex; align-items: center; gap: 8px; }
+.home__avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--violet-light);
+  background: rgba(155, 123, 255, 0.14); border: 1px solid rgba(155, 123, 255, 0.35); transition: box-shadow var(--dur), transform var(--dur-fast); }
+.home__avatar:hover { box-shadow: 0 0 18px rgba(155, 123, 255, 0.5); }
+.home__avatar:active { transform: scale(0.94); }
+.home__body { display: flex; align-items: center; gap: 14px; }
+.home__body-icon { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; color: var(--violet-light);
+  background: rgba(155, 123, 255, 0.16); animation: float 5s ease-in-out infinite; }
+.home__body-text { display: grid; flex: 1; }
+.home__body-text strong { font-family: var(--font-display); font-size: 22px; }
+.home__body > svg:last-child { color: var(--muted); transition: transform var(--dur) var(--ease-out); }
+.home__body-link:hover .home__body > svg:last-child { transform: translateX(4px); color: var(--chalk); }
+@media (min-width: 960px) { .app-shell .home__avatar { display: none; } }

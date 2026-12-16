@@ -16,7 +16,7 @@ import { Tilt } from '../ui/Tilt';
 import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, sumMl } from '../water/water';
-import { CheckInCard, RecentCard, WeekCard } from './HomeExtras';
+import { BodyCard, CheckInCard, RecentCard, WeekCard } from './HomeExtras';
 import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
 import { recentSessions, weekOverview } from './week';
@@ -39,7 +39,7 @@ async function load() {
   const week = weekOverview(routines, await db.workout_sessions.toArray());
   const recent = await recentSessions(5);
   const checkInDue = !(await getCheckIn()) && !(await isSkipped());
-  const body = bodyEnabled(profile) ? await latestMeasurement() : null;
+  const body = bodyEnabled(profile) ? { latest: (await latestMeasurement()) ?? null } : null;
   return { routine, detail, coach, active, water, week, recent, checkInDue, body, hasRoutines: routines.length > 0 };
 }
 
@@ -61,7 +61,10 @@ export function Home() {
           <span className="form-note">{dateText}</span>
           <h1>{greeting(now.getHours())}</h1>
         </div>
-        <SyncChip />
+        <div className="home__head-actions">
+          <SyncChip />
+          <Link to="/perfil" className="home__avatar" aria-label="Abrir perfil"><Icon name="user" size={20} weight="duotone" /></Link>
+        </div>
       </header>
 
       <InstallHint />
@@ -116,15 +119,6 @@ export function Home() {
 
       {checkInDue && <CheckInCard />}
 
-      {body && (
-        <GlassCard className="home__card glass--violet">
-          <span className="eyebrow">Corpo</span>
-          <h2>{String(body.weight_kg).replace('.', ',')} kg</h2>
-          <p className="form-note">Última medida · {body.measured_on}</p>
-          <Link to="/corpo">Ver medidas</Link>
-        </GlassCard>
-      )}
-
       {coach && (
         <GlassCard className="home__card glass--live home__coach">
           <span className="eyebrow">COACH SUGERE <span className="badge">regras</span></span>
@@ -141,6 +135,7 @@ export function Home() {
       )}
 
       <WeekCard days={week} />
+      {body && <BodyCard latest={body.latest} />}
       <RecentCard sessions={recent} />
       </div>
     </Screen>

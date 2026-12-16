@@ -31,4 +31,10 @@ describe('FloatingNav', () => {
     render(<MemoryRouter><FloatingNav items={items} /></MemoryRouter>);
     expect(screen.getByText('AFTERSTEP')).toHaveClass('floating-nav__brand');
   });
+
+  it('marks desktop-only items so the phone bar can hide them', () => {
+    render(<MemoryRouter><FloatingNav items={[...items, { to: '/x', label: 'Só PC', icon: 'gear', desktopOnly: true }]} /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Só PC' }).classList.contains('floating-nav__item--desktop')).toBe(true);
+    expect(screen.getByRole('link', { name: 'Home' }).classList.contains('floating-nav__item--desktop')).toBe(false);
+  });
 });

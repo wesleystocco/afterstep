@@ -1,0 +1,115 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { db, resetLocalData, setMeta } from '../db/local';
+import { defaultConsent, saveProfile } from '../profile/profile';
+import { setBodyConsent } from '../profile/profile';
+import { saveMeasurement } from './body';
+import { BodyScreen } from './BodyScreen';
+import { MeasureScreen } from './MeasureScreen';
+
+const Where = () => <p data-testid="where">{useLocation().pathname}</p>;
+const renderAt = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/corpo" element={<BodyScreen />} />
+        <Route path="/corpo/medir" element={<MeasureScreen />} />
+        <Route path="/corpo/medir/:id" element={<MeasureScreen />} />
+      </Routes>
+      <Where />
+    </MemoryRouter>,
+  );
+
+beforeEach(async () => {
+  await resetLocalData();
+  await setMeta('user_id', 'u1');
+  await saveProfile({ consent: defaultConsent() });
+});
+
+describe('Corpo screen', () => {
+  it('asks for the permission first and records nothing (no weight field)', async () => {
+    renderAt('/corpo');
+    expect(await screen.findByText('Ative Medidas corporais')).toBeTruthy();
+    expect(screen.queryByLabelText('Peso de hoje em kg')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ativar' }));
+    expect(await screen.findByText('Nenhuma medida ainda')).toBeTruthy();
+    expect(await db.body_measurements.count()).toBe(0);
+  });
+
+  it('shows the latest weight, the change and the history with edit and delete', async () => {
+    await setBodyConsent(true);
+    await saveMeasurement({ weightKg: 71.6, source: 'Manual', measuredOn: '2026-12-05' });
+    await saveMeasurement({ weightKg: 72.4, source: 'BIA', bodyFatPct: 19.2, waistCm: 82, measuredOn: '2026-12-12' });
+    renderAt('/corpo');
+    expect(await screen.findByText('0,8 kg a mais que a medida anterior')).toBeTruthy();
+    expect(screen.getByText('19,2%')).toBeTruthy();
+    expect(screen.getByText('58,5 kg')).toBeTruthy();
+    const history = screen.getByRole('list', { name: 'Histórico de medidas' });
+    expect(within(history).getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.click(within(history).getByRole('button', { name: 'Excluir medida de 5 dez' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
+    await waitFor(() => expect(within(history).getAllByRole('listitem')).toHaveLength(1));
+  });
+
+  it('"Registrar medidas" opens the form', async () => {
+    await setBodyConsent(true);
+    renderAt('/corpo');
+    fireEvent.click(await screen.findByRole('link', { name: /Registrar medidas/ }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/corpo/medir'));
+  });
+});
+
+describe('Registrar medidas', () => {
+  beforeEach(() => setBodyConsent(true));
+
+  it('starts from the last weight, steps 0,1 kg and saves with the method', async () => {
+    await saveMeasurement({ weightKg: 72.4, source: 'BIA', bodyFatPct: 20, measuredOn: '2026-12-01' });
+    renderAt('/corpo/medir');
+    const weight = await screen.findByRole('textbox', { name: 'Peso de hoje em kg' }) as HTMLInputElement;
+    await waitFor(() => expect(weight.value).toBe('72,4'));
+    fireEvent.click(screen.getByRole('button', { name: 'Aumentar 0,1 kg' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aumentar 0,1 kg' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Diminuir 0,1 kg' }));
+    expect(weight.value).toBe('72,5');
+    expect(within(screen.getByRole('radiogroup', { name: 'Método de medição' })).getByRole('radio', { name: 'BIA' }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('radio', { name: 'Manual' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Cintura em cm' }), { target: { value: '82' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar medidas' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/corpo'));
+    const rows = await db.body_measurements.toArray();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.weight_kg === 72.5)).toMatchObject({ source: 'Manual', waist_cm: 82, body_fat_pct: null });
+  });
+
+  it('asks for body fat only with BIA', async () => {
+    renderAt('/corpo/medir');
+    await screen.findByRole('radiogroup', { name: 'Método de medição' });
+    expect(screen.queryByRole('textbox', { name: 'Gordura corporal em %' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'BIA' }));
+    expect(screen.getByRole('textbox', { name: 'Gordura corporal em %' })).toBeTruthy();
+  });
+
+  it('shows the error of the wrong field and saves nothing', async () => {
+    renderAt('/corpo/medir');
+    const weight = await screen.findByRole('textbox', { name: 'Peso de hoje em kg' });
+    fireEvent.change(weight, { target: { value: '72,4' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Braço direito em cm' }), { target: { value: '7a' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar medidas' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Braço direito: use um número de 0 a 300 cm.');
+    expect(await db.body_measurements.count()).toBe(0);
+  });
+
+  it('edits an existing measurement', async () => {
+    const saved = await saveMeasurement({ weightKg: 70, source: 'Manual', thighCm: 55, measuredOn: '2026-12-03' });
+    renderAt(`/corpo/medir/${saved.id}`);
+    const weight = await screen.findByRole('textbox', { name: 'Peso de hoje em kg' }) as HTMLInputElement;
+    await waitFor(() => expect(weight.value).toBe('70'));
+    expect((screen.getByRole('textbox', { name: 'Coxa direita em cm' }) as HTMLInputElement).value).toBe('55');
+    fireEvent.change(weight, { target: { value: '69,8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar medidas' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/corpo'));
+    const rows = await db.body_measurements.toArray();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ weight_kg: 69.8, measured_on: '2026-12-03', thigh_cm: 55 });
+  });
+});

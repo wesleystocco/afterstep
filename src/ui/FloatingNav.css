@@ -55,3 +55,4 @@
   .floating-nav__add-label { display: inline; position: relative; font-weight: 700; font-size: 15px; }
 }
 @media (max-width: 959px) { .app-shell--focus .floating-nav { display: none; } }
+@media (max-width: 959px) { .floating-nav__item--desktop { display: none; } }
