@@ -72,4 +72,12 @@ describe('QuickAddSheet', () => {
     expect(await db.water_logs.count()).toBe(0);
     expect(screen.getByTestId('where').textContent).toBe('/agua');
   });
+
+  it('opens the check-in', async () => {
+    const onClose = vi.fn();
+    withRouter(<QuickAddSheet open onClose={onClose} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Fazer check-in/ }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/checkin'));
+    expect(onClose).toHaveBeenCalled();
+  });
 });

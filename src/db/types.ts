@@ -1,7 +1,7 @@
-export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs' | 'water_logs';
+export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs' | 'water_logs' | 'check_ins';
 
 /** Dependency order: parents before children. */
-export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs'];
+export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs', 'check_ins'];
 
 export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude';
 
@@ -66,12 +66,26 @@ export interface WaterLog extends SyncRow {
   logged_at: string;
 }
 
+/** Respostas puláveis (null). Sono 1–4, energia 1–3, dor 0–2, humor 1–3. */
+export interface CheckInAnswers {
+  sleep: number | null;
+  energy: number | null;
+  soreness: number | null;
+  mood: number | null;
+}
+
+export interface CheckIn extends SyncRow, CheckInAnswers {
+  /** data local YYYY-MM-DD */
+  day: string;
+}
+
 export interface TableRows {
   routines: Routine;
   routine_exercises: RoutineExercise;
   workout_sessions: WorkoutSession;
   set_logs: SetLog;
   water_logs: WaterLog;
+  check_ins: CheckIn;
 }
 
 export interface Consent {

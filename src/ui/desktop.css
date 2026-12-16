@@ -41,3 +41,11 @@
 @media (min-width: 1400px) {
   .app-shell .screen { max-width: 1240px; }
 }
+@media (min-width: 960px) {
+  .app-shell .home__grid > .home__checkin { grid-column: span 5; }
+}
+@media (min-width: 960px) {
+  .app-shell .home__grid:has(> .home__checkin) > .home__coach { grid-column: span 7; }
+  .app-shell .home__grid:has(> .home__checkin) > .home__recent { grid-column: span 5; }
+  .app-shell .home__grid:has(> .home__checkin) .recent { grid-template-columns: 1fr; }
+}

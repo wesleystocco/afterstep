@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { suggestNext } from '../coach/rules';
+import { getCheckIn, readinessFlags } from '../checkin/checkin';
+import { applyReadiness, suggestNext } from '../coach/rules';
 import { formatKg } from '../lib/format';
 import { getActiveSession, lastPerformance, startSession } from '../session/session';
 import { Button } from '../ui/Button';
@@ -18,9 +19,11 @@ export function Ficha() {
   const active = useLiveQuery(async () => (await getActiveSession()) ?? null, []);
   const hints = useLiveQuery(async () => {
     const map: Record<string, string> = {};
+    const flags = readinessFlags(await getCheckIn());
     for (const i of data?.items ?? []) {
-      const sug = suggestNext(await lastPerformance(i.exercise_id), { sets: i.sets, repsMin: i.reps_min, repsMax: i.reps_max });
-      if (sug) map[i.id] = ' · sugestão ' + formatKg(sug.load);
+      const perf = await lastPerformance(i.exercise_id);
+      const sug = applyReadiness(suggestNext(perf, { sets: i.sets, repsMin: i.reps_min, repsMax: i.reps_max }), perf, flags);
+      if (sug) map[i.id] = (sug.reason === 'readiness' ? ' · manter ' : ' · sugestão ') + formatKg(sug.load);
     }
     return map;
   }, [data], {} as Record<string, string>);

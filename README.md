@@ -45,6 +45,7 @@ Requisitos: Node 22 ou mais novo.
 
 3. **Authentication → Sign in / Providers → Email:** desligue *Confirm email* e use senha mínima de 8 caracteres.
 4. **Água (etapa 2):** execute também `supabase/migrations/0002_water.sql` (pode rodar mais de uma vez sem erro). Execute **antes** de publicar a versão do app com água; sem isso o treino continua sincronizando e só a água fica pendente neste aparelho.
+5. **Check-in (etapa 2):** execute `supabase/migrations/0003_checkin.sql` do mesmo jeito, **antes** de publicar a versão com check-in.
 
 ## Como testar o banco (RLS)
 
@@ -91,6 +92,10 @@ O GitHub Pages publica a branch `main` pelo workflow `.github/workflows/deploy.y
 
 O atalho **+** da barra (ou a tela *Água*) registra água offline; o total do dia usa a data local do aparelho. A meta diária (padrão 2,5 L) e os registros sincronizam com a conta. A função pertence à permissão **Nutrição**: desligada, o cartão some da HOME e a tela pede para ativar antes de registrar nada.
 
+## Check-in
+
+Quatro perguntas puláveis (sono, energia, dor muscular, humor), uma vez por dia; refazer no mesmo dia atualiza a mesma linha, mesmo vindo de outro aparelho (o id é calculado a partir da conta e do dia). Sono ruim, energia baixa ou dor forte fazem o Coach sugerir **manter a carga de hoje**, com o motivo escrito; ele nunca reduz sozinho e o texto diz que não é avaliação de saúde. O cartão aparece na HOME até ser feito ou pulado ("Pular hoje" fica só neste aparelho e não grava resposta). Pertence a **Dados de saúde**; o administrador não vê check-ins.
+
 ## Animações e 3D
 
 - **Esfera de água 3D** (Three.js, carregada só na tela Água): o nível segue a meta, arrastar o dedo inclina a água, tocar faz respingar e cada registro balança a superfície. Sem WebGL ou com *movimento reduzido* aparece o anel simples.
@@ -121,5 +126,6 @@ Rodar no site publicado, em **iPhone (Safari e instalado)**, **Android** e **com
 | 9 | No Table Editor, confirmar que o painel de administrador não expõe treinos | | | |
 | 10 | Água em modo avião: registrar +250 ml, recarregar, o total continua; ao voltar a rede a linha chega em `water_logs` sem duplicar | | | |
 | 11 | Permissão Nutrição: desligada, a HOME não mostra Água e `/agua` pede para ativar; ligar e desligar persiste ao recarregar | | | |
+| 12 | Check-in: responder só sono Ruim, a HOME tira o cartão e o Coach diz manter a carga; refazer no celular e no computador no mesmo dia deixa uma linha só em `check_ins` | | | |
 
 Já verificado durante o desenvolvimento (computador, sem Supabase): 116 testes unitários passando; build sem erro de tipos; service worker registra, faz pré-cache e o app abre com a rede desligada (Chromium); sessão de treino sobrevive a recarregar a página; carga com vírgula decimal; aviso de sair com itens pendentes.

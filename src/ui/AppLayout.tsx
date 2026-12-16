@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { AmbientLight } from './AmbientLight';
 import { FloatingNav, type NavItem } from './FloatingNav';
 import { OfflineBanner } from './OfflineBanner';
@@ -13,10 +13,14 @@ const navItems: NavItem[] = [
   { to: '/perfil', label: 'Perfil', icon: 'user' },
 ];
 
+const FOCUS_ROUTES = ['/checkin'];
+
 export function AppLayout() {
   const [adding, setAdding] = useState(false);
+  // telas de foco (check-in) escondem a barra no celular; no computador a lateral continua
+  const focus = FOCUS_ROUTES.includes(useLocation().pathname);
   return (
-    <div className="app-shell">
+    <div className={`app-shell${focus ? ' app-shell--focus' : ''}`}>
       <AmbientLight />
       <FloatingNav items={navItems} onAdd={() => setAdding(true)} />
       <div className="app-shell__main">

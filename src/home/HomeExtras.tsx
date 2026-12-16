@@ -66,3 +66,22 @@ export function RecentCard({ sessions }: { sessions: RecentSession[] }) {
     </GlassCard>
   );
 }
+
+export function CheckInCard() {
+  return (
+    <GlassCard className="home__card glass--violet home__checkin">
+      <div className="home__card-head">
+        <span className="eyebrow eyebrow--violet">CHECK-IN</span>
+        <span className="home__chip"><Icon name="clock" size={14} />20 s</span>
+      </div>
+      <div className="home__checkin-tags" aria-hidden="true">
+        <span><Icon name="moon" size={16} weight="duotone" />Sono</span>
+        <span><Icon name="bolt" size={16} weight="duotone" />Energia</span>
+        <span><Icon name="heart" size={16} weight="duotone" />Dor</span>
+      </div>
+      <Link to="/checkin" className="btn btn--ghost home__checkin-go">
+        Fazer agora <Icon name="arrow-right" size={18} />
+      </Link>
+    </GlassCard>
+  );
+}

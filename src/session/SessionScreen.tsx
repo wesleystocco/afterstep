@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { suggestNext } from '../coach/rules';
+import { getCheckIn, readinessFlags } from '../checkin/checkin';
+import { applyReadiness, startValues, suggestNext } from '../coach/rules';
 import { getMeta } from '../db/local';
 import { formatDuration } from '../lib/format';
 import { Button } from '../ui/Button';
@@ -48,13 +49,15 @@ export function SessionScreen() {
       const accepted = await getMeta<{ load: number; reps: number }>(`accepted:${item.exercise_id}`);
       const last = doneForItem.sort((a, b) => a.set_index - b.set_index).at(-1);
       const history = await lastPerformance(item.exercise_id);
-      const sug = suggestNext(history, { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max });
+      const flags = readinessFlags(await getCheckIn());
+      const sug = applyReadiness(suggestNext(history, { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max }), history, flags);
       if (cancelled) return;
-      const load = last?.load_kg ?? accepted?.load ?? sug?.load;
-      const reps = last?.reps ?? accepted?.reps ?? sug?.reps ?? item.reps_min;
+      const start = startValues(accepted, sug);
+      const load = last?.load_kg ?? start?.load;
+      const reps = last?.reps ?? start?.reps ?? item.reps_min;
       setLoadText(load === undefined ? '' : String(load).replace('.', ','));
       setRepsText(String(reps));
-      setSuggestion(sug ? `Sugestão ${String(sug.load).replace('.', ',')} × ${sug.reps}` : null);
+      setSuggestion(sug ? (sug.reason === 'readiness' ? `Check-in de hoje: manter ${String(sug.load).replace('.', ',')} × ${sug.reps}` : `Sugestão ${String(sug.load).replace('.', ',')} × ${sug.reps}`) : null);
       setRir(null);
       setProblem(null);
     })();

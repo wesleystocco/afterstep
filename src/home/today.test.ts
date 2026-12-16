@@ -56,4 +56,18 @@ describe('coachCard', () => {
     expect(card.suggestion).toEqual({ load: 62.5, reps: 8, reason: 'progress' });
     expect(card.text).toContain('62,5 kg × 8');
   });
+
+  it('keeps today\'s load when the check-in says the day is hard', async () => {
+    const { saveCheckIn } = await import('../checkin/checkin');
+    const id = await createRoutine({ name: 'A', dayOfWeek: 2, items: [{ exerciseId: 'x1', sets: 2, repsMin: 8, repsMax: 10, restSeconds: 90 }] });
+    const session = await startSession(id);
+    await logSet({ sessionId: session, exerciseId: 'x1', setIndex: 0, loadText: '60', repsText: '10', rir: 2 });
+    await logSet({ sessionId: session, exerciseId: 'x1', setIndex: 1, loadText: '60', repsText: '10', rir: 3 });
+    await finishSession(session, null);
+    await saveCheckIn({ sleep: 1, energy: 3, soreness: 2, mood: null });
+    const { getRoutineWithExercises } = await import('../train/routines');
+    const card = (await coachCard((await getRoutineWithExercises(id))!.items))!;
+    expect(card.suggestion).toMatchObject({ load: 60, reps: 10, reason: 'readiness' });
+    expect(card.text).toBe('Check-in de hoje: sono ruim, dor forte. Mantenha a carga de hoje (60 kg). Isto não é avaliação de saúde.');
+  });
 });

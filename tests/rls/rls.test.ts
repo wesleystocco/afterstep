@@ -174,6 +174,56 @@ d('RLS e funcoes do banco', () => {
     }
   });
 
+  const checkIn = (id: string, userId: string, day: string, v: Record<string, number | null>, updatedAt: string) => ({
+    id, user_id: userId, day, sleep: null, energy: null, soreness: null, mood: null, ...v, updated_at: updatedAt,
+  });
+
+  it('check-in: usuario nao ve nem altera o check-in de outro', async () => {
+    const id = randomUUID();
+    const ins = await A.client.from('check_ins').upsert(checkIn(id, A.id, '2026-12-01', { sleep: 3 }, new Date().toISOString()), { onConflict: 'id' });
+    expect(ins.error).toBeNull();
+    const seen = await B.client.from('check_ins').select('id').eq('id', id);
+    expect(seen.data).toHaveLength(0);
+    await B.client.from('check_ins').update({ sleep: 1 }).eq('id', id);
+    const mine = await A.client.from('check_ins').select('sleep').eq('id', id).single();
+    expect(mine.data?.sleep).toBe(3);
+    const forged = await B.client.from('check_ins').insert(checkIn(randomUUID(), A.id, '2026-12-02', {}, new Date().toISOString()));
+    expect(forged.error).not.toBeNull();
+  });
+
+  it('check-in: respostas fora da faixa sao recusadas e vazias sao aceitas', async () => {
+    const bad: Array<Record<string, number>> = [{ sleep: 0 }, { sleep: 5 }, { energy: 4 }, { soreness: 3 }, { soreness: -1 }, { mood: 0 }];
+    for (const [i, v] of bad.entries()) {
+      const { error } = await A.client.from('check_ins').insert(checkIn(randomUUID(), A.id, `2026-11-${String(i + 1).padStart(2, '0')}`, v, new Date().toISOString()));
+      expect(error, JSON.stringify(v)).not.toBeNull();
+    }
+    const ok = await A.client.from('check_ins').insert(checkIn(randomUUID(), A.id, '2026-11-20', { sleep: 4, energy: 3, soreness: 0, mood: 1 }, new Date().toISOString()));
+    expect(ok.error).toBeNull();
+    const empty = await A.client.from('check_ins').insert(checkIn(randomUUID(), A.id, '2026-11-21', {}, new Date().toISOString()));
+    expect(empty.error).toBeNull();
+  });
+
+  it('check-in: um por dia por pessoa', async () => {
+    const first = await A.client.from('check_ins').insert(checkIn(randomUUID(), A.id, '2026-11-25', { mood: 2 }, new Date().toISOString()));
+    expect(first.error).toBeNull();
+    const second = await A.client.from('check_ins').insert(checkIn(randomUUID(), A.id, '2026-11-25', { mood: 3 }, new Date().toISOString()));
+    expect(second.error).not.toBeNull();
+    const other = await B.client.from('check_ins').insert(checkIn(randomUUID(), B.id, '2026-11-25', { mood: 3 }, new Date().toISOString()));
+    expect(other.error).toBeNull();
+  });
+
+  it('check-in: upsert repetido nao duplica e edicao antiga nao vence', async () => {
+    const id = randomUUID();
+    await A.client.from('check_ins').upsert(checkIn(id, A.id, '2026-11-28', { energy: 2 }, '2026-11-28T10:00:00Z'), { onConflict: 'id' });
+    await A.client.from('check_ins').upsert(checkIn(id, A.id, '2026-11-28', { energy: 2 }, '2026-11-28T10:00:00Z'), { onConflict: 'id' });
+    const stale = await A.client.from('check_ins')
+      .upsert(checkIn(id, A.id, '2026-11-28', { energy: 1 }, '2026-11-28T09:00:00Z'), { onConflict: 'id' }).select().single();
+    expect(stale.error).toBeNull();
+    expect(stale.data?.energy).toBe(2);
+    const all = await A.client.from('check_ins').select('id').eq('user_id', A.id).eq('day', '2026-11-28');
+    expect(all.data).toHaveLength(1);
+  });
+
   it('delete_my_account remove a conta', async () => {
     const C = await signup('c');
     const del = await C.client.rpc('delete_my_account');

@@ -16,8 +16,7 @@ describe('water_logs local table', () => {
     expect(await pendingCount()).toBe(1);
   });
 
-  it('is synced last, after set_logs', () => {
-    expect(SYNC_TABLES[SYNC_TABLES.length - 1]).toBe('water_logs');
+  it('is synced after set_logs', () => {
     expect(SYNC_TABLES.indexOf('water_logs')).toBeGreaterThan(SYNC_TABLES.indexOf('set_logs'));
   });
 });
