@@ -1,5 +1,5 @@
 import { Outlet, type RouteObject } from 'react-router-dom';
-import { RequireAuth } from './auth/AuthProvider';
+import { RequireAdmin, RequireAuth } from './auth/AuthProvider';
 import { Login } from './auth/screens/Login';
 import { Signup } from './auth/screens/Signup';
 import { Consent } from './profile/Consent';
@@ -8,20 +8,15 @@ import { Onboarding } from './profile/Onboarding';
 import { OnboardingGate } from './profile/OnboardingGate';
 import { SyncProvider } from './sync/SyncProvider';
 import { AppLayout } from './ui/AppLayout';
-import { Screen } from './ui/Screen';
 import { Ficha } from './train/Ficha';
 import { FichaEdit } from './train/FichaEdit';
 import { Train } from './train/Train';
 import { Home } from './home/Home';
+import { AdminPanel } from './admin/AdminPanel';
+import { ProfileScreen } from './profile/ProfileScreen';
 import { Finish } from './session/Finish';
 import { SessionScreen } from './session/SessionScreen';
 import { SummaryScreen } from './session/SummaryScreen';
-
-const placeholder = (title: string) => (
-  <Screen title={title}>
-    <p>Em construção.</p>
-  </Screen>
-);
 
 export const routes: RouteObject[] = [
   { path: '/entrar', element: <Login /> },
@@ -54,7 +49,8 @@ export const routes: RouteObject[] = [
                   { path: '/treino/nova', element: <FichaEdit /> },
                   { path: '/treino/ficha/:id', element: <Ficha /> },
                   { path: '/treino/ficha/:id/editar', element: <FichaEdit /> },
-                  { path: '/perfil', element: placeholder('Perfil') },
+                  { path: '/perfil', element: <ProfileScreen /> },
+                  { element: <RequireAdmin />, children: [{ path: '/admin', element: <AdminPanel /> }] },
                 ],
               },
             ],

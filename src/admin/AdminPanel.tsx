@@ -1,0 +1,163 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthProvider';
+import { db } from '../db/local';
+import type { Exercise } from '../db/types';
+import { Button } from '../ui/Button';
+import { Field } from '../ui/Field';
+import { GlassCard } from '../ui/GlassCard';
+import { Screen } from '../ui/Screen';
+import {
+  createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
+  type AdminInvite, type AdminUser, type ExerciseInput,
+} from './admin';
+import './admin.css';
+
+type Tab = 'users' | 'invites' | 'exercises';
+const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+
+export function confirmMatches(typed: string, email: string): boolean {
+  return typed.trim().toLowerCase() === email.toLowerCase();
+}
+
+export function AdminPanel() {
+  const [tab, setTab] = useState<Tab>('users');
+  return (
+    <Screen title="Administrador">
+      <p><Link to="/perfil">‹ Perfil</Link></p>
+      <div className="week week--pick" role="tablist">
+        {([['users', 'Usuários'], ['invites', 'Convites'], ['exercises', 'Exercícios']] as const).map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={`chip ${tab === k ? 'chip--on' : ''}`} onClick={() => setTab(k)}>{label}</button>
+        ))}
+      </div>
+      {tab === 'users' && <UsersTab />}
+      {tab === 'invites' && <InvitesTab />}
+      {tab === 'exercises' && <ExercisesTab />}
+    </Screen>
+  );
+}
+
+function UsersTab() {
+  const { userId } = useAuth();
+  const [users, setUsers] = useState<AdminUser[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<AdminUser | null>(null);
+  const [typed, setTyped] = useState('');
+
+  const load = useCallback(async () => {
+    const res = await listUsers();
+    if (res.ok) { setUsers(res.data); setError(null); } else setError(res.error);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  async function act(run: () => Promise<{ ok: boolean; error?: string }>) {
+    const res = await run();
+    if (!res.ok) setError(res.error ?? 'Falha');
+    await load();
+  }
+
+  if (error && !users) return <p className="form-error" role="alert">Não foi possível carregar: {error}. Confira a internet e tente de novo.</p>;
+  if (!users) return <p className="form-note">Carregando…</p>;
+
+  return (
+    <div className="stack">
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <p className="form-note">{users.length} contas. Treinos e medidas das pessoas não são exibidos aqui.</p>
+      {users.map((u) => (
+        <GlassCard key={u.id} className="admin__user">
+          <strong>{u.email}{u.role === 'admin' ? ' · admin' : ''}{u.disabled ? ' · desativada' : ''}</strong>
+          <span className="form-note">Criada {fmt(u.created_at)} · último acesso {fmt(u.last_sign_in_at)}</span>
+          <span className="form-note">Última sincronização {fmt(u.last_sync_at)} · {u.sessions_count} treinos · convite {u.invite_code ?? '—'}</span>
+          {u.id !== userId && (
+            <div className="home__row">
+              <Button variant="ghost" onClick={() => act(() => setDisabled(u.id, !u.disabled))}>{u.disabled ? 'Reativar' : 'Desativar'}</Button>
+              <Button variant="danger" onClick={() => { setDeleting(u); setTyped(''); }}>Excluir</Button>
+            </div>
+          )}
+        </GlassCard>
+      ))}
+      {deleting && (
+        <div className="picker" role="dialog" aria-modal="true" aria-label="Excluir conta">
+          <h2>Excluir {deleting.email}?</h2>
+          <p className="form-error">Isso apaga a conta e todos os dados e não pode ser desfeito.</p>
+          <Field id="confirm-email" label="Digite o e-mail da conta para confirmar" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          <div className="stack">
+            <Button variant="danger" disabled={!confirmMatches(typed, deleting.email)}
+              onClick={async () => { const u = deleting; setDeleting(null); await act(() => deleteUser(u.id)); }}>Excluir para sempre</Button>
+            <Button variant="ghost" onClick={() => setDeleting(null)}>Cancelar</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InvitesTab() {
+  const [invites, setInvites] = useState<AdminInvite[] | null>(null);
+  const [uses, setUses] = useState('10');
+  const [message, setMessage] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const res = await listInvites();
+    if (res.ok) setInvites(res.data); else setMessage(res.error);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  return (
+    <div className="stack">
+      <GlassCard>
+        <Field id="uses" label="Quantas pessoas podem usar o convite" inputMode="numeric" value={uses} onChange={(e) => setUses(e.target.value)} />
+        <Button onClick={async () => {
+          const res = await createInvite(Number(uses));
+          setMessage(res.ok ? `Novo convite: ${res.data}` : res.error);
+          if (res.ok) await load();
+        }}>Criar convite</Button>
+        {message && <p role="status" className="form-note">{message}</p>}
+      </GlassCard>
+      {invites?.map((i) => (
+        <GlassCard key={i.code} className="row-card">
+          <div><strong>{i.code}</strong><div className="form-note">{i.uses} de {i.max_uses} usos{i.revoked ? ' · revogado' : ''}</div></div>
+          {!i.revoked && <Button variant="ghost" onClick={async () => { await revokeInvite(i.code); await load(); }}>Revogar</Button>}
+        </GlassCard>
+      ))}
+    </div>
+  );
+}
+
+function ExercisesTab() {
+  const [list, setList] = useState<Exercise[]>([]);
+  const [draft, setDraft] = useState<ExerciseInput | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const load = useCallback(async () => setList((await db.exercises.toArray()).filter((e) => e.deleted_at === null).sort((a, b) => a.name.localeCompare(b.name))), []);
+  useEffect(() => { void load(); }, [load]);
+
+  return (
+    <div className="stack">
+      <p className="form-note">Alterações chegam aos aparelhos na próxima sincronização.</p>
+      <Button variant="ghost" onClick={() => setDraft({ slug: '', name: '', muscle_group: '', equipment: null })}>+ Adicionar exercício</Button>
+      {message && <p role="status" className="form-note">{message}</p>}
+      {draft && (
+        <GlassCard>
+          <Field id="ex-name" label="Nome" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <Field id="ex-slug" label="Código (sem espaços)" value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: e.target.value })} />
+          <Field id="ex-group" label="Grupo muscular" value={draft.muscle_group} onChange={(e) => setDraft({ ...draft, muscle_group: e.target.value })} />
+          <Field id="ex-eq" label="Equipamento" value={draft.equipment ?? ''} onChange={(e) => setDraft({ ...draft, equipment: e.target.value || null })} />
+          <Button onClick={async () => {
+            const res = await saveExercise(draft);
+            setMessage(res.ok ? 'Salvo no servidor' : res.error);
+            if (res.ok) { setDraft(null); }
+          }}>Salvar</Button>
+          <Button variant="ghost" onClick={() => setDraft(null)}>Cancelar</Button>
+        </GlassCard>
+      )}
+      {list.map((e) => (
+        <GlassCard key={e.id} className="row-card">
+          <div><strong>{e.name}</strong><div className="form-note">{e.muscle_group} · {e.equipment ?? 'sem equipamento'}</div></div>
+          <div>
+            <button className="link-btn" style={{ color: 'var(--chalk)', fontSize: 14 }} onClick={() => setDraft({ id: e.id, slug: e.slug, name: e.name, muscle_group: e.muscle_group, equipment: e.equipment })}>Editar</button>
+            <button className="link-btn" style={{ fontSize: 14 }} onClick={async () => { const res = await removeExercise(e.id); setMessage(res.ok ? 'Removido no servidor' : res.error); }}>Remover</button>
+          </div>
+        </GlassCard>
+      ))}
+    </div>
+  );
+}
