@@ -16,3 +16,11 @@
 .water__time { flex: 1; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .water__ml { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
 .water__remove { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); border-radius: 50%; display: grid; place-items: center; }
+
+.water__host { position: relative; }
+.orbhero { position: relative; width: min(100%, 300px); height: 270px; margin: 0 auto; }
+.orbhero__loading { position: absolute; inset: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(72, 201, 222, 0.25), rgba(72, 201, 222, 0.04)); border: 1px solid rgba(72, 201, 222, 0.3); }
+.orbhero__text { position: absolute; inset: 0 0 64px; display: grid; place-content: center; text-align: center; gap: 2px; pointer-events: none; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6); }
+.orbhero__text strong { font-family: var(--font-display); font-size: 46px; line-height: 50px; }
+.orbhero__text span { color: var(--chalk); font-size: 13px; opacity: 0.9; }
+.orb { position: absolute; inset: 0; }

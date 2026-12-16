@@ -91,6 +91,13 @@ O GitHub Pages publica a branch `main` pelo workflow `.github/workflows/deploy.y
 
 O atalho **+** da barra (ou a tela *Água*) registra água offline; o total do dia usa a data local do aparelho. A meta diária (padrão 2,5 L) e os registros sincronizam com a conta. A função pertence à permissão **Nutrição**: desligada, o cartão some da HOME e a tela pede para ativar antes de registrar nada.
 
+## Animações e 3D
+
+- **Esfera de água 3D** (Three.js, carregada só na tela Água): o nível segue a meta, arrastar o dedo inclina a água, tocar faz respingar e cada registro balança a superfície. Sem WebGL ou com *movimento reduzido* aparece o anel simples.
+- **Motion** (carregado sob demanda): pílula da barra que desliza entre abas, painel inferior que se arrasta para fechar.
+- Cartão do treino inclina em 3D com o dedo/mouse; botão principal com brilho pulsante; números que rolam; partículas e vibração curta (Android) ao registrar água e ao bater a meta.
+- Tudo respeita *prefers-reduced-motion* (nos testes ele fica ligado).
+
 ## Checklist de aceite da etapa 1
 
 Rodar no site publicado, em **iPhone (Safari e instalado)**, **Android** e **computador**. Anote o resultado de cada item.

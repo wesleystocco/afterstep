@@ -1,5 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
+import { burst } from '../fx/burst';
+import { haptic } from '../fx/haptics';
+import { goalJustReached } from '../fx/orb-math';
+import { useCountUp } from '../fx/useCountUp';
 import { formatLiters } from '../lib/format';
 import { getProfile, nutritionEnabled, setNutritionConsent } from '../profile/profile';
 import { Button } from '../ui/Button';
@@ -7,11 +11,11 @@ import { EmptyState } from '../ui/EmptyState';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
-import { Ring } from '../ui/Ring';
 import { Screen } from '../ui/Screen';
 import { Sheet } from '../ui/Sheet';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, parseMl, removeWater, setWaterGoalMl, sumMl } from './water';
+import { WaterHero } from './WaterHero';
 import './water.css';
 
 const SHORTCUTS = [150, 250, 500];
@@ -23,6 +27,9 @@ export function Water() {
   const [sheet, setSheet] = useState<'custom' | 'goal' | null>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [splash, setSplash] = useState(0);
+  const host = useRef<HTMLDivElement>(null);
+  const shownMl = useCountUp(sumMl(logs ?? []));
 
   if (profile === undefined || logs === undefined) {
     return <Screen title="Água"><Skeleton height="200px" /></Screen>;
@@ -46,6 +53,25 @@ export function Water() {
   const total = sumMl(logs);
   const ratio = total / goal;
 
+  async function add(ml: number, e?: MouseEvent<HTMLElement>) {
+    const before = total;
+    // O React zera e.currentTarget depois do primeiro await: a posição é lida antes.
+    const box = host.current?.getBoundingClientRect();
+    const target = e?.currentTarget.getBoundingClientRect();
+    const res = await addWater(ml);
+    if (!res.ok) return;
+    setSplash((n) => n + 1);
+    if (host.current && box && target) {
+      burst(host.current, target.left + target.width / 2 - box.left, target.top - box.top, '#48c9de', 12);
+    }
+    if (goalJustReached(before, before + ml, goal)) {
+      haptic('success');
+      if (host.current && box) burst(host.current, box.width / 2, 150, '#b7f34d', 28);
+    } else {
+      haptic('tap');
+    }
+  }
+
   function close() {
     setSheet(null);
     setText('');
@@ -55,7 +81,7 @@ export function Water() {
   async function submitCustom() {
     const ml = parseMl(text);
     if (ml === null) return setError('Informe um número inteiro de ml, de 1 a 3000');
-    await addWater(ml);
+    await add(ml);
     close();
   }
 
@@ -67,10 +93,11 @@ export function Water() {
 
   return (
     <Screen title="Água" className="screen--cyan">
+      <div ref={host} className="water__host">
       <div className="water__hero">
-        <Ring
-          value={ratio} size={216} stroke={18} ariaLabel="Água de hoje"
-          label={formatLiters(total)} sublabel={`de ${formatLiters(goal)} · ${Math.round(ratio * 100)}%`}
+        <WaterHero
+          ratio={ratio} splash={splash} label={formatLiters(Math.round(shownMl))}
+          sublabel={`de ${formatLiters(goal)} · ${Math.round(ratio * 100)}%`}
         />
         <p className="water__goal">
           Meta diária: {formatLiters(goal)}
@@ -80,7 +107,7 @@ export function Water() {
 
       <div className="water__shortcuts">
         {SHORTCUTS.map((ml) => (
-          <Button key={ml} className={`water__btn ${ml === 250 ? "water__btn--solid" : ""}`} onClick={() => addWater(ml)}>+{ml} ml</Button>
+          <Button key={ml} className={`water__btn ${ml === 250 ? "water__btn--solid" : ""}`} onClick={(e) => add(ml, e)}>+{ml} ml</Button>
         ))}
         <Button variant="ghost" className="water__other" onClick={() => { setText(''); setSheet('custom'); }}>Outra quantidade</Button>
       </div>
@@ -103,6 +130,8 @@ export function Water() {
           ))}
         </ul>
       )}
+
+      </div>
 
       <Sheet open={sheet === 'custom'} onClose={close} title="Outra quantidade">
         <div className="stack">

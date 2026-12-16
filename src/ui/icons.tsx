@@ -10,6 +10,7 @@ const PATHS = {
   'chevron-right': ['M9 5l7 7-7 7'],
   alert: ['M12 4l9 16H3L12 4z', 'M12 10v4M12 17.5v.01'],
   'wifi-off': ['M3 3l18 18', 'M2 9a15 15 0 0 1 5-3M22 9a15 15 0 0 0-8-4', 'M5.5 12.5a10 10 0 0 1 3-2M18.5 12.5a10 10 0 0 0-4-2.2', 'M12 19.5v.01'],
+  'arrow-right': ['M5 12h14M13 6l6 6-6 6'],
   trash: ['M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'],
 } as const;
 

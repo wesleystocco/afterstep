@@ -101,3 +101,15 @@ describe('with the permission on', () => {
     expect(screen.getByText(/200%/)).toBeTruthy();
   });
 });
+
+describe('feedback on add', () => {
+  beforeEach(enable);
+  it('splashes particles from the tapped shortcut (and does not crash after the await)', async () => {
+    const mm = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...mm(q), matches: false })) as typeof window.matchMedia;
+    const { container } = render(<Water />);
+    fireEvent.click(await screen.findByRole('button', { name: '+250 ml' }));
+    await waitFor(() => expect(container.querySelectorAll('.fx-particle').length).toBeGreaterThan(0));
+    window.matchMedia = mm;
+  });
+});
