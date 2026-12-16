@@ -12,6 +12,7 @@ import { Screen } from './ui/Screen';
 import { Ficha } from './train/Ficha';
 import { FichaEdit } from './train/FichaEdit';
 import { Train } from './train/Train';
+import { Home } from './home/Home';
 import { Finish } from './session/Finish';
 import { SessionScreen } from './session/SessionScreen';
 import { SummaryScreen } from './session/SummaryScreen';
@@ -48,7 +49,7 @@ export const routes: RouteObject[] = [
               {
                 element: <AppLayout />,
                 children: [
-                  { path: '/', element: placeholder('Home') },
+                  { path: '/', element: <Home /> },
                   { path: '/treino', element: <Train /> },
                   { path: '/treino/nova', element: <FichaEdit /> },
                   { path: '/treino/ficha/:id', element: <Ficha /> },
