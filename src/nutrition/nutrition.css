@@ -1,11 +1,6 @@
 /* Nutrição: laranja como cor da área; números grandes em Space Grotesk; alvos de toque de 44 px ou mais. */
 .nutrition__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .nutrition__head .screen__title { margin: 2px 0 0; }
-.icon-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06); color: var(--chalk); cursor: pointer; transition: background var(--dur), box-shadow var(--dur), transform var(--dur-fast); }
-.icon-btn:hover { background: rgba(255, 255, 255, 0.1); box-shadow: 0 0 18px rgba(255, 156, 85, 0.25); }
-.icon-btn:active { transform: scale(0.94); }
-.icon-btn--sm { width: 36px; height: 36px; border: 0; background: transparent; color: var(--muted); }
 
 .nutrition__week { display: flex; align-items: center; gap: 4px; padding: 10px 6px; margin: 0 0 14px; border-radius: 22px; }
 .nutrition__days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; flex: 1; }

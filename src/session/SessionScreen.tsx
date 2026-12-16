@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
 import { Stepper } from '../ui/Stepper';
+import { Icon } from '../ui/icons';
 import { lastPerformance, logSet, nextSlot } from './session';
 import { useSessionView } from './useSessionView';
 import './session.css';
@@ -78,7 +79,7 @@ export function SessionScreen() {
   }
 
   const elapsed = Math.floor((now - Date.parse(view.session.started_at)) / 1000);
-  const rest = restEnds ? Math.max(0, Math.ceil((restEnds - now) / 1000)) : 0;
+  const rest = restEnds ? Math.min(item.rest_seconds, Math.max(0, Math.ceil((restEnds - now) / 1000))) : 0;
   const extra = setIndex >= item.sets;
 
   async function complete() {
@@ -86,26 +87,52 @@ export function SessionScreen() {
       const res = await logSet({ sessionId: id, exerciseId: item.exercise_id, setIndex, loadText, repsText, rir });
       if (!res.ok) return setProblem(res.error);
       setProblem(null);
-      setRestEnds(Date.now() + item.rest_seconds * 1000);
+      const t = Date.now();
+      setNow(t);
+      setRestEnds(t + item.rest_seconds * 1000);
     } catch {
       setProblem('save');
     }
   }
 
+  const planned = items.reduce((n, i) => n + i.sets, 0);
+  const progress = planned ? Math.min(100, Math.round((sets.length / planned) * 100)) : 0;
+  const next = items[index + 1];
+  const doneSorted = [...doneForItem].sort((a, b) => a.set_index - b.set_index);
+  const restRatio = restEnds && item.rest_seconds ? rest / item.rest_seconds : 0;
+  const R = 52;
+  const C = 2 * Math.PI * R;
+
   return (
-    <Screen>
-      <div className="session__top">
-        <span className="session__timer">{formatDuration(elapsed)}</span>
-        <Link to={`/sessao/${id}/encerrar`}>Encerrar</Link>
+    <Screen className="session">
+      <header className="session__top">
+        <span className="session__clock"><Icon name="timer" size={18} />{formatDuration(elapsed)}</span>
+        <span className="session__count">{index + 1} de {items.length}</span>
+        <Link to={`/sessao/${id}/encerrar`} className="session__end">Encerrar</Link>
+      </header>
+      <div className="session__progress" role="progressbar" aria-label="Progresso do treino" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+        <span style={{ transform: `scaleX(${progress / 100})` }} />
       </div>
-      <div className="session__nav">
-        <button type="button" aria-label="Exercício anterior" disabled={index === 0} onClick={() => setOverride(index - 1)}>‹</button>
-        <span>{index + 1} de {items.length}</span>
-        <button type="button" aria-label="Próximo exercício" disabled={index >= items.length - 1} onClick={() => setOverride(index + 1)}>›</button>
+
+      <div className="session__head">
+        <button type="button" className="icon-btn icon-btn--sm" aria-label="Exercício anterior" disabled={index === 0} onClick={() => setOverride(index - 1)}>
+          <Icon name="chevron-left" size={20} />
+        </button>
+        <div className="session__title">
+          <h1 className="session__name">{item.exercise.name}</h1>
+          <p className="form-note">{[item.exercise.muscle_group, item.exercise.equipment].filter(Boolean).join(' · ')}</p>
+        </div>
+        <button type="button" className="icon-btn icon-btn--sm" aria-label="Próximo exercício" disabled={index >= items.length - 1} onClick={() => setOverride(index + 1)}>
+          <Icon name="chevron-right" size={20} />
+        </button>
       </div>
-      <h1 className="session__name">{item.exercise.name}</h1>
-      <p className="form-note">{[item.exercise.muscle_group, item.exercise.equipment].filter(Boolean).join(' · ')}</p>
-      <p className="eyebrow">{extra ? `SÉRIE ${setIndex + 1} (EXTRA)` : `SÉRIE ${setIndex + 1} DE ${item.sets}`}</p>
+
+      <div className="session__setline">
+        <span className="session__set">{extra ? `Série ${setIndex + 1} (extra)` : `Série ${setIndex + 1} de ${item.sets}`}</span>
+        <span className="session__dots" aria-hidden="true">
+          {Array.from({ length: Math.max(item.sets, setIndex + 1) }, (_, i) => <i key={i} className={i < setIndex ? 'is-done' : i === setIndex ? 'is-now' : ''} />)}
+        </span>
+      </div>
 
       {problem === 'save' ? (
         <GlassCard role="alert" className="session__error">
@@ -115,22 +142,52 @@ export function SessionScreen() {
         </GlassCard>
       ) : (
         <>
-          <div className="session__steppers">
-            <Stepper label="Carga (kg)" value={loadText} onChange={setLoadText} step={2.5} />
-            <Stepper label="Repetições" value={repsText} onChange={setRepsText} step={1} min={1} inputMode="numeric" />
+          <div className="session__wells">
+            <GlassCard className="well"><Stepper label="Carga (kg)" value={loadText} onChange={setLoadText} step={2.5} /></GlassCard>
+            <GlassCard className="well"><Stepper label="Repetições" value={repsText} onChange={setRepsText} step={1} min={1} inputMode="numeric" /></GlassCard>
           </div>
           <span className="stepper__label">Repetições de sobra (RIR)</span>
           <div className="session__rir" role="group" aria-label="Repetições de sobra">
             {RIR.map((n) => (
-              <button key={n} type="button" aria-pressed={rir === n} className={`chip ${rir === n ? 'chip--on' : ''}`}
+              <button key={n} type="button" aria-pressed={rir === n} className={`rir${rir === n ? ' is-on' : ''}`}
                 onClick={() => setRir(rir === n ? null : n)}>{n === 4 ? '4+' : n}</button>
             ))}
           </div>
-          {suggestion && <p className="form-note">{suggestion} · regras</p>}
+          {suggestion && <p className="session__tip"><Icon name="sparkle" size={16} />{suggestion} <span className="badge">regras</span></p>}
           {problem === 'load' && <p className="form-error" role="alert">Informe a carga em kg (use 0 para peso do corpo).</p>}
           {problem === 'reps' && <p className="form-error" role="alert">Informe as repetições (número inteiro, no mínimo 1).</p>}
-          {rest > 0 && <p className="session__rest">Descanso {formatDuration(rest)} <button type="button" className="link-btn" onClick={() => setRestEnds(null)}>Pular</button></p>}
-          <Button onClick={complete}>Concluir série</Button>
+
+          {rest > 0 && (
+            <GlassCard className="glass--violet session__rest" role="timer" aria-label="Descanso">
+              <svg viewBox="0 0 120 120" className="rest-ring" aria-hidden="true">
+                <circle cx="60" cy="60" r={R} className="rest-ring__track" />
+                <circle cx="60" cy="60" r={R} className="rest-ring__bar" strokeDasharray={C} strokeDashoffset={C * (1 - restRatio)} />
+              </svg>
+              <div className="session__rest-text">
+                <strong>{formatDuration(rest)}</strong>
+                <span>Descanso de {formatDuration(item.rest_seconds)}</span>
+              </div>
+              <Button variant="ghost" className="session__skip" aria-label="Pular descanso" onClick={() => setRestEnds(null)}>Pular</Button>
+            </GlassCard>
+          )}
+
+          {doneSorted.length > 0 && (
+            <ul className="session__done" aria-label="Séries feitas">
+              {doneSorted.map((s) => (
+                <li key={s.id}>
+                  <span className="session__done-check" aria-hidden="true"><Icon name="check" size={14} weight="bold" /></span>
+                  <span>Série {s.set_index + 1}</span>
+                  {s.rir !== null && <span className="session__done-rir">RIR {s.rir === 4 ? '4+' : s.rir}</span>}
+                  <strong>{String(s.load_kg).replace('.', ',')} kg × {s.reps}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {next && <p className="session__next">A seguir: <strong>{next.exercise.name}</strong> · {next.sets} séries</p>}
+          <div className="session__cta">
+            <Button className="btn--cta" onClick={complete}>Concluir série<span className="btn__chip"><Icon name="check" size={18} weight="bold" /></span></Button>
+          </div>
         </>
       )}
     </Screen>

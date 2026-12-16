@@ -1,0 +1,87 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { db, resetLocalData, setMeta } from '../db/local';
+import { saveRow } from '../db/repo';
+import { defaultConsent, saveProfile } from '../profile/profile';
+import { finishSession, logSet, startSession } from './session';
+import { SessionScreen } from './SessionScreen';
+import { SummaryScreen } from './SummaryScreen';
+
+const Where = () => <p data-testid="where">{useLocation().pathname}</p>;
+const at = (path: string) => render(
+  <MemoryRouter initialEntries={[path]}>
+    <Routes>
+      <Route path="/sessao/:id" element={<SessionScreen />} />
+      <Route path="/sessao/:id/resumo" element={<SummaryScreen />} />
+      <Route path="*" element={null} />
+    </Routes>
+    <Where />
+  </MemoryRouter>,
+);
+
+async function plan() {
+  await saveRow('routines', { id: 'r1', name: 'Upper A', day_of_week: 1, origin: 'manual', position: 0 });
+  for (const [i, [id, name]] of [['e1', 'Remada curvada'], ['e2', 'Supino reto']].entries()) {
+    await db.exercises.put({ id, slug: id, name, muscle_group: 'Costas', equipment: 'Barra', updated_at: '', deleted_at: null, server_seq: i + 1 });
+    await saveRow('routine_exercises', { id: `re${i}`, routine_id: 'r1', exercise_id: id, position: i, sets: 2, reps_min: 8, reps_max: 12, rest_seconds: 90 });
+  }
+  return startSession('r1');
+}
+
+beforeEach(async () => {
+  await resetLocalData();
+  await setMeta('user_id', 'u1');
+  await saveProfile({ consent: defaultConsent() });
+});
+
+describe('Sessão de treino', () => {
+  it('shows the exercise, the set number, load and reps wells and the next exercise', async () => {
+    const id = await plan();
+    at(`/sessao/${id}`);
+    expect(await screen.findByRole('heading', { name: 'Remada curvada' })).toBeTruthy();
+    expect(screen.getByText('Série 1 de 2')).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Carga (kg)' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Repetições' })).toBeTruthy();
+    expect(screen.getByText(/A seguir/).textContent).toContain('Supino reto');
+    const progress = screen.getByRole('progressbar', { name: 'Progresso do treino' });
+    expect(progress.getAttribute('aria-valuenow')).toBe('0');
+  });
+
+  it('completing a set lists it, advances the set and starts the rest ring that can be skipped', async () => {
+    const id = await plan();
+    at(`/sessao/${id}`);
+    const load = await screen.findByRole('textbox', { name: 'Carga (kg)' });
+    fireEvent.change(load, { target: { value: '62,5' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Repetições' }), { target: { value: '8' } });
+    fireEvent.click(within(screen.getByRole('group', { name: 'Repetições de sobra' })).getByRole('button', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir série' }));
+    const done = await screen.findByRole('list', { name: 'Séries feitas' });
+    expect(within(done).getByText('62,5 kg × 8')).toBeTruthy();
+    expect(within(done).getByText('RIR 2')).toBeTruthy();
+    expect(await screen.findByText('Série 2 de 2')).toBeTruthy();
+    const rest = screen.getByRole('timer', { name: 'Descanso' });
+    expect(rest.textContent).toMatch(/^01:30Descanso de 01:30/);
+    fireEvent.click(screen.getByRole('button', { name: 'Pular descanso' }));
+    await waitFor(() => expect(screen.queryByRole('timer', { name: 'Descanso' })).toBeNull());
+    expect(screen.getByRole('progressbar', { name: 'Progresso do treino' }).getAttribute('aria-valuenow')).toBe('25');
+  });
+});
+
+describe('Resumo do treino', () => {
+  it('shows the volume, the stats strip, the records and a 1 to 5 rating that saves', async () => {
+    const id = await plan();
+    await logSet({ sessionId: id, exerciseId: 'e1', setIndex: 0, loadText: '60', repsText: '10', rir: 2 });
+    await logSet({ sessionId: id, exerciseId: 'e1', setIndex: 1, loadText: '60', repsText: '10', rir: 1 });
+    await finishSession(id, null);
+    at(`/sessao/${id}/resumo`);
+    const hero = await screen.findByRole('region', { name: 'Volume total' });
+    await waitFor(() => expect(hero.textContent).toContain('1.200'));
+    const stats = screen.getByRole('list', { name: 'Números do treino' });
+    expect(within(stats).getByText('2 de 4')).toBeTruthy();
+    const stars = screen.getByRole('radiogroup', { name: 'Nota do treino' });
+    fireEvent.click(within(stars).getByRole('radio', { name: '4 de 5' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/'));
+    expect((await db.workout_sessions.get(id))?.rating).toBe(4);
+  });
+});
