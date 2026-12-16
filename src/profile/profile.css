@@ -9,3 +9,7 @@
   background: var(--graphite); border: 1px solid rgba(243, 244, 245, 0.1);
 }
 .goal--on { border-color: var(--lime); background: rgba(183, 243, 77, 0.08); }
+.profile__privacy { display: flex; align-items: center; gap: 14px; transition: transform var(--dur) var(--ease-out); }
+.plain-link:hover .profile__privacy { transform: translateY(-2px); }
+.profile__privacy-icon { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; color: var(--violet-light); background: rgba(155, 123, 255, 0.16); }
+.profile__privacy-text { display: grid; flex: 1; }

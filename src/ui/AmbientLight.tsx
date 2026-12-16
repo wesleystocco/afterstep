@@ -6,7 +6,7 @@ import './ambient.css';
 /** Cor de luz de cada área do app (a luz do fundo muda suavemente ao trocar de tela). */
 export function accentFor(pathname: string): 'lime' | 'cyan' | 'violet' {
   if (pathname.startsWith('/agua')) return 'cyan';
-  if (pathname.startsWith('/perfil') || pathname.startsWith('/admin') || pathname.startsWith('/corpo')) return 'violet';
+  if (pathname.startsWith('/perfil') || pathname.startsWith('/admin') || pathname.startsWith('/corpo') || pathname.startsWith('/privacidade')) return 'violet';
   return 'lime';
 }
 
