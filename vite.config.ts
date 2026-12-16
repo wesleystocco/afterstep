@@ -29,6 +29,12 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,woff}'],
         navigateFallback: '/afterstep/index.html',
         cleanupOutdatedCaches: true,
+        // Fotos ficam fora da instalação (pesariam ~0,9 MB) e são guardadas na primeira vez que aparecem.
+        runtimeCaching: [{
+          urlPattern: ({ request }) => request.destination === 'image',
+          handler: 'CacheFirst',
+          options: { cacheName: 'afterstep-images', expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 180 } },
+        }],
       },
       devOptions: { enabled: false },
     }),

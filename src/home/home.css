@@ -166,3 +166,22 @@
   .app-shell .home__hero .btn--cta { justify-self: start; width: auto; }
   .app-shell .home__hero .home__nums strong { font-size: 60px; }
 }
+
+/* Foto do treino de hoje: ocupa o cartão e se dissolve no escuro à esquerda, onde fica o texto.
+   O mapa do corpo vira um selo pequeno no canto de cima. */
+.home__hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 22%;
+  filter: saturate(0.8) brightness(0.62) contrast(1.05);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, #000 55%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, #000 55%);
+  animation: hero-photo 1.2s var(--ease-out) both; }
+@keyframes hero-photo { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
+.home__hero:has(.home__hero-photo) .home__hero-map { top: 14px; right: 14px; bottom: auto; width: 62px; height: 104px; max-width: none; padding: 6px 4px;
+  border-radius: 18px; background: rgba(12, 14, 16, 0.55); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); place-items: center; z-index: 1; }
+.home__hero:has(.home__hero-photo) .muscles { max-height: 92px; }
+.home__hero:has(.home__hero-photo) .home__hero-body > :not(.btn) { max-width: 78%; }
+.home__hero:has(.home__hero-photo) .home__poster { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
+@media (prefers-reduced-motion: reduce) { .home__hero-photo { animation: none; } }
+@media (min-width: 900px) {
+  .home__hero:has(.home__hero-photo) .home__hero-map { width: 76px; height: 128px; right: 18px; top: 18px; }
+  .home__hero:has(.home__hero-photo) .muscles { max-height: 114px; }
+}

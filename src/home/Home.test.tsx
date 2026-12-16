@@ -214,6 +214,18 @@ describe('Mapa dos músculos de hoje', () => {
     expect(await screen.findByRole('img', { name: 'Músculos de hoje: Costas e Bíceps' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Puxar A' })).toBeTruthy();
   });
+
+  it('shows the photo that matches the routine, behind the card', async () => {
+    const { saveRow } = await import('../db/repo');
+    await saveRow('routines', { id: 'r2', name: 'Puxar A', day_of_week: new Date().getDay(), origin: 'regras', position: 0 });
+    await db.exercises.put({ id: 'e9', slug: 'e9', name: 'Remada', muscle_group: 'Costas', equipment: null, updated_at: '', deleted_at: null, server_seq: 9 });
+    await saveRow('routine_exercises', { id: 're9', routine_id: 'r2', exercise_id: 'e9', position: 0, sets: 3, reps_min: 8, reps_max: 12, rest_seconds: 90 });
+    const { container } = renderHome();
+    await screen.findByRole('heading', { name: 'Puxar A' });
+    const photo = container.querySelector('img.home__hero-photo');
+    expect(photo?.getAttribute('src')).toMatch(/puxar/);
+    expect(photo?.getAttribute('alt')).toBe('');
+  });
 });
 
 describe('Montar meu treino on HOME', () => {

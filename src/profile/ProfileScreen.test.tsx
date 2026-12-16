@@ -31,3 +31,11 @@ it('opens with the initials of the name and the person\'s workout numbers', asyn
   expect(stats.textContent).toContain('2séries');
   expect(stats.textContent).toContain('1.000 kg');
 });
+
+it('credits each photographer with a link to the photo', async () => {
+  render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+  expect(await screen.findByText('Créditos das fotos')).toBeTruthy();
+  const link = screen.getByText('Edgar Chaparro').closest('a');
+  expect(link?.getAttribute('href')).toBe('https://unsplash.com/photos/sHfo3WOgGTU');
+  expect(screen.getByText('Meagan Stone')).toBeTruthy();
+});

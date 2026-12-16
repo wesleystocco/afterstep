@@ -1,14 +1,11 @@
-import { Icon } from '../../ui/icons';
+import { photoUrl } from '../../home/photos';
 import './auth.css';
 
-/** Topo das telas de entrada: marca, frase curta e um anel com brilho. */
+/** Topo das telas de entrada: a academia escura com luz verde, a marca em letra de cartaz e a frase curta. */
 export function AuthHero({ subtitle }: { subtitle: string }) {
   return (
     <header className="auth-hero">
-      <span className="auth-hero__orb" aria-hidden="true">
-        <span className="auth-hero__ring" />
-        <Icon name="dumbbell" size={40} weight="duotone" />
-      </span>
+      <img className="auth-hero__photo" src={photoUrl('entrada')} alt="" decoding="async" />
       <p className="auth-hero__brand">AFTERSTEP</p>
       <p className="auth-hero__sub">{subtitle}</p>
     </header>

@@ -25,6 +25,7 @@ import { recentSessions, weekOverview } from './week';
 import { db } from '../db/local';
 import { PlanCta } from '../coach/PlanCta';
 import { joinPt, MuscleMap } from './MuscleMap';
+import { photoKey, photoUrl } from './photos';
 import './home.css';
 import { latestMeasurement } from '../body/body';
 
@@ -48,8 +49,9 @@ async function load() {
     ? { kcal: foodTotals(await listDay(localDay())).kcal, goal: profile?.kcal_goal ?? null }
     : null;
   const muscles = detail ? musclesOf(detail.items.map((i) => i.exercise.muscle_group)) : [];
+  const photo = routine ? photoUrl(photoKey({ name: routine.name, place: profile?.train_place, muscles })) : null;
   return {
-    routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles,
+    routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles, photo,
     hasRoutines: routines.length > 0, planAsked: profile?.session_minutes != null,
   };
 }
@@ -78,7 +80,7 @@ export function Home() {
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
 
   if (!data) return <Screen><Skeleton height="28px" width="60%" /><div className="stack" style={{ marginTop: 16 }}><Skeleton height="140px" /><Skeleton height="96px" /></div></Screen>;
-  const { routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles } = data;
+  const { routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles, photo } = data;
   const minutes = detail ? estimateMinutes(detail.items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }))) : 0;
 
   return (
@@ -111,6 +113,7 @@ export function Home() {
       {routine && detail ? (
         <Tilt>
         <GlassCard className="home__card glass--hero home__hero">
+          {photo && <img className="home__hero-photo" src={photo} alt="" decoding="async" />}
           <div className="home__hero-map"><MuscleMap muscles={muscles} /></div>
           <div className="home__hero-body">
             <span className="home__kicker"><Icon name="fire" size={14} weight="fill" />Treino de hoje</span>

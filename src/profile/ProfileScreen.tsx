@@ -27,6 +27,7 @@ async function loadStats() {
   return { workouts: finished.length, sets: sets.length, volume: sets.reduce((n, l) => n + l.load_kg * l.reps, 0) };
 }
 import './profile.css';
+import { PHOTO_CREDITS } from '../home/photos';
 
 const GOALS: Array<[Goal, string]> = [
   ['hipertrofia', 'Hipertrofia'], ['forca', 'Força'], ['condicionamento', 'Condicionamento'], ['saude', 'Saúde geral'],
@@ -110,6 +111,15 @@ export function ProfileScreen() {
         </Link>
       )}
       <p className="profile__legal"><Link to="/termos">Termos</Link> · <Link to="/privacidade-politica">Política de privacidade</Link></p>
+      <details className="profile__credits">
+        <summary>Créditos das fotos</summary>
+        <p>Fotos do Unsplash, usadas pela licença gratuita.</p>
+        <ul>
+          {PHOTO_CREDITS.filter((c, i, all) => all.findIndex((o) => o.author === c.author) === i).map((c) => (
+            <li key={c.key}><a href={c.url} target="_blank" rel="noreferrer">{c.author}</a></li>
+          ))}
+        </ul>
+      </details>
 
       {pending !== null ? (
         <GlassCard className="session__error" role="alert">

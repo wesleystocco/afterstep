@@ -1,15 +1,17 @@
 .auth { max-width: 440px; margin: 0 auto; }
-.auth-hero { display: grid; justify-items: center; text-align: center; gap: 6px; margin: 28px 0 22px; }
-.auth-hero__orb { position: relative; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; color: var(--lime);
-  background: radial-gradient(circle at 35% 30%, rgba(183, 243, 77, 0.32), rgba(183, 243, 77, 0.05) 70%); box-shadow: 0 0 46px rgba(183, 243, 77, 0.35); }
-.auth-hero__orb svg { filter: drop-shadow(0 0 10px rgba(183, 243, 77, 0.7)); transform: rotate(-24deg); }
-.auth-hero__ring { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--lime); border-right-color: rgba(155, 123, 255, 0.7);
-  animation: auth-spin 6s linear infinite; }
-.auth-hero__brand { margin: 14px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: 0.14em;
-  background: linear-gradient(90deg, var(--chalk), var(--lime)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.auth-hero__sub { margin: 0; color: var(--muted); font-size: 15px; }
+/* Topo da entrada: foto da academia escura que se dissolve no fundo, marca em letra de cartaz. */
+.auth-hero { position: relative; display: grid; align-content: end; justify-items: start; gap: 4px; min-height: 260px; margin: 8px 0 22px;
+  padding: 0 4px 6px; isolation: isolate; }
+.auth-hero__photo { position: absolute; inset: -40px -20px 0; z-index: -1; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; object-position: center 30%;
+  filter: saturate(0.85) brightness(0.7); border-radius: 0 0 32px 32px;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  animation: auth-photo 1.1s var(--ease-out) both; }
+.auth-hero__brand { margin: 0; font-family: var(--font-poster); font-weight: 900; font-size: 64px; line-height: 0.9; letter-spacing: 0.01em; color: var(--chalk);
+  text-shadow: 0 0 28px rgba(183, 243, 77, 0.35); }
+.auth-hero__sub { margin: 0; color: rgba(243, 244, 245, 0.8); font-size: 16px; font-weight: 500; }
+@keyframes auth-photo { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-hero__photo { animation: none; } }
 .auth .screen__title { font-size: 22px; margin: 0 0 12px; }
 .auth form { display: grid; gap: 12px; }
 .auth form .btn { margin-top: 4px; box-shadow: var(--glow-lime); }
 .auth__switch { text-align: center; margin-top: 16px; }
-@keyframes auth-spin { to { transform: rotate(360deg); } }
