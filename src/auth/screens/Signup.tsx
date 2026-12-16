@@ -5,6 +5,7 @@ import { Field } from '../../ui/Field';
 import { GlassCard } from '../../ui/GlassCard';
 import { Screen } from '../../ui/Screen';
 import { authMessage, signUpWithInvite } from '../auth';
+import { AuthHero } from './AuthHero';
 
 export function Signup() {
   const navigate = useNavigate();
@@ -25,8 +26,10 @@ export function Signup() {
   }
 
   return (
-    <Screen title="Criar conta">
-      <GlassCard>
+    <Screen className="auth">
+      <AuthHero subtitle="O acesso é por convite durante o beta." />
+      <GlassCard className="glass--hero">
+        <h1 className="screen__title">Criar conta</h1>
         <form onSubmit={submit}>
           <Field id="code" label="Código de convite" autoCapitalize="characters" required
             value={code} onChange={(e) => setCode(e.target.value)} />
@@ -38,7 +41,7 @@ export function Signup() {
           <Button type="submit" disabled={busy}>{busy ? 'Criando…' : 'Criar conta'}</Button>
         </form>
       </GlassCard>
-      <p className="form-note">Já tem conta? <Link to="/entrar">Entrar</Link></p>
+      <p className="form-note auth__switch">Já tem conta? <Link to="/entrar">Entrar</Link></p>
     </Screen>
   );
 }

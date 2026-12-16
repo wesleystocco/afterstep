@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
+import { Icon } from '../ui/icons';
 import {
   createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
   type AdminInvite, type AdminUser, type ExerciseInput,
@@ -23,11 +24,15 @@ export function confirmMatches(typed: string, email: string): boolean {
 export function AdminPanel() {
   const [tab, setTab] = useState<Tab>('users');
   return (
-    <Screen title="Administrador">
-      <p><Link to="/perfil">‹ Perfil</Link></p>
-      <div className="week week--pick" role="tablist">
+    <Screen className="admin">
+      <header className="admin__head">
+        <Link to="/perfil" className="icon-btn" aria-label="Voltar para Perfil"><Icon name="chevron-left" size={20} /></Link>
+        <h1 className="screen__title">Administrador</h1>
+      </header>
+      <p className="form-note admin__note"><Icon name="shield" size={16} /> Você vê contas e convites. Treinos, medidas e dados de saúde das pessoas nunca aparecem aqui.</p>
+      <div className="seg" role="tablist" aria-label="Seções">
         {([['users', 'Usuários'], ['invites', 'Convites'], ['exercises', 'Exercícios']] as const).map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={`chip ${tab === k ? 'chip--on' : ''}`} onClick={() => setTab(k)}>{label}</button>
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>{label}</button>
         ))}
       </div>
       {tab === 'users' && <UsersTab />}

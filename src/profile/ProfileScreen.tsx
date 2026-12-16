@@ -11,6 +11,21 @@ import { Screen } from '../ui/Screen';
 import { Icon } from '../ui/icons';
 import pkg from '../../package.json';
 import { getProfile, saveProfile } from './profile';
+import { db } from '../db/local';
+import { formatVolume } from '../lib/format';
+
+const initials = (name: string | null | undefined, email: string | null | undefined): string => {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length) return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+  return (email ?? '?')[0].toUpperCase();
+};
+
+async function loadStats() {
+  const finished = (await db.workout_sessions.where('status').equals('finished').toArray()).filter((s) => s.deleted_at === null);
+  const ids = new Set(finished.map((s) => s.id));
+  const sets = (await db.set_logs.toArray()).filter((l) => l.deleted_at === null && ids.has(l.session_id));
+  return { workouts: finished.length, sets: sets.length, volume: sets.reduce((n, l) => n + l.load_kg * l.reps, 0) };
+}
 import './profile.css';
 
 const GOALS: Array<[Goal, string]> = [
@@ -21,6 +36,7 @@ export function ProfileScreen() {
   const { email, isAdmin } = useAuth();
   const navigate = useNavigate();
   const profile = useLiveQuery(async () => (await getProfile()) ?? null, []);
+  const stats = useLiveQuery(loadStats, []);
   const [name, setName] = useState('');
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
@@ -41,8 +57,17 @@ export function ProfileScreen() {
   }
 
   return (
-    <Screen title="Perfil">
-      <p className="form-note">{email}</p>
+    <Screen className="profile">
+      <header className="profile__hero">
+        <span className="profile__avatar" aria-hidden="true">{initials(profile?.display_name, email)}</span>
+        <h1 className="screen__title">{profile?.display_name || 'Perfil'}</h1>
+        <p className="form-note">{email}</p>
+      </header>
+      <ul className="profile__stats" aria-label="Seus números">
+        <li><strong>{stats?.workouts ?? 0}</strong><span>{stats?.workouts === 1 ? 'treino' : 'treinos'}</span></li>
+        <li><strong>{stats?.sets ?? 0}</strong><span>séries</span></li>
+        <li><strong>{formatVolume(stats?.volume ?? 0)}</strong><span>volume total</span></li>
+      </ul>
       <GlassCard>
         <Field id="name" label="Nome" value={name} onChange={(e) => setName(e.target.value)}
           onBlur={() => name.trim() !== (profile?.display_name ?? '') && update({ display_name: name.trim() || null })} />
@@ -75,8 +100,16 @@ export function ProfileScreen() {
       </Link>
 
       <p className="form-note">Para mudar a ficha depois de trocar o objetivo, edite em Treino. As fichas atuais não são alteradas.</p>
-      <p><Link to="/termos">Termos</Link> · <Link to="/privacidade-politica">Privacidade</Link></p>
-      {isAdmin && <p><Link to="/admin">Painel de administrador</Link></p>}
+      {isAdmin && (
+        <Link to="/admin" className="plain-link">
+          <GlassCard className="profile__privacy">
+            <span className="profile__privacy-icon profile__admin-icon" aria-hidden="true"><Icon name="gear" size={22} weight="duotone" /></span>
+            <span className="profile__privacy-text"><strong>Painel de administrador</strong><span className="form-note">Convites e contas, sem dados de saúde</span></span>
+            <Icon name="chevron-right" size={18} />
+          </GlassCard>
+        </Link>
+      )}
+      <p className="profile__legal"><Link to="/termos">Termos</Link> · <Link to="/privacidade-politica">Política de privacidade</Link></p>
 
       {pending !== null ? (
         <GlassCard className="session__error" role="alert">

@@ -47,6 +47,7 @@ Requisitos: Node 22 ou mais novo.
 4. **Água (etapa 2):** execute também `supabase/migrations/0002_water.sql` (pode rodar mais de uma vez sem erro). Execute **antes** de publicar a versão do app com água; sem isso o treino continua sincronizando e só a água fica pendente neste aparelho.
 5. **Check-in (etapa 2):** execute `supabase/migrations/0003_checkin.sql` do mesmo jeito, **antes** de publicar a versão com check-in.
 6. **Medidas corporais (etapa 2):** execute `supabase/migrations/0004_body_measurements.sql` antes de publicar a versão com a tela Corpo.
+7. **Nutrição (etapa 2):** execute `supabase/migrations/0005_nutrition.sql` e depois `supabase/migrations/0006_foods_taco.sql` (a base de alimentos), **antes** de publicar a versão com Nutrição. Depois rode `npm run test:rls`.
 
 ## Como testar o banco (RLS)
 
@@ -105,9 +106,15 @@ Períodos 4 semanas, 3 meses, 1 ano e Tudo. Carga máxima por exercício (escolh
 
 Registre o peso e, opcionalmente, percentual de gordura (com origem BIA), cintura, braço direito e coxa direita. O histórico pode ser editado e excluído; os dados ficam no aparelho e sincronizam apenas com a permissão **Medidas corporais** ligada. O gráfico de peso aparece em Evolução.
 
+## Nutrição
+
+Refeições do dia (café, almoço, lanche, jantar) com seletor de semana, calorias consumidas e quanto falta, proteína, carboidratos e gorduras. A busca procura na base de alimentos e mostra os recentes; a porção é em gramas e dá para criar um alimento à mão. Cada registro guarda uma cópia dos valores, então mudar a base não altera o que já foi registrado. As **metas são digitadas pela pessoa**: o botão Sugerir só faz uma estimativa (proteína 1,8 g por kg com o peso de Medidas, gorduras 25% das calorias, o resto em carboidratos) e diz que não é orientação nutricional. Usa a permissão **Nutrição** (a mesma da água).
+
+A base tem 143 alimentos comuns da **Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/UNICAMP, 2011**, extraídos do PDF oficial por `scripts/import-taco.mjs` (sem digitar valores de memória). O script confere cada linha (soma da composição perto de 100 g e calorias batendo com kJ) e deixa de fora o que não passa. Para gerar de novo: `pdftotext -enc UTF-8 -table taco.pdf taco.txt` e `node scripts/import-taco.mjs taco.txt`.
+
 ## Privacidade
 
-Perfil → Privacidade e permissões. Seis permissões: Dados de saúde (check-ins), Medidas corporais, Nutrição (água), Fotos de progresso (indisponível nesta versão), Aprendizado do app e Estatísticas de uso. Desligar corta o uso na hora (some da barra, da HOME e do +, para de gravar e de sincronizar) e não apaga nada. Apagar é separado, por categoria, com confirmação. Também: exportar meus dados (arquivo JSON no aparelho), apagar o que o app aprendeu (sugestões aceitas do Coach) e excluir a conta (pede o e-mail digitado). Consentimentos antigos não tinham Dados de saúde: o check-in fica desligado até a pessoa ligar.
+Perfil → Privacidade e permissões. Seis permissões: Dados de saúde (check-ins), Medidas corporais, Nutrição (água e refeições), Fotos de progresso (indisponível nesta versão), Aprendizado do app e Estatísticas de uso. Desligar corta o uso na hora (some da barra, da HOME e do +, para de gravar e de sincronizar) e não apaga nada. Apagar é separado, por categoria, com confirmação. Também: exportar meus dados (arquivo JSON no aparelho), apagar o que o app aprendeu (sugestões aceitas do Coach) e excluir a conta (pede o e-mail digitado). Consentimentos antigos não tinham Dados de saúde: o check-in fica desligado até a pessoa ligar.
 
 ## Animações e 3D
 

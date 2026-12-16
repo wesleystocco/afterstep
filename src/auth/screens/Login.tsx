@@ -5,6 +5,7 @@ import { Field } from '../../ui/Field';
 import { GlassCard } from '../../ui/GlassCard';
 import { Screen } from '../../ui/Screen';
 import { authMessage, signIn } from '../auth';
+import { AuthHero } from './AuthHero';
 
 export function Login() {
   const navigate = useNavigate();
@@ -27,8 +28,10 @@ export function Login() {
   }
 
   return (
-    <Screen title="Entrar">
-      <GlassCard>
+    <Screen className="auth">
+      <AuthHero subtitle="Treino que se adapta a você." />
+      <GlassCard className="glass--hero">
+        <h1 className="screen__title">Entrar</h1>
         <form onSubmit={submit}>
           <Field id="email" label="E-mail" type="email" autoComplete="email" required
             value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -38,7 +41,7 @@ export function Login() {
           <Button type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</Button>
         </form>
       </GlassCard>
-      <p className="form-note">Tem um convite? <Link to="/cadastro">Criar conta</Link></p>
+      <p className="form-note auth__switch">Tem um convite? <Link to="/cadastro">Criar conta</Link></p>
     </Screen>
   );
 }
