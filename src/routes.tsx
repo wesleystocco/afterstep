@@ -16,6 +16,7 @@ import { AdminPanel } from './admin/AdminPanel';
 import { ProfileScreen } from './profile/ProfileScreen';
 import { Water } from './water/WaterScreen';
 import { CheckInScreen } from './checkin/CheckInScreen';
+import { Evolution } from './evolution/Evolution';
 import { Finish } from './session/Finish';
 import { SessionScreen } from './session/SessionScreen';
 import { SummaryScreen } from './session/SummaryScreen';
@@ -53,6 +54,7 @@ export const routes: RouteObject[] = [
                   { path: '/treino/ficha/:id/editar', element: <FichaEdit /> },
                   { path: '/agua', element: <Water /> },
                   { path: '/checkin', element: <CheckInScreen /> },
+                  { path: '/evolucao', element: <Evolution /> },
                   { path: '/perfil', element: <ProfileScreen /> },
                   { element: <RequireAdmin />, children: [{ path: '/admin', element: <AdminPanel /> }] },
                 ],

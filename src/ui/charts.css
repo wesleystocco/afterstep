@@ -1,0 +1,15 @@
+.linechart { width: 100%; height: auto; display: block; overflow: visible; margin-top: 8px; }
+.linechart__grid { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.linechart__line { fill: none; stroke: var(--chart); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px var(--chart)); stroke-dasharray: 1; stroke-dashoffset: 0; animation: line-draw 1.2s var(--ease-out) both; }
+.linechart__area { animation: fade-in 1.2s var(--ease-out) both; }
+.linechart__dot { fill: var(--chart); filter: drop-shadow(0 0 8px var(--chart)); transform-box: fill-box; transform-origin: center;
+  animation: dot-pulse 2.4s ease-in-out 1.2s infinite; }
+@keyframes line-draw { from { stroke-dashoffset: 1; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes dot-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 56px; }
+.bars__bar { flex: 1; border-radius: 4px; background: rgba(255, 255, 255, 0.35); transform-origin: bottom; animation: bar-grow 700ms var(--ease-out) both; }
+.bars__bar.is-now { background: var(--chart); box-shadow: 0 0 12px var(--chart); }
+@keyframes bar-grow { from { transform: scaleY(0); } }

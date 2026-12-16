@@ -96,6 +96,10 @@ O atalho **+** da barra (ou a tela *Água*) registra água offline; o total do d
 
 Quatro perguntas puláveis (sono, energia, dor muscular, humor), uma vez por dia; refazer no mesmo dia atualiza a mesma linha, mesmo vindo de outro aparelho (o id é calculado a partir da conta e do dia). Sono ruim, energia baixa ou dor forte fazem o Coach sugerir **manter a carga de hoje**, com o motivo escrito; ele nunca reduz sozinho e o texto diz que não é avaliação de saúde. O cartão aparece na HOME até ser feito ou pulado ("Pular hoje" fica só neste aparelho e não grava resposta). Pertence a **Dados de saúde**; o administrador não vê check-ins.
 
+## Evolução
+
+Períodos 4 semanas, 3 meses, 1 ano e Tudo. Carga máxima por exercício (escolha o exercício) em gráfico de linha, séries por semana, recordes da semana (passar a melhor carga anterior; a primeira vez não conta) e consistência (treinos no período e os dias treinados das últimas 4 semanas). Tudo calculado no aparelho a partir dos treinos salvos, sem tabela nova.
+
 ## Animações e 3D
 
 - **Esfera de água 3D** (Three.js, carregada só na tela Água): o nível segue a meta, arrastar o dedo inclina a água, tocar faz respingar e cada registro balança a superfície. Sem WebGL ou com *movimento reduzido* aparece o anel simples.

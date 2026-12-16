@@ -50,9 +50,11 @@
 .glass { isolation: isolate; }
 .glass--hero, .glass--live { --glow: 183 243 77; }
 .glass--cyan { --glow: 72 201 222; }
+.glass--orange { --glow: 255 156 85; border-color: rgba(255, 156, 85, 0.3);
+  background: radial-gradient(120% 100% at 100% 100%, rgba(255, 156, 85, 0.42), transparent 62%), linear-gradient(160deg, #1b1e23, #14161a); }
 .glass--violet { --glow: 155 123 255; border-color: rgba(155, 123, 255, 0.35);
   background: radial-gradient(120% 100% at 100% 100%, rgba(155, 123, 255, 0.45), transparent 62%), linear-gradient(160deg, #1b1e23, #14161a); }
-.glass--hero::before, .glass--live::before, .glass--cyan::before, .glass--violet::before {
+.glass--hero::before, .glass--live::before, .glass--cyan::before, .glass--violet::before, .glass--orange::before {
   content: ''; position: absolute; z-index: -1; inset: -34px -22px -46px; border-radius: 48px; pointer-events: none;
   background: radial-gradient(60% 60% at 72% 30%, rgb(var(--glow) / 0.42), transparent 72%),
               radial-gradient(70% 50% at 30% 100%, rgb(var(--glow) / 0.22), transparent 70%);
