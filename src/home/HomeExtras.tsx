@@ -14,7 +14,7 @@ export function WeekCard({ days }: { days: WeekDay[] }) {
   return (
     <GlassCard className="home__card home__week">
       <div className="home__card-head">
-        <span className="eyebrow">SUA SEMANA</span>
+        <strong className="home__week-title">Semana</strong>
         <span className="form-note">{done} de {Math.max(planned, done)} treinos</span>
       </div>
       <ol className="week-strip" aria-label="Sua semana">
@@ -25,11 +25,11 @@ export function WeekCard({ days }: { days: WeekDay[] }) {
             aria-current={d.isToday ? 'date' : undefined}
             title={d.routineName ?? 'Descanso'}
           >
-            <span className="week-strip__label">{d.label}</span>
             <span className="week-strip__dot" aria-hidden="true">
-              {d.done ? <Icon name="check" size={14} weight="bold" /> : d.date.getDate()}
+              {d.done ? <Icon name="check" size={16} weight="bold" /> : d.date.getDate()}
             </span>
-            <span className="week-strip__name">{d.done ? 'Feito' : d.routineName ?? '—'}</span>
+            <span className="week-strip__label">{d.label}</span>
+            <span className="sr-only">{d.done ? 'feito' : d.routineName ?? 'descanso'}</span>
           </li>
         ))}
       </ol>
@@ -71,37 +71,47 @@ export function RecentCard({ sessions }: { sessions: RecentSession[] }) {
 
 export function CheckInCard() {
   return (
-    <GlassCard className="home__card glass--violet home__checkin">
-      <div className="home__card-head">
-        <span className="eyebrow eyebrow--violet">CHECK-IN</span>
-        <span className="home__chip"><Icon name="clock" size={14} />20 s</span>
-      </div>
-      <div className="home__checkin-tags" aria-hidden="true">
-        <span><Icon name="moon" size={16} weight="duotone" />Sono</span>
-        <span><Icon name="bolt" size={16} weight="duotone" />Energia</span>
-        <span><Icon name="heart" size={16} weight="duotone" />Dor</span>
-      </div>
-      <Link to="/checkin" className="btn btn--ghost home__checkin-go">
-        Fazer agora <Icon name="arrow-right" size={18} />
-      </Link>
+    <GlassCard className="home__card home__pillrow home__checkin">
+      <span className="home__pill-icon home__pill-icon--violet" aria-hidden="true"><Icon name="moon" size={20} weight="duotone" /></span>
+      <span className="home__pill-text"><strong>Check-in</strong><span>Sono, energia e dor</span></span>
+      <span className="home__pill-meta">20 s</span>
+      <Link to="/checkin" className="home__pill-go">Fazer agora</Link>
     </GlassCard>
+  );
+}
+
+export function NutritionCard({ kcal, goal }: { kcal: number; goal: number | null }) {
+  const ratio = goal ? Math.min(kcal / goal, 1) : 0;
+  const n = (v: number) => new Intl.NumberFormat('pt-BR').format(Math.round(v));
+  return (
+    <Link to="/nutricao" className="plain-link home__food-link">
+      <GlassCard className="home__card glass--orange home__food">
+        <span className="home__pill-icon home__pill-icon--orange" aria-hidden="true"><Icon name="food" size={22} weight="duotone" /></span>
+        <span className="home__food-text">
+          <span className="eyebrow home__food-eyebrow">Nutrição</span>
+          <strong>{goal ? `${n(kcal)} de ${n(goal)} kcal` : `${n(kcal)} kcal hoje`}</strong>
+          <span className="home__food-bar" aria-hidden="true"><span style={{ transform: `scaleX(${ratio})` }} /></span>
+        </span>
+        <Icon name="chevron-right" size={18} />
+      </GlassCard>
+    </Link>
   );
 }
 
 export function BodyCard({ latest }: { latest: BodyMeasurement | null }) {
   return (
     <Link to="/corpo" className="plain-link home__body-link">
-      <GlassCard className="home__card glass--violet home__body">
-        <span className="home__body-icon" aria-hidden="true"><Icon name="ruler" size={22} weight="duotone" /></span>
-        <span className="home__body-text">
-          <span className="eyebrow eyebrow--violet">Corpo</span>
-          {latest ? (
-            <><strong>{dec(latest.weight_kg)} kg</strong><span className="form-note">{dayLabel(latest.measured_on)}</span></>
-          ) : (
-            <><strong>Registrar peso</strong><span className="form-note">Acompanhe a tendência</span></>
-          )}
+      <GlassCard className="home__card home__pillrow home__body">
+        <span className="home__pill-icon home__pill-icon--violet" aria-hidden="true"><Icon name="ruler" size={20} weight="duotone" /></span>
+        <span className="home__pill-text">
+          <strong>Corpo</strong>
+          <span>{latest ? dayLabel(latest.measured_on) : 'Acompanhe a tendência'}</span>
         </span>
-        <Icon name="chevron-right" size={18} />
+        {latest ? (
+          <span className="home__body-weight">{dec(latest.weight_kg)} <small>kg</small></span>
+        ) : (
+          <span className="home__pill-go">Registrar peso</span>
+        )}
       </GlassCard>
     </Link>
   );

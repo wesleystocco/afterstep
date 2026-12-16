@@ -166,3 +166,37 @@ describe('Corpo card on HOME', () => {
     expect((await screen.findByRole('link', { name: 'Abrir perfil' })).getAttribute('href')).toBe('/perfil');
   });
 });
+
+describe('Nutrição card on HOME', () => {
+  it('is absent while Nutrição is off', async () => {
+    renderHome();
+    await screen.findByText('TREINO DE HOJE');
+    expect(screen.queryByRole('link', { name: /Nutrição/ })).toBeNull();
+  });
+
+  it('shows what was eaten today against the goal and links to Nutrição', async () => {
+    const { addManual } = await import('../nutrition/nutrition');
+    const { localDay } = await import('../water/water');
+    await setNutritionConsent(true);
+    await saveProfile({ kcal_goal: 2000 });
+    await addManual({ name: 'Almoço', grams: 400, kcal: 650, protein_g: 40, carbs_g: 70, fat_g: 20 }, 'almoco', localDay());
+    renderHome();
+    const card = await screen.findByRole('link', { name: /Nutrição/ });
+    expect(card.getAttribute('href')).toBe('/nutricao');
+    expect(card.textContent).toContain('650 de 2.000 kcal');
+  });
+});
+
+describe('Treino de hoje on HOME', () => {
+  it('shows the number of exercises and the estimated minutes in large type', async () => {
+    const { saveRow } = await import('../db/repo');
+    await saveRow('routines', { id: 'r1', name: 'Treino B', day_of_week: new Date().getDay(), origin: 'manual', position: 0 });
+    await db.exercises.put({ id: 'e1', slug: 'remada', name: 'Remada curvada', muscle_group: 'Costas', equipment: null, updated_at: '', deleted_at: null, server_seq: 1 });
+    await saveRow('routine_exercises', { id: 're1', routine_id: 'r1', exercise_id: 'e1', position: 0, sets: 3, reps_min: 8, reps_max: 12, rest_seconds: 90 });
+    renderHome();
+    const nums = await screen.findByRole('list', { name: 'Resumo do treino de hoje' });
+    expect(within(nums).getByText('exercícios')).toBeTruthy();
+    expect(within(nums).getByText('1')).toBeTruthy();
+    expect(within(nums).getByText('minutos')).toBeTruthy();
+  });
+});

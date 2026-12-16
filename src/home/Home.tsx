@@ -16,7 +16,9 @@ import { Tilt } from '../ui/Tilt';
 import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, sumMl } from '../water/water';
-import { BodyCard, CheckInCard, RecentCard, WeekCard } from './HomeExtras';
+import { BodyCard, CheckInCard, NutritionCard, RecentCard, WeekCard } from './HomeExtras';
+import { foodTotals, listDay } from '../nutrition/nutrition';
+import { localDay } from '../water/water';
 import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
 import { recentSessions, weekOverview } from './week';
@@ -40,7 +42,10 @@ async function load() {
   const recent = await recentSessions(5);
   const checkInDue = isEnabled(profile, 'health') && !(await getCheckIn()) && !(await isSkipped());
   const body = bodyEnabled(profile) ? { latest: (await latestMeasurement()) ?? null } : null;
-  return { routine, detail, coach, active, water, week, recent, checkInDue, body, hasRoutines: routines.length > 0 };
+  const food = nutritionEnabled(profile)
+    ? { kcal: foodTotals(await listDay(localDay())).kcal, goal: profile?.kcal_goal ?? null }
+    : null;
+  return { routine, detail, coach, active, water, week, recent, checkInDue, body, food, hasRoutines: routines.length > 0 };
 }
 
 export function Home() {
@@ -51,7 +56,7 @@ export function Home() {
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
 
   if (!data) return <Screen><Skeleton height="28px" width="60%" /><div className="stack" style={{ marginTop: 16 }}><Skeleton height="140px" /><Skeleton height="96px" /></div></Screen>;
-  const { routine, detail, coach, active, water, week, recent, checkInDue, body } = data;
+  const { routine, detail, coach, active, water, week, recent, checkInDue, body, food } = data;
   const minutes = detail ? estimateMinutes(detail.items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }))) : 0;
 
   return (
@@ -79,18 +84,29 @@ export function Home() {
         </GlassCard>
       )}
 
+      <WeekCard days={week} />
+
       {routine && detail ? (
         <Tilt>
         <GlassCard className="home__card glass--hero home__hero">
-          <span className="eyebrow">TREINO DE HOJE</span>
-          <h2>{routine.name}</h2>
-          <p className="form-note">{detail.items.length} exercícios · ~{minutes} min</p>
-          {!active && (
-            <Button className="btn--cta" onClick={async () => navigate(`/sessao/${await startSession(routine.id)}`)}>
-              Começar treino
-              <span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
-            </Button>
-          )}
+          <div className="home__hero-art" aria-hidden="true">
+            <span className="home__hero-glow" />
+            <Icon name="dumbbell" size={72} weight="duotone" />
+          </div>
+          <div className="home__hero-body">
+            <span className="eyebrow home__hero-eyebrow"><Icon name="fire" size={14} weight="fill" />TREINO DE HOJE</span>
+            <h2>{routine.name}</h2>
+            <ul className="home__nums" aria-label="Resumo do treino de hoje">
+              <li><strong>{detail.items.length}</strong><span>exercícios</span></li>
+              <li><strong>~{minutes}</strong><span>minutos</span></li>
+            </ul>
+            {!active && (
+              <Button className="btn--cta" onClick={async () => navigate(`/sessao/${await startSession(routine.id)}`)}>
+                Começar treino
+                <span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
+              </Button>
+            )}
+          </div>
         </GlassCard>
         </Tilt>
       ) : (
@@ -105,7 +121,7 @@ export function Home() {
         <GlassCard className="home__card glass--cyan home__water">
           <Link to="/agua" className="home__water-link">
             <Ring
-              value={water.total / water.goal} size={80} stroke={9} ariaLabel="Água de hoje"
+              value={water.total / water.goal} size={64} stroke={7} ariaLabel="Água de hoje"
               label={`${Math.round((water.total / water.goal) * 100)}%`}
             />
             <span className="home__water-text">
@@ -113,16 +129,22 @@ export function Home() {
               <strong>{formatLiters(water.total)} de {formatLiters(water.goal)}</strong>
             </span>
           </Link>
-          <Button variant="ghost" onClick={() => addWater(250)}>+250 ml</Button>
+          <Button variant="ghost" onClick={() => addWater(250)}><Icon name="droplet" size={16} />+250 ml</Button>
         </GlassCard>
       )}
+
+      {food && <NutritionCard kcal={food.kcal} goal={food.goal} />}
 
       {checkInDue && <CheckInCard />}
 
       {coach && (
         <GlassCard className="home__card glass--live home__coach">
-          <span className="eyebrow">COACH SUGERE <span className="badge">regras</span></span>
-          <h2>{coach.exerciseName} · {String(coach.suggestion.load).replace('.', ',')} kg × {coach.suggestion.reps}</h2>
+          <div className="home__card-head">
+            <span className="eyebrow">COACH SUGERE</span>
+            <span className="badge">regras</span>
+          </div>
+          <span className="home__coach-ex">{coach.exerciseName}</span>
+          <h2 className="home__coach-load">{String(coach.suggestion.load).replace('.', ',')} <small>kg</small> × {coach.suggestion.reps}</h2>
           <p className="form-note">{coach.text}</p>
           <div className="home__row">
             <Button disabled={accepted} onClick={async () => {
@@ -134,7 +156,6 @@ export function Home() {
         </GlassCard>
       )}
 
-      <WeekCard days={week} />
       {body && <BodyCard latest={body.latest} />}
       <RecentCard sessions={recent} />
       </div>
