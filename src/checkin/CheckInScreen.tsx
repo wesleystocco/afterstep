@@ -1,10 +1,13 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { m } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CheckInAnswers } from '../db/types';
 import { burst } from '../fx/burst';
 import { haptic } from '../fx/haptics';
+import { getProfile, isEnabled, setOptional } from '../profile/profile';
 import { Button } from '../ui/Button';
+import { EmptyState } from '../ui/EmptyState';
 import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { getCheckIn, saveCheckIn, skipToday } from './checkin';
@@ -54,6 +57,7 @@ export function CheckInScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const host = useRef<HTMLDivElement>(null);
+  const profile = useLiveQuery(async () => (await getProfile()) ?? null, []);
 
   useEffect(() => {
     let alive = true;
@@ -80,6 +84,19 @@ export function CheckInScreen() {
       setBusy(false);
     }
   };
+
+  if (profile === undefined) return <Screen className="checkin">{null}</Screen>;
+  if (!isEnabled(profile ?? undefined, 'health')) {
+    return (
+      <Screen title="Check-in" className="checkin">
+        <EmptyState
+          icon="heart" title="Ative Dados de saúde"
+          text="Sono, energia e dor ajudam o Coach a ajustar a carga do dia. Ficam na sua conta e só você vê. Você pode desligar quando quiser em Privacidade."
+          action={<Button onClick={() => setOptional('health', true)}>Ativar</Button>}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen className="checkin">

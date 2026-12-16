@@ -1,4 +1,5 @@
 import { db, getMeta, resetLocalData, setMeta } from '../db/local';
+import { setOptional } from '../profile/profile';
 import { applyReadiness, explain } from '../coach/rules';
 import { checkInId, getCheckIn, isSkipped, readinessFlags, saveCheckIn, skipToday } from './checkin';
 
@@ -21,6 +22,7 @@ describe('saving the check-in', () => {
   beforeEach(async () => {
     await resetLocalData();
     await setMeta('user_id', 'u1');
+    await setOptional('health', true);
   });
 
   it('keeps one row per day and redoing it updates that row', async () => {

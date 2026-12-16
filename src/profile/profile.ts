@@ -8,7 +8,7 @@ export function defaultConsent(): Consent {
   return {
     accepted_at: new Date().toISOString(),
     terms_version: TERMS_VERSION,
-    optional: { body: false, nutrition: false, photos: false, learning: false },
+    optional: { health: false, body: false, nutrition: false, photos: false, learning: false, stats: false },
   };
 }
 
@@ -39,16 +39,27 @@ export function nextOnboardingStep(p: Profile | undefined): 'consent' | 'goal' |
   return 'done';
 }
 
-export const nutritionEnabled = (p: Profile | undefined): boolean => p?.consent?.optional.nutrition === true;
-export const bodyEnabled = (p: Profile | undefined): boolean => p?.consent?.optional.body === true;
+export type OptionalKey = 'health' | 'body' | 'nutrition' | 'photos' | 'learning' | 'stats';
+export const OPTIONAL_KEYS: OptionalKey[] = ['health', 'body', 'nutrition', 'photos', 'learning', 'stats'];
+
+/** Todas as escolhas opcionais; o que nunca foi perguntado vale como desligado. */
+export function consentOptional(p: Profile | undefined): Record<OptionalKey, boolean> {
+  const o = p?.consent?.optional;
+  return Object.fromEntries(OPTIONAL_KEYS.map((k) => [k, o?.[k] === true])) as Record<OptionalKey, boolean>;
+}
+
+export const isEnabled = (p: Profile | undefined, key: OptionalKey): boolean => consentOptional(p)[key];
+
+/** Liga ou desliga uma escolha opcional, mantendo o resto do consentimento. Desligar não apaga nada. */
+export async function setOptional(key: OptionalKey, on: boolean): Promise<void> {
+  const current = (await getProfile())?.consent ?? defaultConsent();
+  await saveProfile({ consent: { ...current, optional: { ...current.optional, [key]: on } } });
+}
+
+export const nutritionEnabled = (p: Profile | undefined): boolean => isEnabled(p, 'nutrition');
+export const bodyEnabled = (p: Profile | undefined): boolean => isEnabled(p, 'body');
 
 /** Liga ou desliga só a permissão Nutrição (água e, depois, refeições), mantendo o resto do consentimento. */
-export async function setNutritionConsent(on: boolean): Promise<void> {
-  const current = (await getProfile())?.consent ?? defaultConsent();
-  await saveProfile({ consent: { ...current, optional: { ...current.optional, nutrition: on } } });
-}
+export const setNutritionConsent = (on: boolean): Promise<void> => setOptional('nutrition', on);
 
-export async function setBodyConsent(on: boolean): Promise<void> {
-  const current = (await getProfile())?.consent ?? defaultConsent();
-  await saveProfile({ consent: { ...current, optional: { ...current.optional, body: on } } });
-}
+export const setBodyConsent = (on: boolean): Promise<void> => setOptional('body', on);

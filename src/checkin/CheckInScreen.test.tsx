@@ -1,12 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { db, resetLocalData, setMeta } from '../db/local';
+import { setOptional } from '../profile/profile';
 import { CheckInScreen } from './CheckInScreen';
 import { isSkipped, saveCheckIn } from './checkin';
 
 beforeEach(async () => {
   await resetLocalData();
   await setMeta('user_id', 'u1');
+  await setOptional('health', true);
 });
 
 const renderScreen = () =>
@@ -66,5 +68,14 @@ describe('Check-in screen', () => {
     const otimo = await within(await screen.findByRole('radiogroup', { name: 'Sono' })).findByRole('radio', { name: 'Ótimo' });
     expect(otimo.getAttribute('aria-checked')).toBe('true');
     expect(await screen.findByRole('button', { name: 'Atualizar check-in' })).toBeTruthy();
+  });
+
+  it('asks for the Dados de saúde permission first, and shows the questions once it is on', async () => {
+    await setOptional('health', false);
+    render(<MemoryRouter initialEntries={['/checkin']}><Routes><Route path="/checkin" element={<CheckInScreen />} /></Routes></MemoryRouter>);
+    expect(await screen.findByText('Ative Dados de saúde')).toBeTruthy();
+    expect(screen.queryByRole('radiogroup', { name: 'Sono' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ativar' }));
+    expect(await screen.findByRole('radiogroup', { name: 'Sono' })).toBeTruthy();
   });
 });

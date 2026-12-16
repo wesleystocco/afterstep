@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { getCheckIn, readinessFlags } from '../checkin/checkin';
+import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { applyReadiness, startValues, suggestNext } from '../coach/rules';
 import { getMeta } from '../db/local';
 import { formatDuration } from '../lib/format';
@@ -49,7 +49,7 @@ export function SessionScreen() {
       const accepted = await getMeta<{ load: number; reps: number }>(`accepted:${item.exercise_id}`);
       const last = doneForItem.sort((a, b) => a.set_index - b.set_index).at(-1);
       const history = await lastPerformance(item.exercise_id);
-      const flags = readinessFlags(await getCheckIn());
+      const flags = readinessFlags(await activeCheckIn());
       const sug = applyReadiness(suggestNext(history, { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max }), history, flags);
       if (cancelled) return;
       const start = startValues(accepted, sug);
