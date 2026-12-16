@@ -1,37 +1,55 @@
 .floating-nav {
   position: fixed;
-  left: 50%;
-  bottom: max(8px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  left: 8px;
+  right: 8px;
+  max-width: 414px;
+  margin: 0 auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 20;
+  height: 68px;
   display: flex;
-  gap: 4px;
-  padding: 8px;
-  border-radius: 999px;
-  background: rgba(21, 23, 27, 0.8);
-  border: 1px solid rgba(243, 244, 245, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  border-radius: 34px;
+  background: rgba(30, 32, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 .floating-nav__item {
   min-width: 48px;
   height: 48px;
-  padding: 0 14px;
-  border-radius: 999px;
+  padding: 0 12px;
+  border-radius: 24px;
+  border: 1px solid transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--muted);
   text-decoration: none;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
 .floating-nav__label { display: none; }
-.floating-nav__item[aria-current='page'] { color: var(--void); background: var(--lime); }
+.floating-nav__item[aria-current='page'] {
+  color: var(--lime);
+  background: rgba(183, 243, 77, 0.14);
+  border-color: rgba(183, 243, 77, 0.5);
+  box-shadow: 0 0 16px rgba(183, 243, 77, 0.25);
+}
 .floating-nav__item[aria-current='page'] .floating-nav__label { display: inline; }
-
-.floating-nav__add { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; align-self: center;
-  background: var(--lime); color: var(--void); box-shadow: var(--glow-lime); margin: 0 4px;
-  transition: transform var(--dur-fast) var(--ease-out); }
-.floating-nav__add:active { transform: scale(0.94); }
+.floating-nav__icon { display: grid; place-items: center; }
+.floating-nav__add {
+  width: 52px; height: 52px; margin-top: -22px; padding: 0; border-radius: 50%;
+  border: 4px solid var(--lime); background: var(--void); color: var(--lime);
+  display: grid; place-items: center;
+  box-shadow: 0 0 22px rgba(183, 243, 77, 0.55);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.floating-nav__add:active { transform: scale(0.92); }

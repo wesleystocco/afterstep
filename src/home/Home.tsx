@@ -56,7 +56,7 @@ export function Home() {
       <InstallHint />
 
       {active && (
-        <GlassCard className="home__card home__card--live">
+        <GlassCard className="home__card glass--live">
           <span className="eyebrow">TREINO EM ANDAMENTO</span>
           <h2>{active.routine_name}</h2>
           <Button onClick={() => navigate(`/sessao/${active.id}`)}>Continuar</Button>
@@ -64,7 +64,7 @@ export function Home() {
       )}
 
       {routine && detail ? (
-        <GlassCard className="home__card">
+        <GlassCard className="home__card glass--hero home__hero">
           <span className="eyebrow">TREINO DE HOJE</span>
           <h2>{routine.name}</h2>
           <p className="form-note">{detail.items.length} exercícios · ~{minutes} min</p>
@@ -81,10 +81,10 @@ export function Home() {
       )}
 
       {water && (
-        <GlassCard className="home__card home__water">
+        <GlassCard className="home__card glass--cyan home__water">
           <Link to="/agua" className="home__water-link">
             <Ring
-              value={water.total / water.goal} size={72} stroke={8} ariaLabel="Água de hoje"
+              value={water.total / water.goal} size={80} stroke={9} ariaLabel="Água de hoje"
               label={`${Math.round((water.total / water.goal) * 100)}%`}
             />
             <span className="home__water-text">

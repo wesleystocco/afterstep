@@ -1,11 +1,24 @@
 .glass {
-  background: var(--surface-glass), rgba(36, 39, 45, 0.55);
+  position: relative;
+  background: var(--surface-glass), rgba(28, 30, 36, 0.5);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: 20px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+.glass--hero {
+  border-radius: 28px;
+  background: radial-gradient(70% 90% at 100% 0%, rgba(183, 243, 77, 0.28), transparent 70%), linear-gradient(160deg, #1b1e23, #101216);
+}
+.glass--cyan {
+  border-color: rgba(72, 201, 222, 0.3);
+  background: radial-gradient(120% 100% at 100% 100%, rgba(72, 201, 222, 0.5), transparent 62%), linear-gradient(160deg, #1b1e23, #14161a);
+}
+.glass--live {
+  border-color: rgba(183, 243, 77, 0.45);
+  box-shadow: var(--shadow-card), 0 0 22px rgba(183, 243, 77, 0.12);
 }
 .btn {
   min-height: 52px;
@@ -20,13 +33,13 @@
 .btn { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
 .btn:active:not(:disabled) { transform: scale(0.98); }
 .btn--primary { background: var(--lime); color: var(--void); box-shadow: var(--glow-lime); }
-.btn--ghost { background: transparent; color: var(--chalk); border: 1px solid rgba(243, 244, 245, 0.18); }
+.btn--ghost { background: rgba(255, 255, 255, 0.06); color: var(--chalk); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); }
 .btn--danger { background: var(--coral); color: var(--void); }
 .field { display: block; margin-bottom: 16px; }
 .field__label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .field__input {
   width: 100%; min-height: 52px; padding: 0 16px; border-radius: 16px;
-  background: var(--graphite); border: 1px solid rgba(243, 244, 245, 0.12); font-size: 16px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 16px;
 }
 .field__input:focus { outline: none; box-shadow: var(--focus-ring); border-color: var(--lime); }
 .form-error { color: var(--coral); font-size: 14px; margin: 0 0 16px; }

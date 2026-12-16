@@ -14,7 +14,7 @@ import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, parseMl, removeWater, setWaterGoalMl, sumMl } from './water';
 import './water.css';
 
-const SHORTCUTS = [250, 500];
+const SHORTCUTS = [150, 250, 500];
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 export function Water() {
@@ -30,7 +30,7 @@ export function Water() {
 
   if (!nutritionEnabled(profile ?? undefined)) {
     return (
-      <Screen title="Água">
+      <Screen title="Água" className="screen--cyan">
         <GlassCard>
           <EmptyState
             icon="droplet" title="Ative água e nutrição"
@@ -66,23 +66,23 @@ export function Water() {
   }
 
   return (
-    <Screen title="Água">
-      <GlassCard className="water__hero">
+    <Screen title="Água" className="screen--cyan">
+      <div className="water__hero">
         <Ring
-          value={ratio} size={176} stroke={14} ariaLabel="Água de hoje"
+          value={ratio} size={216} stroke={18} ariaLabel="Água de hoje"
           label={formatLiters(total)} sublabel={`de ${formatLiters(goal)} · ${Math.round(ratio * 100)}%`}
         />
         <p className="water__goal">
           Meta diária: {formatLiters(goal)}
           <button type="button" onClick={() => { setText(String(goal)); setSheet('goal'); }}>Alterar</button>
         </p>
-      </GlassCard>
+      </div>
 
       <div className="water__shortcuts">
         {SHORTCUTS.map((ml) => (
-          <Button key={ml} onClick={() => addWater(ml)}>+{ml} ml</Button>
+          <Button key={ml} className={`water__btn ${ml === 250 ? "water__btn--solid" : ""}`} onClick={() => addWater(ml)}>+{ml} ml</Button>
         ))}
-        <Button variant="ghost" onClick={() => { setText(''); setSheet('custom'); }}>Outra quantidade</Button>
+        <Button variant="ghost" className="water__other" onClick={() => { setText(''); setSheet('custom'); }}>Outra quantidade</Button>
       </div>
 
       {logs.length === 0 ? (

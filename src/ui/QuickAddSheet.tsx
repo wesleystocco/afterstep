@@ -8,10 +8,10 @@ import { Icon, type IconName } from './icons';
 import { Sheet } from './Sheet';
 import './primitives.css';
 
-function Row({ icon, title, subtitle, onClick }: { icon: IconName; title: string; subtitle: string; onClick: () => void }) {
+function Row({ icon, title, subtitle, tone, onClick }: { icon: IconName; title: string; subtitle: string; tone: string; onClick: () => void }) {
   return (
     <button type="button" className="quickadd__row" onClick={onClick}>
-      <span className="quickadd__icon"><Icon name={icon} /></span>
+      <span className="quickadd__icon" style={{ ['--tone' as string]: tone }}><Icon name={icon} /></span>
       <span className="quickadd__text"><strong>{title}</strong><span>{subtitle}</span></span>
       <Icon name="chevron-right" size={18} />
     </button>
@@ -33,10 +33,10 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
     <Sheet open={open} onClose={onClose} title="Adicionar">
       <div className="stack">
         <Row
-          icon="dumbbell" title="Começar treino" subtitle={today ? today.name : 'Escolha uma ficha'}
+          icon="dumbbell" tone="var(--lime)" title="Começar treino" subtitle={today ? today.name : 'Escolha uma ficha'}
           onClick={() => { onClose(); navigate(today ? `/treino/ficha/${today.id}` : '/treino'); }}
         />
-        <Row icon="droplet" title="Registrar água" subtitle="+250 ml com um toque" onClick={water} />
+        <Row icon="droplet" tone="var(--cyan)" title="Registrar água" subtitle="+250 ml com um toque" onClick={water} />
       </div>
     </Sheet>
   );

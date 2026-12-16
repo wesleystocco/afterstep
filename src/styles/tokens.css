@@ -9,23 +9,28 @@
   --violet: #9b7bff;
   --violet-light: #c3b0ff;
   --coral: #f05f71;
+  --cyan: #48c9de;
+  --orange: #ff9c55;
+  --soft: #c9ccd1;
   --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
   --font-body: 'Inter Variable', system-ui, sans-serif;
   color-scheme: dark;
 }
 
 :root {
-  --surface-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
-  --border-glass: rgba(255, 255, 255, 0.1);
+  --surface-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  --border-glass: rgba(255, 255, 255, 0.12);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 12px 32px rgba(0, 0, 0, 0.45);
-  --glow-lime: 0 0 24px rgba(183, 243, 77, 0.25);
+  --glow-lime: 0 8px 24px rgba(183, 243, 77, 0.35);
   --focus-ring: 0 0 0 3px rgba(183, 243, 77, 0.45);
   --radius-card: 24px;
   --radius-pill: 999px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 120ms;
   --dur: 220ms;
-  --page-bg: radial-gradient(90% 34% at 100% 0%, rgba(183, 243, 77, 0.14), transparent 62%), var(--void);
+  --page-bg: radial-gradient(90% 38% at 100% 0%, rgba(183, 243, 77, 0.14), transparent 62%), radial-gradient(80% 36% at 0% 34%, rgba(155, 123, 255, 0.1), transparent 62%), var(--void);
+  --glow-cyan: 0 8px 24px rgba(72, 201, 222, 0.4);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
