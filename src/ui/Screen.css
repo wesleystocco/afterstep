@@ -1,0 +1,7 @@
+.screen {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) 20px 112px;
+}
+.screen__title { font-family: var(--font-display); font-size: 28px; margin: 8px 0 20px; }

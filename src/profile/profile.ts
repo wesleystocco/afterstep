@@ -1,0 +1,37 @@
+import { db, getMeta } from '../db/local';
+import { nextStamp, notifyLocalWrite } from '../db/repo';
+import type { Consent, Profile } from '../db/types';
+
+export const TERMS_VERSION = '2026-12-beta';
+
+export function defaultConsent(): Consent {
+  return {
+    accepted_at: new Date().toISOString(),
+    terms_version: TERMS_VERSION,
+    optional: { body: false, nutrition: false, photos: false, learning: false },
+  };
+}
+
+export async function getProfile(): Promise<Profile | undefined> {
+  return (await db.profile.toArray())[0];
+}
+
+export async function saveProfile(
+  patch: Partial<Pick<Profile, 'display_name' | 'goal' | 'days_per_week' | 'consent'>>,
+): Promise<Profile> {
+  const userId = await getMeta<string>('user_id');
+  if (!userId) throw new Error('Nenhum usuário conectado');
+  const current = (await db.profile.get(userId)) ?? {
+    id: userId, display_name: null, goal: null, days_per_week: 3, consent: null, dirty: 0 as const, updated_at: '',
+  };
+  const saved: Profile = { ...current, ...patch, dirty: 1, updated_at: nextStamp(current.updated_at || undefined) };
+  await db.profile.put(saved);
+  notifyLocalWrite();
+  return saved;
+}
+
+export function nextOnboardingStep(p: Profile | undefined): 'consent' | 'goal' | 'done' {
+  if (!p?.consent) return 'consent';
+  if (!p.goal) return 'goal';
+  return 'done';
+}

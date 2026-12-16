@@ -1,0 +1,29 @@
+import { formatKg } from '../lib/format';
+
+export interface PerfSet { load: number; reps: number; rir: number | null }
+export interface Target { sets: number; repsMin: number; repsMax: number }
+export interface Suggestion { load: number; reps: number; reason: 'progress' | 'keep' }
+
+/** Provisional value, not reviewed by a fitness professional yet. */
+export const INCREMENT_KG = 2.5;
+
+const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n));
+
+export function suggestNext(last: PerfSet[] | null, target: Target): Suggestion | null {
+  if (!last || last.length === 0) return null;
+  const load = last[last.length - 1].load;
+  const ready =
+    last.length >= target.sets &&
+    last.every((s) => s.reps >= target.repsMax && (s.rir === null || s.rir >= 2));
+  if (ready) return { load: load + INCREMENT_KG, reps: target.repsMin, reason: 'progress' };
+  const minReps = Math.min(...last.map((s) => s.reps));
+  return { load, reps: clamp(minReps + 1, target.repsMin, target.repsMax), reason: 'keep' };
+}
+
+export function explain(s: Suggestion, last: PerfSet[]): string {
+  if (s.reason === 'keep') return `Mantenha ${formatKg(s.load)} e busque ${s.reps} repetições.`;
+  const final = last[last.length - 1];
+  const known = last.map((x) => x.rir).filter((r): r is number => r !== null);
+  const reserve = known.length > 0 ? ` com ${Math.min(...known)} de sobra` : '';
+  return `Você fez ${formatKg(final.load)} × ${final.reps}${reserve}. Que tal subir para ${formatKg(s.load)} × ${s.reps}?`;
+}

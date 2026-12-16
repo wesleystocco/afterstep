@@ -1,0 +1,140 @@
+import { db, resetLocalData, setMeta } from '../db/local';
+import { createRoutine } from '../train/routines';
+import {
+  discardSession, finishSession, getActiveSession, lastPerformance, logSet, nextSlot, startSession,
+} from './session';
+
+const exercise = (id: string) => ({
+  id, slug: id, name: id, muscle_group: 'T', equipment: null,
+  updated_at: '2026-01-01T00:00:00.000Z', deleted_at: null, server_seq: 1,
+});
+const item = (exerciseId: string, sets = 2) => ({ exerciseId, sets, repsMin: 8, repsMax: 10, restSeconds: 90 });
+
+let routineId: string;
+beforeEach(async () => {
+  await resetLocalData();
+  await setMeta('user_id', 'u1');
+  await db.exercises.bulkPut([exercise('x1'), exercise('x2')]);
+  routineId = await createRoutine({ name: 'Upper A', dayOfWeek: 2, items: [item('x1'), item('x2')] });
+});
+
+const log = (sessionId: string, exerciseId: string, setIndex: number, loadText: string, repsText: string, rir: number | null = null) =>
+  logSet({ sessionId, exerciseId, setIndex, loadText, repsText, rir });
+
+describe('startSession', () => {
+  it('creates an active session named after the routine and reuses it', async () => {
+    const id = await startSession(routineId);
+    const s = (await getActiveSession())!;
+    expect(s).toMatchObject({ id, status: 'active', routine_name: 'Upper A', routine_id: routineId, dirty: 1 });
+    expect(await startSession(routineId)).toBe(id);
+    expect(await db.workout_sessions.count()).toBe(1);
+  });
+});
+
+describe('logSet validation', () => {
+  it('accepts a comma decimal load', async () => {
+    const id = await startSession(routineId);
+    const res = await log(id, 'x1', 0, '62,5', '8', 2);
+    expect(res).toMatchObject({ ok: true });
+    expect((await db.set_logs.toArray())[0]).toMatchObject({ load_kg: 62.5, reps: 8, rir: 2, dirty: 1 });
+  });
+  it('rejects empty and negative loads', async () => {
+    const id = await startSession(routineId);
+    expect(await log(id, 'x1', 0, '', '8')).toEqual({ ok: false, error: 'load' });
+    expect(await log(id, 'x1', 0, '-5', '8')).toEqual({ ok: false, error: 'load' });
+    expect(await log(id, 'x1', 0, 'abc', '8')).toEqual({ ok: false, error: 'load' });
+  });
+  it('rejects zero, empty and fractional reps', async () => {
+    const id = await startSession(routineId);
+    expect(await log(id, 'x1', 0, '60', '0')).toEqual({ ok: false, error: 'reps' });
+    expect(await log(id, 'x1', 0, '60', '')).toEqual({ ok: false, error: 'reps' });
+    expect(await log(id, 'x1', 0, '60', '8,5')).toEqual({ ok: false, error: 'reps' });
+    expect(await db.set_logs.count()).toBe(0);
+  });
+  it('accepts a zero load for body weight exercises', async () => {
+    const id = await startSession(routineId);
+    expect(await log(id, 'x1', 0, '0', '12')).toMatchObject({ ok: true });
+  });
+  it('logging the same set twice updates one row with the original id', async () => {
+    const id = await startSession(routineId);
+    const first = await log(id, 'x1', 0, '60', '8');
+    const second = await log(id, 'x1', 0, '62,5', '9');
+    expect(second.ok && first.ok && second.log.id === first.log.id).toBe(true);
+    const rows = await db.set_logs.toArray();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ load_kg: 62.5, reps: 9 });
+  });
+});
+
+describe('resuming', () => {
+  it('keeps the active session and its sets after the page is reloaded', async () => {
+    const id = await startSession(routineId);
+    await log(id, 'x1', 0, '60', '8');
+    await log(id, 'x1', 1, '60', '8');
+    db.close();
+    await db.open();
+    const s = await getActiveSession();
+    expect(s?.id).toBe(id);
+    expect(await db.set_logs.where('session_id').equals(id).count()).toBe(2);
+  });
+});
+
+describe('finish and discard', () => {
+  it('finishSession stores status, end time and rating, and is repeatable', async () => {
+    const id = await startSession(routineId);
+    await finishSession(id, null);
+    const ended = (await db.workout_sessions.get(id))!.ended_at;
+    expect(ended).not.toBeNull();
+    await finishSession(id, 4);
+    const s = (await db.workout_sessions.get(id))!;
+    expect(s).toMatchObject({ status: 'finished', rating: 4, ended_at: ended });
+    expect(await getActiveSession()).toBeUndefined();
+  });
+  it('discardSession marks the session and soft-deletes its sets', async () => {
+    const id = await startSession(routineId);
+    await log(id, 'x1', 0, '60', '8');
+    await discardSession(id);
+    expect((await db.workout_sessions.get(id))!.status).toBe('discarded');
+    expect((await db.set_logs.toArray())[0].deleted_at).not.toBeNull();
+    expect(await getActiveSession()).toBeUndefined();
+  });
+});
+
+describe('lastPerformance', () => {
+  it('returns the sets of the most recent finished session in set order', async () => {
+    const old = await startSession(routineId);
+    await log(old, 'x1', 0, '50', '10');
+    await finishSession(old, null);
+    await db.workout_sessions.update(old, { started_at: '2026-01-01T10:00:00.000Z' });
+    const recent = await startSession(routineId);
+    await log(recent, 'x1', 1, '60', '9', 1);
+    await log(recent, 'x1', 0, '60', '10', 2);
+    await finishSession(recent, null);
+    expect(await lastPerformance('x1')).toEqual([
+      { load: 60, reps: 10, rir: 2 },
+      { load: 60, reps: 9, rir: 1 },
+    ]);
+  });
+  it('ignores active and discarded sessions and unknown exercises', async () => {
+    const a = await startSession(routineId);
+    await log(a, 'x1', 0, '60', '10');
+    expect(await lastPerformance('x1')).toBeNull();
+    await discardSession(a);
+    expect(await lastPerformance('x1')).toBeNull();
+    expect(await lastPerformance('zzz')).toBeNull();
+  });
+});
+
+describe('nextSlot', () => {
+  const plan = [{ sets: 2 }, { sets: 2 }];
+  it('finds the first exercise/set not logged yet', () => {
+    expect(nextSlot(plan, [])).toEqual({ exerciseIndex: 0, setIndex: 0 });
+    expect(nextSlot(plan, [{ exerciseIndex: 0, setIndex: 0 }])).toEqual({ exerciseIndex: 0, setIndex: 1 });
+    expect(nextSlot(plan, [{ exerciseIndex: 0, setIndex: 0 }, { exerciseIndex: 0, setIndex: 1 }]))
+      .toEqual({ exerciseIndex: 1, setIndex: 0 });
+  });
+  it('returns null when every planned set is logged', () => {
+    const all = [0, 1].flatMap((e) => [0, 1].map((s) => ({ exerciseIndex: e, setIndex: s })));
+    expect(nextSlot(plan, all)).toBeNull();
+  });
+});

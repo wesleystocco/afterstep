@@ -1,0 +1,85 @@
+export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs';
+
+/** Dependency order: parents before children. */
+export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs'];
+
+export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude';
+
+export interface SyncRow {
+  id: string;
+  user_id: string;
+  updated_at: string;
+  deleted_at: string | null;
+  server_seq: number | null;
+  dirty: 0 | 1;
+}
+
+export interface Exercise {
+  id: string;
+  slug: string;
+  name: string;
+  muscle_group: string;
+  equipment: string | null;
+  updated_at: string;
+  deleted_at: string | null;
+  server_seq: number | null;
+}
+
+export interface Routine extends SyncRow {
+  name: string;
+  day_of_week: number | null;
+  origin: 'regras' | 'manual';
+  position: number;
+}
+
+export interface RoutineExercise extends SyncRow {
+  routine_id: string;
+  exercise_id: string;
+  position: number;
+  sets: number;
+  reps_min: number;
+  reps_max: number;
+  rest_seconds: number;
+}
+
+export interface WorkoutSession extends SyncRow {
+  routine_id: string | null;
+  routine_name: string;
+  status: 'active' | 'finished' | 'discarded';
+  started_at: string;
+  ended_at: string | null;
+  rating: number | null;
+}
+
+export interface SetLog extends SyncRow {
+  session_id: string;
+  exercise_id: string;
+  set_index: number;
+  load_kg: number;
+  reps: number;
+  rir: number | null;
+  done_at: string;
+}
+
+export interface TableRows {
+  routines: Routine;
+  routine_exercises: RoutineExercise;
+  workout_sessions: WorkoutSession;
+  set_logs: SetLog;
+}
+
+export interface Consent {
+  accepted_at: string;
+  terms_version: string;
+  optional: { body: boolean; nutrition: boolean; photos: boolean; learning: boolean };
+}
+
+export interface Profile {
+  id: string;
+  display_name: string | null;
+  goal: Goal | null;
+  days_per_week: number;
+  consent: Consent | null;
+  dirty: 0 | 1;
+  updated_at: string;
+}

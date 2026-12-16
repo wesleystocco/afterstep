@@ -1,0 +1,44 @@
+import { resetLocalData, setMeta } from '../db/local';
+import { saveRow } from '../db/repo';
+import type { Remote } from './engine';
+import { startAutoSync, type SyncState } from './autosync';
+
+const makeRemote = () => {
+  const calls = { push: 0, profile: 0 };
+  const remote: Remote = {
+    push: async () => { calls.push++; },
+    pull: async () => [],
+    pullExercises: async () => [],
+    pushProfile: async () => { calls.profile++; },
+    pullProfile: async () => null,
+  };
+  return { remote, calls };
+};
+
+beforeEach(async () => {
+  await resetLocalData();
+  await setMeta('user_id', 'u1');
+});
+
+describe('startAutoSync', () => {
+  it('syncs on start, after a local write (debounced) and when the browser comes online', async () => {
+    const { remote, calls } = makeRemote();
+    const states: SyncState[] = [];
+    const stop = startAutoSync(remote, (s) => states.push(s), { debounceMs: 20 });
+
+    await vi.waitFor(() => expect(calls.profile).toBe(1));
+
+    await saveRow('routines', { id: 'r1', name: 'A', day_of_week: null, origin: 'manual', position: 0 });
+    await vi.waitFor(() => expect(calls.push).toBe(1));
+    await vi.waitFor(() => expect(calls.profile).toBe(2)); // that sync has fully finished
+    await vi.waitFor(() => expect(states.at(-1)?.pending).toBe(0));
+
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(calls.profile).toBe(3));
+
+    stop();
+    await saveRow('routines', { id: 'r2', name: 'B', day_of_week: null, origin: 'manual', position: 1 });
+    await new Promise((r) => setTimeout(r, 60));
+    expect(calls.push).toBe(1);
+  });
+});

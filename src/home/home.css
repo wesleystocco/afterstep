@@ -1,0 +1,10 @@
+.home__head { display: grid; gap: 12px; justify-items: start; margin-bottom: 16px; }
+.home__head h1 { font-family: var(--font-display); font-size: 30px; margin: 2px 0 0; }
+.home__card { display: grid; gap: 8px; margin-bottom: 16px; }
+.home__card h2 { margin: 0; font-family: var(--font-display); font-size: 24px; }
+.home__card p { margin: 0; }
+.home__card--live { border-color: var(--lime); }
+.home__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.install-hint { display: grid; gap: 8px; margin-bottom: 16px; font-size: 14px; border-color: var(--violet); }
+.install-hint p { margin: 0; }
+.install-hint__close { font-size: 14px; color: var(--muted); min-height: 36px; justify-self: start; }

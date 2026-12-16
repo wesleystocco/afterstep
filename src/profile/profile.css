@@ -1,0 +1,11 @@
+.consent__list { margin: 16px 0; display: grid; gap: 4px; }
+.consent__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+.consent__row + .consent__row { border-top: 1px solid rgba(243, 244, 245, 0.06); }
+.consent__required { color: var(--lime); font-size: 13px; font-weight: 600; }
+.consent__beta { margin-bottom: 16px; border-color: rgba(155, 123, 255, 0.4); }
+.consent__beta p { margin: 6px 0 0; }
+.goal {
+  display: grid; gap: 4px; text-align: left; padding: 16px 20px; border-radius: 20px;
+  background: var(--graphite); border: 1px solid rgba(243, 244, 245, 0.1);
+}
+.goal--on { border-color: var(--lime); background: rgba(183, 243, 77, 0.08); }
