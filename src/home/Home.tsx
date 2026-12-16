@@ -16,7 +16,8 @@ import { Tilt } from '../ui/Tilt';
 import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, sumMl } from '../water/water';
-import { RecentCard, WeekCard } from './HomeExtras';
+import { CheckInCard, RecentCard, WeekCard } from './HomeExtras';
+import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
 import { recentSessions, weekOverview } from './week';
 import { db } from '../db/local';
@@ -36,7 +37,8 @@ async function load() {
     : null;
   const week = weekOverview(routines, await db.workout_sessions.toArray());
   const recent = await recentSessions(5);
-  return { routine, detail, coach, active, water, week, recent, hasRoutines: routines.length > 0 };
+  const checkInDue = !(await getCheckIn()) && !(await isSkipped());
+  return { routine, detail, coach, active, water, week, recent, checkInDue, hasRoutines: routines.length > 0 };
 }
 
 export function Home() {
@@ -47,7 +49,7 @@ export function Home() {
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
 
   if (!data) return <Screen><Skeleton height="28px" width="60%" /><div className="stack" style={{ marginTop: 16 }}><Skeleton height="140px" /><Skeleton height="96px" /></div></Screen>;
-  const { routine, detail, coach, active, water, week, recent } = data;
+  const { routine, detail, coach, active, water, week, recent, checkInDue } = data;
   const minutes = detail ? estimateMinutes(detail.items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }))) : 0;
 
   return (
@@ -109,6 +111,8 @@ export function Home() {
           <Button variant="ghost" onClick={() => addWater(250)}>+250 ml</Button>
         </GlassCard>
       )}
+
+      {checkInDue && <CheckInCard />}
 
       {coach && (
         <GlassCard className="home__card glass--live home__coach">

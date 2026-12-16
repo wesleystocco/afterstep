@@ -76,3 +76,14 @@ describe('readiness for the Coach', () => {
     expect(applyReadiness(null, [], ['sono ruim'])).toBeNull();
   });
 });
+
+describe('starting values in the session', () => {
+  it('uses the accepted suggestion normally, but the check-in wins on a hard day', async () => {
+    const { startValues } = await import('../coach/rules');
+    const accepted = { load: 62.5, reps: 8 };
+    expect(startValues(accepted, { load: 62.5, reps: 8, reason: 'progress' })).toEqual(accepted);
+    expect(startValues(undefined, { load: 60, reps: 10, reason: 'keep' })).toEqual({ load: 60, reps: 10 });
+    expect(startValues(accepted, { load: 60, reps: 10, reason: 'readiness', flags: ['sono ruim'] })).toEqual({ load: 60, reps: 10 });
+    expect(startValues(undefined, null)).toBeUndefined();
+  });
+});

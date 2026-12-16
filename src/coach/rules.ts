@@ -41,3 +41,12 @@ export function applyReadiness(s: Suggestion | null, last: PerfSet[] | null, fla
   const reps = Math.min(...last.map((x) => x.reps));
   return { load, reps, reason: 'readiness', flags };
 }
+
+/** Valores iniciais da série: o que a pessoa aceitou na HOME, a não ser que o check-in de hoje peça manter a carga. */
+export function startValues(
+  accepted: { load: number; reps: number } | undefined, s: Suggestion | null,
+): { load: number; reps: number } | undefined {
+  if (s?.reason === 'readiness') return { load: s.load, reps: s.reps };
+  if (accepted) return accepted;
+  return s ? { load: s.load, reps: s.reps } : undefined;
+}

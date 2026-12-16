@@ -37,6 +37,10 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           onClick={() => { onClose(); navigate(today ? `/treino/ficha/${today.id}` : '/treino'); }}
         />
         <Row icon="droplet" tone="var(--cyan)" title="Registrar água" subtitle="+250 ml com um toque" onClick={water} />
+        <Row
+          icon="heart" tone="var(--violet)" title="Fazer check-in" subtitle="Sono, energia, dor e humor · 20 s"
+          onClick={() => { onClose(); navigate('/checkin'); }}
+        />
       </div>
     </Sheet>
   );

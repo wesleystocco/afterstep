@@ -1,0 +1,36 @@
+.checkin__host { position: relative; display: flex; flex-direction: column; gap: 18px; padding-bottom: 24px; }
+.checkin__bar { display: flex; align-items: center; gap: 12px; height: 52px; }
+.checkin__back { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.06);
+  color: var(--chalk); display: grid; place-items: center; transition: background var(--dur), transform var(--dur-fast); }
+.checkin__back:hover { background: rgba(255, 255, 255, 0.12); }
+.checkin__back:active { transform: scale(0.94); }
+.checkin__title { font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 700; }
+.checkin__h { font-family: var(--font-display); font-size: 28px; line-height: 34px; margin: 0 0 4px; }
+
+.checkin__q { display: grid; gap: 8px; }
+.checkin__label { font-size: 14px; font-weight: 600; }
+.seg { display: flex; gap: 4px; height: 52px; padding: 4px; border-radius: 26px; background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.seg__opt { position: relative; flex: 1; border: 0; border-radius: 22px; background: transparent; color: var(--chalk); font-size: 12px; font-weight: 600;
+  padding: 0; transition: color var(--dur) var(--ease-out), background var(--dur); }
+.seg__opt:hover:not(.is-on) { background: rgba(255, 255, 255, 0.06); }
+.seg__opt.is-on { color: var(--void); font-weight: 700; }
+.seg__pill { position: absolute; inset: 0; border-radius: 22px; background: var(--lime); box-shadow: 0 0 16px rgba(183, 243, 77, 0.5); }
+.seg__text { position: relative; }
+.seg__opt.is-on .seg__text { animation: seg-pop 320ms var(--ease-out); }
+@keyframes seg-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+
+.checkin__note { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 18px; color: var(--muted); margin: 0; }
+.checkin__note svg { flex: none; color: var(--lime); margin-top: 1px; }
+.checkin__actions { display: grid; gap: 10px; margin-top: 4px; }
+.checkin__actions .btn { height: 56px; }
+.checkin__skip { height: 48px; border: 0; background: transparent; color: var(--soft); font-size: 14px; font-weight: 600; }
+.checkin__skip:hover { color: var(--chalk); }
+
+@media (min-width: 960px) {
+  .app-shell .checkin__host { max-width: 640px; padding-bottom: 0; }
+  .app-shell .checkin__actions { grid-template-columns: 1fr auto; align-items: center; }
+  .app-shell .checkin__skip { padding: 0 24px; }
+  .app-shell .seg { height: 56px; }
+  .app-shell .seg__opt { font-size: 14px; }
+}

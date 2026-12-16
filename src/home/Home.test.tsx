@@ -93,3 +93,28 @@ describe('week and history on HOME', () => {
     expect(await screen.findByText('Seus treinos concluídos aparecem aqui.')).toBeTruthy();
   });
 });
+
+describe('Check-in card on HOME', () => {
+  it('invites to the check-in while it is not done today', async () => {
+    renderHome();
+    const link = await screen.findByRole('link', { name: /Fazer agora/ });
+    expect(link.getAttribute('href')).toBe('/checkin');
+    expect(screen.getByText('20 s')).toBeTruthy();
+  });
+
+  it('is gone once today\'s check-in is done', async () => {
+    const { saveCheckIn } = await import('../checkin/checkin');
+    await saveCheckIn({ sleep: 3, energy: 2, soreness: 0, mood: 3 });
+    renderHome();
+    await screen.findByText('TREINO DE HOJE');
+    expect(screen.queryByRole('link', { name: /Fazer agora/ })).toBeNull();
+  });
+
+  it('is gone when today was skipped', async () => {
+    const { skipToday } = await import('../checkin/checkin');
+    await skipToday();
+    renderHome();
+    await screen.findByText('TREINO DE HOJE');
+    expect(screen.queryByRole('link', { name: /Fazer agora/ })).toBeNull();
+  });
+});
