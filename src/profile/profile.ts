@@ -40,9 +40,15 @@ export function nextOnboardingStep(p: Profile | undefined): 'consent' | 'goal' |
 }
 
 export const nutritionEnabled = (p: Profile | undefined): boolean => p?.consent?.optional.nutrition === true;
+export const bodyEnabled = (p: Profile | undefined): boolean => p?.consent?.optional.body === true;
 
 /** Liga ou desliga só a permissão Nutrição (água e, depois, refeições), mantendo o resto do consentimento. */
 export async function setNutritionConsent(on: boolean): Promise<void> {
   const current = (await getProfile())?.consent ?? defaultConsent();
   await saveProfile({ consent: { ...current, optional: { ...current.optional, nutrition: on } } });
+}
+
+export async function setBodyConsent(on: boolean): Promise<void> {
+  const current = (await getProfile())?.consent ?? defaultConsent();
+  await saveProfile({ consent: { ...current, optional: { ...current.optional, body: on } } });
 }

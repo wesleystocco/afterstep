@@ -8,8 +8,9 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
+import { Toggle } from '../ui/Toggle';
 import pkg from '../../package.json';
-import { getProfile, saveProfile } from './profile';
+import { getProfile, saveProfile, setBodyConsent, setNutritionConsent } from './profile';
 import './profile.css';
 
 const GOALS: Array<[Goal, string]> = [
@@ -23,6 +24,7 @@ export function ProfileScreen() {
   const [name, setName] = useState('');
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
+  const [permissionError, setPermissionError] = useState<string | null>(null);
 
   useEffect(() => { if (profile) setName(profile.display_name ?? ''); }, [profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -32,6 +34,15 @@ export function ProfileScreen() {
     await saveProfile(patch);
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
+  }
+
+  async function changePermission(change: (on: boolean) => Promise<void>, on: boolean) {
+    try {
+      await change(on);
+      setPermissionError(null);
+    } catch {
+      setPermissionError('Não foi possível salvar a permissão. Tente novamente.');
+    }
   }
 
   async function leave(force: boolean) {
@@ -60,6 +71,20 @@ export function ProfileScreen() {
           ))}
         </div>
         {saved && <p className="form-note" role="status">Salvo</p>}
+      </GlassCard>
+
+      <GlassCard>
+        <h2>Privacidade e permissões</h2>
+        <p className="form-note">Desligar uma permissão oculta a função e interrompe novos registros. Seus dados existentes não são apagados.</p>
+        <div className="consent__row">
+          <div><strong>Medidas corporais</strong><div className="form-note">Peso e medidas</div></div>
+          <Toggle label="Medidas corporais" checked={profile?.consent?.optional.body === true} onChange={(on) => void changePermission(setBodyConsent, on)} />
+        </div>
+        <div className="consent__row">
+          <div><strong>Nutrição</strong><div className="form-note">Água e recursos de nutrição</div></div>
+          <Toggle label="Nutrição" checked={profile?.consent?.optional.nutrition === true} onChange={(on) => void changePermission(setNutritionConsent, on)} />
+        </div>
+        {permissionError && <p className="form-error" role="alert">{permissionError}</p>}
       </GlassCard>
 
       <p className="form-note">Para mudar a ficha depois de trocar o objetivo, edite em Treino. As fichas atuais não são alteradas.</p>

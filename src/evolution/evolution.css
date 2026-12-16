@@ -7,7 +7,7 @@
 
 .evo__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .evo__grid > .glass { margin-bottom: 0; }
-.evo__load, .evo__cons { grid-column: 1 / -1; }
+.evo__load, .evo__cons, .evo__weight { grid-column: 1 / -1; }
 .evo__load { padding: 18px 18px 14px; }
 .evo__load-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .evo__pick { position: relative; display: inline-flex; align-items: center; height: 36px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.2);
@@ -42,6 +42,7 @@
   .app-shell .evo__periods { max-width: 420px; }
   .app-shell .evo__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
   .app-shell .evo__load { grid-column: span 8; grid-row: span 2; padding: 26px; }
+  .app-shell .evo__weight { grid-column: span 8; }
   .app-shell .evo__tile { grid-column: span 4; }
   .app-shell .evo__cons { grid-column: 1 / -1; }
   .app-shell .evo__big { font-size: 64px; line-height: 68px; }

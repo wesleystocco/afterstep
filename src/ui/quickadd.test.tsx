@@ -34,10 +34,12 @@ describe('QuickAddSheet', () => {
     consent: { ...defaultConsent(), optional: { body: false, nutrition: true, photos: false, learning: false } },
   });
 
-  it('lists the two actions', async () => {
+  it('shows the water action only when nutrition is enabled', async () => {
+    await turnOnNutrition();
     withRouter(<QuickAddSheet open onClose={() => {}} />);
     expect(await screen.findByRole('button', { name: /Começar treino/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Registrar água/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Registrar água/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Fazer check-in/ })).toBeTruthy();
   });
 
   it('subtitle asks to pick a routine when none is planned for today', async () => {
@@ -64,13 +66,12 @@ describe('QuickAddSheet', () => {
     expect(screen.getByTestId('where').textContent).toBe('/agua');
   });
 
-  it('with the permission off it records nothing and just opens the water screen', async () => {
-    const onClose = vi.fn();
-    withRouter(<QuickAddSheet open onClose={onClose} />);
-    fireEvent.click(await screen.findByRole('button', { name: /Registrar água/ }));
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  it('hides the water action when nutrition permission is off', async () => {
+    withRouter(<QuickAddSheet open onClose={() => {}} />);
+    expect(await screen.findByRole('button', { name: /Começar treino/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Registrar água/ })).toBeNull();
     expect(await db.water_logs.count()).toBe(0);
-    expect(screen.getByTestId('where').textContent).toBe('/agua');
+    expect(screen.getByTestId('where').textContent).toBe('/');
   });
 
   it('opens the check-in', async () => {

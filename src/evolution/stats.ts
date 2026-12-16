@@ -1,4 +1,5 @@
 import { db } from '../db/local';
+import type { BodyMeasurement } from '../db/types';
 
 /** Tudo é calculado no aparelho, a partir dos treinos já salvos. */
 export type Period = '4w' | '3m' | '1y' | 'all';
@@ -9,6 +10,11 @@ export interface SessionData {
   id: string;
   startedAt: Date;
   sets: Array<{ exerciseId: string; load: number; reps: number }>;
+}
+
+export interface WeightPoint {
+  measuredOn: string;
+  weightKg: number;
 }
 
 const DAY = 86_400_000;
@@ -25,6 +31,14 @@ export function periodStart(p: Period, now: Date = new Date()): Date | null {
 
 const inPeriod = (s: SessionData, since: Date | null) => !since || s.startedAt >= since;
 const byDate = (a: SessionData, b: SessionData) => a.startedAt.getTime() - b.startedAt.getTime();
+
+export function weightSeries(measurements: BodyMeasurement[], since: Date | null): WeightPoint[] {
+  const start = since ? `${since.getFullYear()}-${String(since.getMonth() + 1).padStart(2, '0')}-${String(since.getDate()).padStart(2, '0')}` : null;
+  return measurements
+    .filter((m) => m.deleted_at === null && (!start || m.measured_on >= start))
+    .sort((a, b) => a.measured_on.localeCompare(b.measured_on) || a.updated_at.localeCompare(b.updated_at))
+    .map((m) => ({ measuredOn: m.measured_on, weightKg: m.weight_kg }));
+}
 
 export function exerciseOptions(sessions: SessionData[], names: Record<string, string>) {
   const count = new Map<string, number>();

@@ -20,6 +20,7 @@ import { Evolution } from './evolution/Evolution';
 import { Finish } from './session/Finish';
 import { SessionScreen } from './session/SessionScreen';
 import { SummaryScreen } from './session/SummaryScreen';
+import { BodyScreen } from './body/BodyScreen';
 
 export const routes: RouteObject[] = [
   { path: '/entrar', element: <Login /> },
@@ -55,6 +56,7 @@ export const routes: RouteObject[] = [
                   { path: '/agua', element: <Water /> },
                   { path: '/checkin', element: <CheckInScreen /> },
                   { path: '/evolucao', element: <Evolution /> },
+                  { path: '/corpo', element: <BodyScreen /> },
                   { path: '/perfil', element: <ProfileScreen /> },
                   { element: <RequireAdmin />, children: [{ path: '/admin', element: <AdminPanel /> }] },
                 ],

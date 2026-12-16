@@ -3,6 +3,8 @@ import { m } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db/local';
+import { listMeasurements } from '../body/body';
+import { bodyEnabled, getProfile } from '../profile/profile';
 import { useCountUp } from '../fx/useCountUp';
 import { BarChart, LineChart } from '../ui/charts';
 import { EmptyState } from '../ui/EmptyState';
@@ -12,7 +14,7 @@ import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import {
   consistency, deltaText, exerciseOptions, listText, loadEvolutionData, loadSummary, maxLoadSeries, PERIOD_LABEL, PERIOD_TEXT, periodStart, records,
-  weeklySets, type Period,
+  weeklySets, weightSeries, type Period,
 } from './stats';
 import './evolution.css';
 
@@ -30,7 +32,8 @@ async function load() {
   const sessions = await loadEvolutionData();
   const names: Record<string, string> = {};
   for (const e of await db.exercises.toArray()) names[e.id] = e.name;
-  return { sessions, names };
+  const measurements = bodyEnabled(await getProfile()) ? await listMeasurements() : [];
+  return { sessions, names, measurements };
 }
 
 export function Evolution() {
@@ -39,8 +42,8 @@ export function Evolution() {
   const [picked, setPicked] = useState<string | null>(null);
 
   if (!data) return <Screen title="Evolução"><Skeleton height="220px" /></Screen>;
-  const { sessions, names } = data;
-  if (sessions.length === 0) {
+  const { sessions, names, measurements } = data;
+  if (sessions.length === 0 && measurements.length === 0) {
     return (
       <Screen title="Evolução">
         <EmptyState
@@ -54,6 +57,8 @@ export function Evolution() {
 
   const now = new Date();
   const since = periodStart(period, now);
+  const weights = weightSeries(measurements, since);
+  const lastWeight = weights[weights.length - 1];
   const options = exerciseOptions(sessions, names);
   const exercise = options.find((o) => o.id === picked) ?? options[0];
   const series = exercise ? maxLoadSeries(sessions, exercise.id, since) : [];
@@ -77,6 +82,23 @@ export function Evolution() {
       </div>
 
       <div className="evo__grid">
+        <GlassCard className="glass--violet evo__weight">
+          <div className="evo__load-head">
+            <span className="evo__tile-title"><Icon name="ruler" size={18} weight="duotone" />Peso corporal</span>
+            <span className="form-note">{PERIOD_LABEL[period]}</span>
+          </div>
+          {lastWeight ? (
+            <>
+              <div className="evo__load-row"><BigNumber value={lastWeight.weightKg} /><span className="evo__unit">kg</span></div>
+              <LineChart values={weights.map((p) => p.weightKg)} color="var(--violet)" ariaLabel={`Peso corporal: ${weights.map((p) => `${p.measuredOn}, ${kg(p.weightKg)} kg`).join('; ')}`} />
+              <div className="evo__axis"><span>{weights[0].measuredOn}</span><span>{lastWeight.measuredOn}</span></div>
+            </>
+          ) : (
+            <p className="form-note evo__none">Registre seu peso para acompanhar a tendência neste período. <Link to="/corpo">Registrar medidas</Link></p>
+          )}
+        </GlassCard>
+        {sessions.length > 0 && (
+        <>
         <GlassCard className="glass--hero evo__load">
           <div className="evo__load-head">
             <label className="evo__pick">
@@ -123,6 +145,8 @@ export function Evolution() {
             {cons.days.map((on, i) => <span key={i} className={`evo__dot${on ? ' is-on' : ''}`} style={{ animationDelay: `${i * 18}ms` }} />)}
           </span>
         </GlassCard>
+        </>
+        )}
       </div>
     </Screen>
   );

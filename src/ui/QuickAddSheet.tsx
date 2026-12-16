@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { pickToday } from '../home/today';
-import { getProfile, nutritionEnabled } from '../profile/profile';
+import { bodyEnabled, getProfile, nutritionEnabled } from '../profile/profile';
 import { listRoutines } from '../train/routines';
 import { addWater } from '../water/water';
 import { Icon, type IconName } from './icons';
@@ -20,6 +20,7 @@ function Row({ icon, title, subtitle, tone, onClick }: { icon: IconName; title: 
 
 export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
+  const profile = useLiveQuery(() => getProfile(), []);
   const today = useLiveQuery(async () => pickToday(await listRoutines(), new Date().getDay()) ?? null, []);
 
   async function water() {
@@ -36,7 +37,15 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           icon="dumbbell" tone="var(--lime)" title="Começar treino" subtitle={today ? today.name : 'Escolha uma ficha'}
           onClick={() => { onClose(); navigate(today ? `/treino/ficha/${today.id}` : '/treino'); }}
         />
-        <Row icon="droplet" tone="var(--cyan)" title="Registrar água" subtitle="+250 ml com um toque" onClick={water} />
+        {nutritionEnabled(profile) && (
+          <Row icon="droplet" tone="var(--cyan)" title="Registrar água" subtitle="+250 ml com um toque" onClick={water} />
+        )}
+        {bodyEnabled(profile) && (
+          <Row
+            icon="ruler" tone="var(--violet)" title="Registrar medidas" subtitle="Peso e medidas corporais"
+            onClick={() => { onClose(); navigate('/corpo'); }}
+          />
+        )}
         <Row
           icon="heart" tone="var(--violet)" title="Fazer check-in" subtitle="Sono, energia, dor e humor · 20 s"
           onClick={() => { onClose(); navigate('/checkin'); }}

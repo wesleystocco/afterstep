@@ -62,6 +62,11 @@ async function run(remote: Remote): Promise<SyncResult> {
   await attempt(() => syncProfile(remote));
   await attempt(async () => { result.pulled += await pullExercises(remote); });
   for (const table of SYNC_TABLES) {
+    if (table === 'water_logs' || table === 'body_measurements') {
+      const profile = (await db.profile.toArray())[0];
+      const purpose = table === 'water_logs' ? 'nutrition' : 'body';
+      if (profile?.consent?.optional[purpose] !== true) continue;
+    }
     // Envio e puxada de uma tabela formam uma unidade: se o envio falha, a puxada dela é pulada.
     await attempt(async () => {
       result.pushed += await pushTable(remote, table);

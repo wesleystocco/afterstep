@@ -51,12 +51,25 @@ describe('saveProfile', () => {
   });
 });
 
-import { nutritionEnabled, setNutritionConsent } from './profile';
+import { bodyEnabled, nutritionEnabled, setBodyConsent, setNutritionConsent } from './profile';
 
 describe('nutrition permission', () => {
   const profile = (nutrition: boolean | null) => ({
     id: 'u1', display_name: null, goal: null, days_per_week: 3, water_goal_ml: 2500, dirty: 0 as const, updated_at: '',
     consent: nutrition === null ? null : { ...defaultConsent(), optional: { ...defaultConsent().optional, nutrition } },
+  });
+
+  describe('body permission', () => {
+    it('is on only when explicitly accepted and preserves other consent values', async () => {
+      expect(bodyEnabled(undefined)).toBe(false);
+      await saveProfile({ consent: { ...defaultConsent(), optional: { body: false, nutrition: true, photos: false, learning: false } } });
+      expect(bodyEnabled(await getProfile())).toBe(false);
+      await setBodyConsent(true);
+      expect(bodyEnabled(await getProfile())).toBe(true);
+      expect((await getProfile())?.consent?.optional.nutrition).toBe(true);
+      await setBodyConsent(false);
+      expect(bodyEnabled(await getProfile())).toBe(false);
+    });
   });
   it('is on only when the consent says so', () => {
     expect(nutritionEnabled(undefined)).toBe(false);

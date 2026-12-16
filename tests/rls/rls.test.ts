@@ -224,6 +224,50 @@ d('RLS e funcoes do banco', () => {
     expect(all.data).toHaveLength(1);
   });
 
+  const bodyMeasurement = (id: string, userId: string, weight: number, updatedAt: string) => ({
+    id, user_id: userId, measured_on: '2026-12-01', weight_kg: weight, source: 'BIA',
+    body_fat_pct: 20, waist_cm: null, arm_cm: null, thigh_cm: null, updated_at: updatedAt,
+  });
+
+  it('medidas: usuario nao ve nem altera medidas de outra conta', async () => {
+    const id = randomUUID();
+    const ins = await A.client.from('body_measurements').upsert(bodyMeasurement(id, A.id, 72.5, new Date().toISOString()), { onConflict: 'id' });
+    expect(ins.error).toBeNull();
+    const seen = await B.client.from('body_measurements').select('id').eq('id', id);
+    expect(seen.data).toHaveLength(0);
+    await B.client.from('body_measurements').update({ weight_kg: 50 }).eq('id', id);
+    const mine = await A.client.from('body_measurements').select('weight_kg').eq('id', id).single();
+    expect(mine.data?.weight_kg).toBe(72.5);
+    const forged = await B.client.from('body_measurements').insert(bodyMeasurement(randomUUID(), A.id, 72.5, new Date().toISOString()));
+    expect(forged.error).not.toBeNull();
+  });
+
+  it('medidas: rejeita valores fora da faixa', async () => {
+    for (const weight of [19.9, 500.1]) {
+      const { error } = await A.client.from('body_measurements').insert(bodyMeasurement(randomUUID(), A.id, weight, new Date().toISOString()));
+      expect(error, String(weight)).not.toBeNull();
+    }
+    const badSource = await A.client.from('body_measurements').insert({
+      ...bodyMeasurement(randomUUID(), A.id, 72, new Date().toISOString()), source: 'Estimado',
+    });
+    expect(badSource.error).not.toBeNull();
+    const badFat = await A.client.from('body_measurements').insert({
+      ...bodyMeasurement(randomUUID(), A.id, 72, new Date().toISOString()), body_fat_pct: 71,
+    });
+    expect(badFat.error).not.toBeNull();
+  });
+
+  it('medidas: atualizacao mais antiga nao substitui a recente', async () => {
+    const id = randomUUID();
+    const first = await A.client.from('body_measurements')
+      .upsert(bodyMeasurement(id, A.id, 72.5, '2026-12-02T10:00:00Z'), { onConflict: 'id' }).select().single();
+    expect(first.error).toBeNull();
+    const stale = await A.client.from('body_measurements')
+      .upsert(bodyMeasurement(id, A.id, 68, '2026-12-01T10:00:00Z'), { onConflict: 'id' }).select().single();
+    expect(stale.error).toBeNull();
+    expect(stale.data?.weight_kg).toBe(72.5);
+  });
+
   it('delete_my_account remove a conta', async () => {
     const C = await signup('c');
     const del = await C.client.rpc('delete_my_account');

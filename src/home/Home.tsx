@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { setMeta } from '../db/local';
 import { formatLiters } from '../lib/format';
 import { InstallHint } from '../lib/InstallHint';
-import { getProfile, nutritionEnabled } from '../profile/profile';
+import { getProfile, nutritionEnabled, bodyEnabled } from '../profile/profile';
 import { getActiveSession, startSession } from '../session/session';
 import { SyncChip } from '../sync/SyncChip';
 import { estimateMinutes, getRoutineWithExercises, listRoutines } from '../train/routines';
@@ -22,6 +22,7 @@ import { coachCard, greeting, pickToday } from './today';
 import { recentSessions, weekOverview } from './week';
 import { db } from '../db/local';
 import './home.css';
+import { latestMeasurement } from '../body/body';
 
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
 
@@ -38,7 +39,8 @@ async function load() {
   const week = weekOverview(routines, await db.workout_sessions.toArray());
   const recent = await recentSessions(5);
   const checkInDue = !(await getCheckIn()) && !(await isSkipped());
-  return { routine, detail, coach, active, water, week, recent, checkInDue, hasRoutines: routines.length > 0 };
+  const body = bodyEnabled(profile) ? await latestMeasurement() : null;
+  return { routine, detail, coach, active, water, week, recent, checkInDue, body, hasRoutines: routines.length > 0 };
 }
 
 export function Home() {
@@ -49,7 +51,7 @@ export function Home() {
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
 
   if (!data) return <Screen><Skeleton height="28px" width="60%" /><div className="stack" style={{ marginTop: 16 }}><Skeleton height="140px" /><Skeleton height="96px" /></div></Screen>;
-  const { routine, detail, coach, active, water, week, recent, checkInDue } = data;
+  const { routine, detail, coach, active, water, week, recent, checkInDue, body } = data;
   const minutes = detail ? estimateMinutes(detail.items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }))) : 0;
 
   return (
@@ -113,6 +115,15 @@ export function Home() {
       )}
 
       {checkInDue && <CheckInCard />}
+
+      {body && (
+        <GlassCard className="home__card glass--violet">
+          <span className="eyebrow">Corpo</span>
+          <h2>{String(body.weight_kg).replace('.', ',')} kg</h2>
+          <p className="form-note">Última medida · {body.measured_on}</p>
+          <Link to="/corpo">Ver medidas</Link>
+        </GlassCard>
+      )}
 
       {coach && (
         <GlassCard className="home__card glass--live home__coach">

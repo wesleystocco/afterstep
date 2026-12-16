@@ -1,6 +1,6 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import {
-  consistency, deltaText, exerciseOptions, listText, loadEvolutionData, loadSummary, maxLoadSeries, periodStart, records, weeklySets,
+  consistency, deltaText, exerciseOptions, listText, loadEvolutionData, loadSummary, maxLoadSeries, periodStart, records, weeklySets, weightSeries,
   type SessionData,
 } from './stats';
 
@@ -98,6 +98,27 @@ describe('consistency', () => {
     expect(c.days.filter(Boolean)).toHaveLength(4);
     expect(c.days[27]).toBe(false); // hoje
     expect(c.days[26]).toBe(true); // ontem, 15 dez
+  });
+
+  describe('weight evolution', () => {
+    const measurement = (measured_on: string, weight_kg: number, deleted_at: string | null = null) => ({
+      id: `${measured_on}-${weight_kg}`, user_id: 'u1', updated_at: `${measured_on}T12:00:00.000Z`, deleted_at, server_seq: null, dirty: 0 as const,
+      measured_on, weight_kg, source: 'Manual' as const, body_fat_pct: null, waist_cm: null, arm_cm: null, thigh_cm: null,
+    });
+
+    it('orders measurements, filters by period, and excludes deleted rows', () => {
+      const data = [
+        measurement('2026-12-10', 72.1),
+        measurement('2026-11-01', 73),
+        measurement('2026-12-15', 71.8),
+        measurement('2026-12-16', 75, '2026-12-17T00:00:00Z'),
+      ];
+      expect(weightSeries(data, new Date(2026, 11, 1))).toEqual([
+        { measuredOn: '2026-12-10', weightKg: 72.1 },
+        { measuredOn: '2026-12-15', weightKg: 71.8 },
+      ]);
+      expect(weightSeries(data, null)).toHaveLength(3);
+    });
   });
   it('counts all workouts when the period is Tudo', () => {
     expect(consistency(HISTORY, null, NOW).count).toBe(5);

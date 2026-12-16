@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { AmbientLight } from './AmbientLight';
@@ -5,19 +6,21 @@ import { FloatingNav, type NavItem } from './FloatingNav';
 import { OfflineBanner } from './OfflineBanner';
 import { QuickAddSheet } from './QuickAddSheet';
 import './desktop.css';
-
-const navItems: NavItem[] = [
-  { to: '/', label: 'Home', icon: 'home' },
-  { to: '/treino', label: 'Treino', icon: 'dumbbell' },
-  { to: '/agua', label: 'Água', icon: 'droplet' },
-  { to: '/evolucao', label: 'Evolução', icon: 'chart' },
-  { to: '/perfil', label: 'Perfil', icon: 'user' },
-];
+import { getProfile, bodyEnabled, nutritionEnabled } from '../profile/profile';
 
 const FOCUS_ROUTES = ['/checkin'];
 
 export function AppLayout() {
   const [adding, setAdding] = useState(false);
+  const profile = useLiveQuery(() => getProfile(), []);
+  const navItems: NavItem[] = [
+    { to: '/', label: 'Home', icon: 'home' },
+    { to: '/treino', label: 'Treino', icon: 'dumbbell' },
+    ...(nutritionEnabled(profile) ? [{ to: '/agua', label: 'Água', icon: 'droplet' as const }] : []),
+    ...(bodyEnabled(profile) ? [{ to: '/corpo', label: 'Corpo', icon: 'ruler' as const }] : []),
+    { to: '/evolucao', label: 'Evolução', icon: 'chart' },
+    { to: '/perfil', label: 'Perfil', icon: 'user' },
+  ];
   // telas de foco (check-in) escondem a barra no celular; no computador a lateral continua
   const focus = FOCUS_ROUTES.includes(useLocation().pathname);
   return (

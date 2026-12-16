@@ -7,7 +7,7 @@ type Row = Record<string, any>;
 
 class FakeRemote implements Remote {
   tables: Record<string, Map<string, Row>> = {
-    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(), check_ins: new Map(),
+    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(), check_ins: new Map(), body_measurements: new Map(),
   };
   exercises: Exercise[] = [];
   profile: RemoteProfile | null = null;
@@ -261,11 +261,47 @@ describe('check-in', () => {
 
 describe('water', () => {
   it('sends water logs after set logs', async () => {
+    const { defaultConsent, saveProfile } = await import('../profile/profile');
+    await saveProfile({ consent: { ...defaultConsent(), optional: { ...defaultConsent().optional, nutrition: true } } });
     await saveRow('routines', routine());
     await saveRow('water_logs', { id: 'w1', ml: 250, logged_at: '2026-12-15T10:00:00.000Z' });
     await syncOnce(remote);
     expect(remote.pushOrder.indexOf('water_logs')).toBeGreaterThan(remote.pushOrder.indexOf('routines'));
     expect((await db.water_logs.get('w1'))!.dirty).toBe(0);
+  });
+
+  describe('body measurements', () => {
+    it('does not push measurements while the body permission is off', async () => {
+      await saveRow('body_measurements', {
+        id: 'm1', measured_on: '2026-12-15', weight_kg: 72, source: 'Manual', body_fat_pct: null,
+        waist_cm: null, arm_cm: null, thigh_cm: null,
+      });
+      const result = await syncOnce(remote);
+      expect(result.error).toBeUndefined();
+      expect(remote.pushOrder).not.toContain('body_measurements');
+      expect((await db.body_measurements.get('m1'))!.dirty).toBe(1);
+    });
+
+    it('pushes measurements when the body permission is on', async () => {
+      const { defaultConsent, saveProfile } = await import('../profile/profile');
+      await saveProfile({ consent: { ...defaultConsent(), optional: { ...defaultConsent().optional, body: true } } });
+      await saveRow('body_measurements', {
+        id: 'm1', measured_on: '2026-12-15', weight_kg: 72, source: 'Manual', body_fat_pct: null,
+        waist_cm: null, arm_cm: null, thigh_cm: null,
+      });
+      const result = await syncOnce(remote);
+      expect(result.error).toBeUndefined();
+      expect(remote.pushOrder).toContain('body_measurements');
+      expect((await db.body_measurements.get('m1'))!.dirty).toBe(0);
+    });
+  });
+
+  it('does not sync water logs while nutrition permission is off', async () => {
+    await saveRow('water_logs', { id: 'w1', ml: 250, logged_at: '2026-12-15T10:00:00.000Z' });
+    const result = await syncOnce(remote);
+    expect(result.error).toBeUndefined();
+    expect(remote.pushOrder).not.toContain('water_logs');
+    expect((await db.water_logs.get('w1'))!.dirty).toBe(1);
   });
 
   it('pushes the water goal with the profile', async () => {

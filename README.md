@@ -13,7 +13,7 @@ App web instalável (PWA) de treino adaptativo, em **beta fechado**. Funciona no
 - Funciona sem internet e sincroniza ao voltar (primeiro o aparelho, depois o servidor).
 - Perfil, sair da conta com aviso de itens pendentes e painel de administrador (usuários, convites, exercícios).
 
-Fica para as etapas 2 e 3: água, nutrição, medidas, check-in, evolução e a área completa de privacidade.
+Também estão disponíveis água, check-in, medidas corporais e evolução. Nutrição e a área completa de privacidade continuam planejadas para as próximas fatias.
 
 ## Como funciona (resumo)
 
@@ -46,13 +46,14 @@ Requisitos: Node 22 ou mais novo.
 3. **Authentication → Sign in / Providers → Email:** desligue *Confirm email* e use senha mínima de 8 caracteres.
 4. **Água (etapa 2):** execute também `supabase/migrations/0002_water.sql` (pode rodar mais de uma vez sem erro). Execute **antes** de publicar a versão do app com água; sem isso o treino continua sincronizando e só a água fica pendente neste aparelho.
 5. **Check-in (etapa 2):** execute `supabase/migrations/0003_checkin.sql` do mesmo jeito, **antes** de publicar a versão com check-in.
+6. **Medidas corporais (etapa 2):** execute `supabase/migrations/0004_body_measurements.sql` antes de publicar a versão com a tela Corpo.
 
 ## Como testar o banco (RLS)
 
 Os testes de segurança rodam contra o Supabase real e criam contas descartáveis.
 
 1. Crie o arquivo `.env.test.local` (ele está no `.gitignore`) com `TEST_INVITE_CODE=<um convite com usos sobrando>`.
-2. `npm run test:rls` — esperado: 9 testes passando. Sem o arquivo, eles são ignorados.
+2. `npm run test:rls` — os testes cobrem isolamento e validações das tabelas sincronizadas. Sem o arquivo, eles são ignorados.
 
 ## Como convidar pessoas
 
@@ -98,7 +99,11 @@ Quatro perguntas puláveis (sono, energia, dor muscular, humor), uma vez por dia
 
 ## Evolução
 
-Períodos 4 semanas, 3 meses, 1 ano e Tudo. Carga máxima por exercício (escolha o exercício) em gráfico de linha, séries por semana, recordes da semana (passar a melhor carga anterior; a primeira vez não conta) e consistência (treinos no período e os dias treinados das últimas 4 semanas). Tudo calculado no aparelho a partir dos treinos salvos, sem tabela nova.
+Períodos 4 semanas, 3 meses, 1 ano e Tudo. Carga máxima por exercício (escolha o exercício) em gráfico de linha, séries por semana, recordes da semana (passar a melhor carga anterior; a primeira vez não conta), consistência (treinos no período e os dias treinados das últimas 4 semanas) e tendência do peso quando há medidas autorizadas. Tudo calculado no aparelho a partir dos dados salvos, sem tabela nova.
+
+## Medidas corporais
+
+Registre o peso e, opcionalmente, percentual de gordura (com origem BIA), cintura, braço direito e coxa direita. O histórico pode ser editado e excluído; os dados ficam no aparelho e sincronizam apenas com a permissão **Medidas corporais** ligada. O gráfico de peso aparece em Evolução.
 
 ## Animações e 3D
 
@@ -131,5 +136,7 @@ Rodar no site publicado, em **iPhone (Safari e instalado)**, **Android** e **com
 | 10 | Água em modo avião: registrar +250 ml, recarregar, o total continua; ao voltar a rede a linha chega em `water_logs` sem duplicar | | | |
 | 11 | Permissão Nutrição: desligada, a HOME não mostra Água e `/agua` pede para ativar; ligar e desligar persiste ao recarregar | | | |
 | 12 | Check-in: responder só sono Ruim, a HOME tira o cartão e o Coach diz manter a carga; refazer no celular e no computador no mesmo dia deixa uma linha só em `check_ins` | | | |
+| 13 | Medidas: registrar, editar e excluir; permissão desligada oculta Corpo e pausa sua sincronização | | | |
+| 14 | Evolução: medidas autorizadas aparecem no gráfico de peso, inclusive sem treinos registrados | | | |
 
-Já verificado durante o desenvolvimento (computador, sem Supabase): 116 testes unitários passando; build sem erro de tipos; service worker registra, faz pré-cache e o app abre com a rede desligada (Chromium); sessão de treino sobrevive a recarregar a página; carga com vírgula decimal; aviso de sair com itens pendentes.
+Já verificado durante o desenvolvimento: 263 testes unitários e 21 testes de RLS passando; build sem erro de tipos; service worker registra e faz pré-cache. A validação final em iPhone e Android ainda precisa ser feita manualmente.

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { db, resetLocalData, setMeta } from '../db/local';
+import { defaultConsent, saveProfile } from '../profile/profile';
 import { BarChart, LineChart, linePoints } from '../ui/charts';
 import { Evolution } from './Evolution';
 
@@ -53,6 +54,19 @@ describe('Evolution screen', () => {
     renderScreen();
     expect(await screen.findByText('Sua evolução aparece aqui')).toBeTruthy();
     expect(screen.getByText(/Conclua um treino/)).toBeTruthy();
+  });
+
+  it('shows the weight graph even before any workout is saved when body permission is on', async () => {
+    await saveProfile({ consent: { ...defaultConsent(), optional: { ...defaultConsent().optional, body: true } } });
+    await db.body_measurements.put({
+      id: 'm1', user_id: 'u1', updated_at: new Date().toISOString(), deleted_at: null, server_seq: null, dirty: 0,
+      measured_on: new Date().toISOString().slice(0, 10), weight_kg: 72.4, source: 'Manual',
+      body_fat_pct: null, waist_cm: null, arm_cm: null, thigh_cm: null,
+    });
+    renderScreen();
+    expect(await screen.findByText('Peso corporal')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Peso corporal:/ })).toBeTruthy();
+    expect(screen.getByText('72,4')).toBeTruthy();
   });
 
   it('shows the max load of the most trained exercise and switches exercise', async () => {
