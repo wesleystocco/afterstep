@@ -4,6 +4,9 @@ export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 
 export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs', 'check_ins', 'body_measurements', 'meal_entries'];
 
 export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude';
+/** Como a pessoa descreve o próprio físico no corpo rápido. */
+export type BodyType = 'gordura' | 'normal' | 'definido' | 'atletico';
+export type TrainPlace = 'academia' | 'casa';
 
 export interface SyncRow {
   id: string;
@@ -148,6 +151,12 @@ export interface Profile {
   protein_goal_g?: number | null;
   carbs_goal_g?: number | null;
   fat_goal_g?: number | null;
+  /** Corpo rápido (permissão Medidas). */
+  height_cm?: number | null;
+  body_type?: BodyType | null;
+  /** Respostas de Montar meu treino. */
+  session_minutes?: number | null;
+  train_place?: TrainPlace | null;
   consent: Consent | null;
   dirty: 0 | 1;
   updated_at: string;

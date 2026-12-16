@@ -371,3 +371,40 @@ describe('water', () => {
     expect((await db.profile.get('u1'))!.water_goal_ml).toBe(3500);
   });
 });
+
+describe('plan and quick body fields on the profile', () => {
+  const lastPatch = () => remote.profilePatches.find((p) => 'display_name' in p)!;
+
+  it('never sends plan fields that were never set', async () => {
+    const { saveProfile } = await import('../profile/profile');
+    await saveProfile({ display_name: 'Ana' });
+    await syncOnce(remote);
+    for (const k of ['height_cm', 'body_type', 'session_minutes', 'train_place']) expect(lastPatch()).not.toHaveProperty(k);
+  });
+
+  it('sends time and place always, height and body type only with Medidas on', async () => {
+    const { saveProfile, defaultConsent, setOptional } = await import('../profile/profile');
+    await saveProfile({ consent: defaultConsent(), session_minutes: 45, train_place: 'casa', height_cm: 170, body_type: 'normal' });
+    await syncOnce(remote);
+    expect(lastPatch()).toMatchObject({ session_minutes: 45, train_place: 'casa' });
+    expect(lastPatch()).not.toHaveProperty('height_cm');
+    expect(lastPatch()).not.toHaveProperty('body_type');
+    remote.profilePatches = [];
+    await setOptional('body', true);
+    await syncOnce(remote);
+    expect(lastPatch()).toMatchObject({ height_cm: 170, body_type: 'normal' });
+  });
+
+  it('clearing height and body type travels even with Medidas off', async () => {
+    const { saveProfile, defaultConsent } = await import('../profile/profile');
+    await saveProfile({ consent: defaultConsent(), height_cm: null, body_type: null });
+    await syncOnce(remote);
+    expect(lastPatch()).toMatchObject({ height_cm: null, body_type: null });
+  });
+
+  it('stores the plan fields that come from the server', async () => {
+    remote.profile = { id: 'u1', goal: 'forca', days_per_week: 4, height_cm: 182, body_type: 'atletico', session_minutes: 60, train_place: 'academia' };
+    await syncOnce(remote);
+    expect(await db.profile.get('u1')).toMatchObject({ height_cm: 182, body_type: 'atletico', session_minutes: 60, train_place: 'academia' });
+  });
+});

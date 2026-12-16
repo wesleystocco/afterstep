@@ -1,7 +1,7 @@
 import { db, getMeta, resetLocalData } from '../db/local';
 import { saveRow, softDelete } from '../db/repo';
 import { SYNC_TABLES } from '../db/types';
-import { getProfile } from '../profile/profile';
+import { getProfile, saveProfile } from '../profile/profile';
 
 export { consentOptional, isEnabled, setOptional, OPTIONAL_KEYS, type OptionalKey } from '../profile/profile';
 
@@ -21,6 +21,9 @@ export async function deleteCategory(cat: 'health' | 'nutrition' | 'body'): Prom
       await saveRow('body_measurements', { ...r, body_fat_pct: null, waist_cm: null, arm_cm: null, thigh_cm: null });
       await softDelete('body_measurements', r.id);
     }
+    // Corpo rápido: altura e tipo de físico também são Medidas.
+    const p = await getProfile();
+    if (p && (p.height_cm != null || p.body_type != null)) await saveProfile({ height_cm: null, body_type: null });
     return rows.length;
   }
   if (cat === 'nutrition') {

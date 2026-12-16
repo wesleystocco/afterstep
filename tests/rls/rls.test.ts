@@ -325,6 +325,19 @@ d('RLS e funcoes do banco', () => {
     expect(mine.data?.kcal_goal).toBe(2200);
   });
 
+  it('corpo rapido e plano: a propria pessoa edita, valor invalido e recusado', async () => {
+    const ok = await A.client.from('profiles')
+      .update({ height_cm: 170.5, body_type: 'definido', session_minutes: 45, train_place: 'casa' }).eq('id', A.id);
+    expect(ok.error).toBeNull();
+    expect((await A.client.from('profiles').update({ height_cm: 90 }).eq('id', A.id)).error).not.toBeNull();
+    expect((await A.client.from('profiles').update({ body_type: 'magro' }).eq('id', A.id)).error).not.toBeNull();
+    expect((await A.client.from('profiles').update({ train_place: 'parque' }).eq('id', A.id)).error).not.toBeNull();
+    await B.client.from('profiles').update({ height_cm: 200 }).eq('id', A.id);
+    const mine = await A.client.from('profiles').select('height_cm, body_type').eq('id', A.id).single();
+    expect(Number(mine.data?.height_cm)).toBe(170.5);
+    expect(mine.data?.body_type).toBe('definido');
+  });
+
   it('delete_my_account remove a conta', async () => {
     const C = await signup('c');
     const del = await C.client.rpc('delete_my_account');

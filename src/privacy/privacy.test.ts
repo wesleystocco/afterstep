@@ -115,3 +115,12 @@ describe('deleteAccount', () => {
     expect(await getMeta('user_id')).toBe('u1');
   });
 });
+
+describe('deleting Medidas', () => {
+  it('also clears height and body type from the profile', async () => {
+    await saveProfile({ height_cm: 170, body_type: 'gordura', session_minutes: 45 });
+    await deleteCategory('body');
+    const p = await getProfile();
+    expect(p).toMatchObject({ height_cm: null, body_type: null, session_minutes: 45 });
+  });
+});

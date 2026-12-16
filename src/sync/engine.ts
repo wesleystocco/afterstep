@@ -11,6 +11,10 @@ export type ProfilePatch = {
   protein_goal_g?: number | null;
   carbs_goal_g?: number | null;
   fat_goal_g?: number | null;
+  height_cm?: number | null;
+  body_type?: Profile['body_type'];
+  session_minutes?: number | null;
+  train_place?: Profile['train_place'];
   consent?: Profile['consent'];
   last_sync_at?: string;
   last_seen_at?: string;
@@ -103,6 +107,7 @@ async function syncProfile(remote: Remote): Promise<void> {
       days_per_week: local.days_per_week,
       water_goal_ml: local.water_goal_ml,
       ...goalPatch(local),
+      ...planPatch(local),
       consent: local.consent,
     });
     const current = await db.profile.get(local.id);
@@ -124,6 +129,10 @@ async function syncProfile(remote: Remote): Promise<void> {
       protein_goal_g: server.protein_goal_g ?? current?.protein_goal_g ?? null,
       carbs_goal_g: server.carbs_goal_g ?? current?.carbs_goal_g ?? null,
       fat_goal_g: server.fat_goal_g ?? current?.fat_goal_g ?? null,
+      height_cm: server.height_cm ?? current?.height_cm ?? null,
+      body_type: server.body_type ?? current?.body_type ?? null,
+      session_minutes: server.session_minutes ?? current?.session_minutes ?? null,
+      train_place: server.train_place ?? current?.train_place ?? null,
       consent: server.consent ?? null,
       dirty: 0,
       updated_at: current?.updated_at ?? nowIso(),
@@ -137,6 +146,20 @@ const GOAL_KEYS = ['kcal_goal', 'protein_goal_g', 'carbs_goal_g', 'fat_goal_g'] 
 function goalPatch(p: Profile): ProfilePatch {
   const out: ProfilePatch = {};
   for (const k of GOAL_KEYS) if (p[k] !== undefined) out[k] = p[k] ?? null;
+  return out;
+}
+
+/**
+ * Campos de Montar meu treino e do corpo rápido: só viajam depois de preenchidos.
+ * Altura e tipo de físico pertencem a Medidas: com ela desligada só viaja a limpeza (null).
+ */
+function planPatch(p: Profile): ProfilePatch {
+  const out: ProfilePatch = {};
+  if (p.session_minutes !== undefined) out.session_minutes = p.session_minutes ?? null;
+  if (p.train_place !== undefined) out.train_place = p.train_place ?? null;
+  const body = isEnabled(p, 'body');
+  if (p.height_cm !== undefined && (body || p.height_cm === null)) out.height_cm = p.height_cm;
+  if (p.body_type !== undefined && (body || p.body_type === null)) out.body_type = p.body_type;
   return out;
 }
 
