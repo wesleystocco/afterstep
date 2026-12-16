@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { setMeta } from '../db/local';
+import { InstallHint } from '../lib/InstallHint';
 import { getActiveSession, startSession } from '../session/session';
 import { SyncChip } from '../sync/SyncChip';
 import { estimateMinutes, getRoutineWithExercises, listRoutines } from '../train/routines';
@@ -42,6 +43,8 @@ export function Home() {
         </div>
         <SyncChip />
       </header>
+
+      <InstallHint />
 
       {active && (
         <GlassCard className="home__card home__card--live">

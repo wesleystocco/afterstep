@@ -4,3 +4,4 @@ dist
 .env.test.local
 .superpowers
 dev-dist
+.playwright-mcp
