@@ -1,0 +1,102 @@
+import type { PerfSet } from '../coach/rules';
+import { db, newId, nowIso } from '../db/local';
+import { saveRow, softDelete } from '../db/repo';
+import type { SetLog, WorkoutSession } from '../db/types';
+import { parseLoad } from '../lib/format';
+
+type SessionFields = Omit<WorkoutSession, 'user_id' | 'updated_at' | 'dirty' | 'server_seq' | 'deleted_at'>;
+
+function fields(s: WorkoutSession): SessionFields {
+  const { user_id: _u, updated_at: _a, dirty: _d, server_seq: _s, deleted_at: _x, ...rest } = s;
+  return rest;
+}
+
+export async function getActiveSession(): Promise<WorkoutSession | undefined> {
+  const active = await db.workout_sessions.where('status').equals('active').filter((s) => s.deleted_at === null).toArray();
+  return active.sort((a, b) => b.started_at.localeCompare(a.started_at))[0];
+}
+
+export async function startSession(routineId: string): Promise<string> {
+  const existing = await getActiveSession();
+  if (existing) return existing.id;
+  const routine = await db.routines.get(routineId);
+  if (!routine) throw new Error('Ficha não encontrada');
+  const id = newId();
+  await saveRow('workout_sessions', {
+    id, routine_id: routineId, routine_name: routine.name, status: 'active',
+    started_at: nowIso(), ended_at: null, rating: null,
+  });
+  return id;
+}
+
+export interface LogSetInput {
+  sessionId: string;
+  exerciseId: string;
+  setIndex: number;
+  loadText: string;
+  repsText: string;
+  rir: number | null;
+}
+
+export async function logSet(
+  input: LogSetInput,
+): Promise<{ ok: true; log: SetLog } | { ok: false; error: 'load' | 'reps' }> {
+  const load = parseLoad(input.loadText);
+  if (load === null) return { ok: false, error: 'load' };
+  const repsText = input.repsText.trim();
+  const reps = /^\d+$/.test(repsText) ? Number(repsText) : 0;
+  if (reps < 1) return { ok: false, error: 'reps' };
+  const existing = await db.set_logs
+    .where('session_id').equals(input.sessionId)
+    .filter((s) => s.exercise_id === input.exerciseId && s.set_index === input.setIndex && s.deleted_at === null)
+    .first();
+  const log = await saveRow('set_logs', {
+    id: existing?.id ?? newId(), session_id: input.sessionId, exercise_id: input.exerciseId,
+    set_index: input.setIndex, load_kg: load, reps, rir: input.rir, done_at: nowIso(),
+  });
+  return { ok: true, log };
+}
+
+export async function finishSession(id: string, rating: number | null): Promise<void> {
+  const s = await db.workout_sessions.get(id);
+  if (!s) throw new Error('Treino não encontrado');
+  await saveRow('workout_sessions', {
+    ...fields(s), status: 'finished', ended_at: s.ended_at ?? nowIso(), rating: rating ?? s.rating,
+  });
+}
+
+export async function discardSession(id: string): Promise<void> {
+  const s = await db.workout_sessions.get(id);
+  if (!s) return;
+  const sets = await db.set_logs.where('session_id').equals(id).filter((x) => x.deleted_at === null).toArray();
+  for (const row of sets) await softDelete('set_logs', row.id);
+  await saveRow('workout_sessions', { ...fields(s), status: 'discarded' });
+}
+
+export async function lastPerformance(exerciseId: string): Promise<PerfSet[] | null> {
+  const sets = await db.set_logs.where('exercise_id').equals(exerciseId).filter((s) => s.deleted_at === null).toArray();
+  let best: { startedAt: string; sets: SetLog[] } | null = null;
+  const bySession = new Map<string, SetLog[]>();
+  for (const s of sets) bySession.set(s.session_id, [...(bySession.get(s.session_id) ?? []), s]);
+  for (const [sessionId, rows] of bySession) {
+    const session = await db.workout_sessions.get(sessionId);
+    if (!session || session.status !== 'finished' || session.deleted_at !== null) continue;
+    if (!best || session.started_at > best.startedAt) best = { startedAt: session.started_at, sets: rows };
+  }
+  if (!best) return null;
+  return best.sets
+    .sort((a, b) => a.set_index - b.set_index)
+    .map((s) => ({ load: s.load_kg, reps: s.reps, rir: s.rir }));
+}
+
+export function nextSlot(
+  plan: Array<{ sets: number }>,
+  logged: Array<{ exerciseIndex: number; setIndex: number }>,
+): { exerciseIndex: number; setIndex: number } | null {
+  for (let e = 0; e < plan.length; e++) {
+    for (let s = 0; s < plan[e].sets; s++) {
+      if (!logged.some((l) => l.exerciseIndex === e && l.setIndex === s)) return { exerciseIndex: e, setIndex: s };
+    }
+  }
+  return null;
+}

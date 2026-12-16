@@ -12,6 +12,9 @@ import { Screen } from './ui/Screen';
 import { Ficha } from './train/Ficha';
 import { FichaEdit } from './train/FichaEdit';
 import { Train } from './train/Train';
+import { Finish } from './session/Finish';
+import { SessionScreen } from './session/SessionScreen';
+import { SummaryScreen } from './session/SummaryScreen';
 
 const placeholder = (title: string) => (
   <Screen title={title}>
@@ -36,6 +39,9 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/consentimento', element: <Consent /> },
           { path: '/bem-vindo', element: <Onboarding /> },
+          { path: '/sessao/:id', element: <SessionScreen /> },
+          { path: '/sessao/:id/encerrar', element: <Finish /> },
+          { path: '/sessao/:id/resumo', element: <SummaryScreen /> },
           {
             element: <OnboardingGate />,
             children: [

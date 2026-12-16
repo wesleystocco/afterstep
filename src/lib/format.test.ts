@@ -29,3 +29,17 @@ describe('formatting', () => {
     expect(formatDuration(65)).toBe('01:05');
   });
 });
+
+import { stepText } from './format';
+
+describe('stepText', () => {
+  it('steps a text value up and down with pt-BR output', () => {
+    expect(stepText('62,5', 2.5)).toBe('65');
+    expect(stepText('65', -2.5)).toBe('62,5');
+    expect(stepText('', 2.5)).toBe('2,5');
+    expect(stepText('0', -2.5)).toBe('0');
+    expect(stepText('10', 1, 1)).toBe('11');
+    expect(stepText('1', -1, 1)).toBe('1');
+    expect(stepText('abc', 1)).toBe('1');
+  });
+});

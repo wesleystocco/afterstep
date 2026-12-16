@@ -1,6 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { suggestNext } from '../coach/rules';
+import { formatKg } from '../lib/format';
+import { getActiveSession, lastPerformance, startSession } from '../session/session';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
@@ -12,6 +15,15 @@ export function Ficha() {
   const navigate = useNavigate();
   const data = useLiveQuery(async () => (await getRoutineWithExercises(id)) ?? null, [id]);
   const [confirming, setConfirming] = useState(false);
+  const active = useLiveQuery(async () => (await getActiveSession()) ?? null, []);
+  const hints = useLiveQuery(async () => {
+    const map: Record<string, string> = {};
+    for (const i of data?.items ?? []) {
+      const sug = suggestNext(await lastPerformance(i.exercise_id), { sets: i.sets, repsMin: i.reps_min, repsMax: i.reps_max });
+      if (sug) map[i.id] = ' · sugestão ' + formatKg(sug.load);
+    }
+    return map;
+  }, [data], {} as Record<string, string>);
 
   if (data === undefined) return <Screen><p className="form-note">Carregando…</p></Screen>;
   if (data === null) {
@@ -35,12 +47,17 @@ export function Ficha() {
         {items.map((i) => (
           <li key={i.id}>
             <strong>{i.exercise.name}</strong>
-            <span className="form-note">{i.sets} × {i.reps_min}</span>
+            <span className="form-note">{i.sets} × {i.reps_min}{hints[i.id] ?? ''}</span>
           </li>
         ))}
       </ul>
       <div className="stack" style={{ marginTop: 20 }}>
-        <Button disabled={items.length === 0}>Começar treino</Button>
+        <Button
+          disabled={items.length === 0}
+          onClick={async () => navigate('/sessao/' + (await startSession(routine.id)))}
+        >
+          {active && active.routine_id !== routine.id ? 'Continuar treino em andamento' : active ? 'Continuar treino' : 'Começar treino'}
+        </Button>
         {confirming ? (
           <>
             <p className="form-error">Excluir esta ficha? Os treinos já feitos continuam no histórico.</p>

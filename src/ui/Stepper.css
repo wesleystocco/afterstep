@@ -1,0 +1,6 @@
+.stepper { display: grid; gap: 6px; }
+.stepper__label { font-size: 13px; color: var(--muted); }
+.stepper__row { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center; }
+.stepper__row button { height: 56px; border-radius: 18px; border: 1px solid rgba(243,244,245,.14); background: var(--steel); font-size: 26px; }
+.stepper__row input { height: 56px; border-radius: 18px; border: 1px solid rgba(243,244,245,.12); background: var(--graphite);
+  text-align: center; font-family: var(--font-display); font-size: 26px; font-weight: 600; width: 100%; }

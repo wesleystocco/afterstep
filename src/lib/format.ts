@@ -16,3 +16,10 @@ export function formatDuration(seconds: number): string {
   const ss = String(s % 60).padStart(2, '0');
   return `${mm}:${ss}`;
 }
+
+/** Adds delta to a text field value; used by the − / + buttons. Comma decimal in the output. */
+export function stepText(text: string, delta: number, min = 0): string {
+  const current = parseLoad(text) ?? 0;
+  const next = Math.max(min, Math.round((current + delta) * 100) / 100);
+  return String(next).replace('.', ',');
+}
