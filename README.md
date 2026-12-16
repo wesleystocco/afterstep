@@ -96,7 +96,13 @@ O atalho **+** da barra (ou a tela *Água*) registra água offline; o total do d
 - **Esfera de água 3D** (Three.js, carregada só na tela Água): o nível segue a meta, arrastar o dedo inclina a água, tocar faz respingar e cada registro balança a superfície. Sem WebGL ou com *movimento reduzido* aparece o anel simples.
 - **Motion** (carregado sob demanda): pílula da barra que desliza entre abas, painel inferior que se arrasta para fechar.
 - Cartão do treino inclina em 3D com o dedo/mouse; botão principal com brilho pulsante; números que rolam; partículas e vibração curta (Android) ao registrar água e ao bater a meta.
+- **Luz ambiente**: manchas de luz no fundo que se movem devagar e mudam de cor por área (verde no início e treino, ciano na água, violeta no perfil); no computador uma luz segue o mouse. Cartões coloridos “vazam” a luz para o fundo e respiram.
+- **Ícones** da família [Phosphor](https://phosphoricons.com) (MIT); o ícone da aba ativa usa o peso *duotone*.
 - Tudo respeita *prefers-reduced-motion* (nos testes ele fica ligado).
+
+## No computador
+
+A partir de 960 px de largura a barra vira lateral (marca, botão Adicionar e rótulos) e as telas usam grade: na Home o treino de hoje, água, coach, **sua semana** e **últimos treinos** lado a lado; na Água a esfera fica à esquerda e a lista à direita; as fichas viram cartões em grade. Painéis abrem no centro.
 
 ## Checklist de aceite da etapa 1
 

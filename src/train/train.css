@@ -1,16 +1,18 @@
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
-.week__day { display: grid; gap: 4px; padding: 8px 2px; border-radius: 14px; background: var(--graphite);
-  text-align: center; font-size: 11px; color: var(--muted); }
+.week__day { display: grid; gap: 4px; padding: 10px 2px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center; font-size: 11px; color: var(--muted); transition: transform var(--dur) var(--ease-out), border-color var(--dur); }
 .week__day strong { color: var(--chalk); font-size: 11px; font-weight: 600; }
-.week__day--today { outline: 2px solid var(--lime); }
+.week__day--today { border-color: var(--lime); background: rgba(183, 243, 77, 0.12); box-shadow: 0 0 18px rgba(183, 243, 77, 0.3); color: var(--lime); }
 .week--pick { display: flex; flex-wrap: wrap; gap: 8px; }
 .plain-link { text-decoration: none; display: block; }
 .today-card { margin-bottom: 20px; display: grid; gap: 4px; }
 .today-card h2 { margin: 0; font-family: var(--font-display); font-size: 26px; }
 .eyebrow { font-size: 12px; letter-spacing: 0.08em; color: var(--lime); font-weight: 600; }
+.eyebrow .badge { -webkit-text-fill-color: currentColor; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; }
 .section-head h2, .section-title { font-family: var(--font-display); font-size: 20px; margin: 16px 0 12px; }
-.row-card { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
+.row-card { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; transition: transform var(--dur) var(--ease-out), border-color var(--dur); }
+.plain-link:hover .row-card { transform: translateY(-2px); border-color: rgba(183, 243, 77, 0.35); }
 .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--steel); color: var(--violet-light); }
 .note-card { font-size: 14px; color: var(--muted); margin: 12px 0; }
 .exercise-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }

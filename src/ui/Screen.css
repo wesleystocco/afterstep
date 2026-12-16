@@ -5,8 +5,6 @@
   padding: max(16px, env(safe-area-inset-top)) 20px 112px;
 }
 .screen__title { font-family: var(--font-display); font-size: 30px; font-weight: 700; margin: 8px 0 20px; }
-.screen--cyan::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(90% 40% at 50% 0%, rgba(72, 201, 222, 0.26), transparent 62%); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .screen > * { animation: rise 420ms var(--ease-out) both; }

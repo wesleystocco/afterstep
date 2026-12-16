@@ -22,6 +22,7 @@ export function Ring({
         <circle
           className="ring__bar" cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} fill="none"
           strokeDasharray={circumference} strokeDashoffset={dashOffset} strokeLinecap="round"
+          style={{ ['--ring-c' as string]: circumference }}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>

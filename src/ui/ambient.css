@@ -1,0 +1,24 @@
+@property --amb-a { syntax: '<color>'; inherits: true; initial-value: rgba(183, 243, 77, 0.2); }
+@property --amb-b { syntax: '<color>'; inherits: true; initial-value: rgba(155, 123, 255, 0.16); }
+@property --amb-c { syntax: '<color>'; inherits: true; initial-value: rgba(72, 201, 222, 0.08); }
+
+:root { --amb-a: rgba(183, 243, 77, 0.2); --amb-b: rgba(155, 123, 255, 0.16); --amb-c: rgba(72, 201, 222, 0.08);
+  transition: --amb-a 900ms ease, --amb-b 900ms ease, --amb-c 900ms ease; }
+:root[data-accent='cyan'] { --amb-a: rgba(72, 201, 222, 0.3); --amb-b: rgba(155, 123, 255, 0.12); --amb-c: rgba(72, 201, 222, 0.14); }
+:root[data-accent='violet'] { --amb-a: rgba(155, 123, 255, 0.26); --amb-b: rgba(183, 243, 77, 0.1); --amb-c: rgba(155, 123, 255, 0.1); }
+
+.ambient { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; background: var(--void); }
+.ambient__blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
+.ambient__blob--a { width: 70vmax; height: 55vmax; right: -22vmax; top: -26vmax; background: radial-gradient(closest-side, var(--amb-a), transparent);
+  animation: drift-a 22s ease-in-out infinite alternate; }
+.ambient__blob--b { width: 60vmax; height: 50vmax; left: -26vmax; top: 18vh; background: radial-gradient(closest-side, var(--amb-b), transparent);
+  animation: drift-b 28s ease-in-out infinite alternate; }
+.ambient__blob--c { width: 55vmax; height: 45vmax; right: -10vmax; bottom: -30vmax; background: radial-gradient(closest-side, var(--amb-c), transparent);
+  animation: drift-c 34s ease-in-out infinite alternate; }
+.ambient__spot { position: absolute; inset: 0; background: radial-gradient(420px circle at var(--px, -999px) var(--py, -999px), color-mix(in srgb, var(--amb-a) 70%, transparent), transparent 70%); }
+.ambient__grain { position: absolute; inset: 0; opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+@keyframes drift-a { to { transform: translate(-8vmax, 6vmax) scale(1.12); } }
+@keyframes drift-b { to { transform: translate(10vmax, -6vmax) scale(0.92); } }
+@keyframes drift-c { to { transform: translate(-6vmax, -10vmax) scale(1.1); } }

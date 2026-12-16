@@ -16,7 +16,10 @@ import { Tilt } from '../ui/Tilt';
 import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, sumMl } from '../water/water';
+import { RecentCard, WeekCard } from './HomeExtras';
 import { coachCard, greeting, pickToday } from './today';
+import { recentSessions, weekOverview } from './week';
+import { db } from '../db/local';
 import './home.css';
 
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
@@ -31,7 +34,9 @@ async function load() {
   const water = nutritionEnabled(profile)
     ? { total: sumMl(await listWater()), goal: profile!.water_goal_ml }
     : null;
-  return { routine, detail, coach, active, water, hasRoutines: routines.length > 0 };
+  const week = weekOverview(routines, await db.workout_sessions.toArray());
+  const recent = await recentSessions(5);
+  return { routine, detail, coach, active, water, week, recent, hasRoutines: routines.length > 0 };
 }
 
 export function Home() {
@@ -42,7 +47,7 @@ export function Home() {
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
 
   if (!data) return <Screen><Skeleton height="28px" width="60%" /><div className="stack" style={{ marginTop: 16 }}><Skeleton height="140px" /><Skeleton height="96px" /></div></Screen>;
-  const { routine, detail, coach, active, water } = data;
+  const { routine, detail, coach, active, water, week, recent } = data;
   const minutes = detail ? estimateMinutes(detail.items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }))) : 0;
 
   return (
@@ -56,6 +61,8 @@ export function Home() {
       </header>
 
       <InstallHint />
+
+      <div className="home__grid">
 
       {active && (
         <GlassCard className="home__card glass--live">
@@ -104,7 +111,7 @@ export function Home() {
       )}
 
       {coach && (
-        <GlassCard className="home__card">
+        <GlassCard className="home__card glass--live home__coach">
           <span className="eyebrow">COACH SUGERE <span className="badge">regras</span></span>
           <h2>{coach.exerciseName} · {String(coach.suggestion.load).replace('.', ',')} kg × {coach.suggestion.reps}</h2>
           <p className="form-note">{coach.text}</p>
@@ -117,6 +124,10 @@ export function Home() {
           </div>
         </GlassCard>
       )}
+
+      <WeekCard days={week} />
+      <RecentCard sessions={recent} />
+      </div>
     </Screen>
   );
 }

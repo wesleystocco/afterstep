@@ -36,11 +36,12 @@
 .quickadd__text span { color: var(--muted); font-size: 14px; }
 
 .tilt { perspective: 900px; margin-bottom: 16px; }
-.tilt > * { margin-bottom: 0 !important; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--dur) var(--ease-out); transform-style: preserve-3d; will-change: transform; }
-.tilt[data-active='true'] > * { transition: transform 60ms linear; }
-.tilt > *::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.22), transparent 60%); transition: opacity var(--dur); }
-.tilt[data-active='true'] > *::after { opacity: 1; }
+.tilt__body { position: relative; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 500ms var(--ease-out); will-change: transform; }
+.tilt[data-active='true'] .tilt__body { transition: transform 80ms linear; }
+.tilt__body > .glass { margin-bottom: 0; }
+.tilt__glare { position: absolute; inset: 0; border-radius: 28px; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.5), transparent 60%); transition: opacity var(--dur); }
+.tilt[data-active='true'] .tilt__glare { opacity: 1; }
 
 .btn--cta { display: inline-flex; align-items: center; justify-content: center; gap: 14px; padding: 0 8px 0 24px; position: relative; overflow: hidden; animation: cta-pulse 2.6s ease-in-out infinite; }
 .btn--cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
@@ -49,3 +50,14 @@
 .btn--cta:hover .btn__chip { transform: translateX(3px); }
 @keyframes cta-pulse { 0%, 100% { box-shadow: 0 8px 24px rgba(183, 243, 77, 0.35); } 50% { box-shadow: 0 8px 34px rgba(183, 243, 77, 0.6); } }
 @keyframes cta-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+
+/* Anel: brilho que pulsa e um ponto de luz na ponta */
+.ring { animation: ring-glow 3.2s ease-in-out infinite; }
+@keyframes ring-glow { 0%, 100% { filter: drop-shadow(0 0 10px var(--ring-glow, rgba(183, 243, 77, 0.35))); } 50% { filter: drop-shadow(0 0 20px var(--ring-glow, rgba(183, 243, 77, 0.55))); } }
+.ring__bar { animation: ring-in 1.1s var(--ease-out) both; }
+@keyframes ring-in { from { stroke-dashoffset: var(--ring-c, 1000); } }
+.empty__icon { animation: float 4.5s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.quickadd__row { transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur) var(--ease-out), background var(--dur); }
+.quickadd__row:hover { border-color: color-mix(in srgb, var(--tone, var(--lime)) 50%, transparent); background: rgba(255, 255, 255, 0.08); }
+.quickadd__row:active { transform: scale(0.98); }
