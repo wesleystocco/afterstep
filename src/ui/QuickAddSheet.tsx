@@ -1,0 +1,43 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useNavigate } from 'react-router-dom';
+import { pickToday } from '../home/today';
+import { getProfile, nutritionEnabled } from '../profile/profile';
+import { listRoutines } from '../train/routines';
+import { addWater } from '../water/water';
+import { Icon, type IconName } from './icons';
+import { Sheet } from './Sheet';
+import './primitives.css';
+
+function Row({ icon, title, subtitle, onClick }: { icon: IconName; title: string; subtitle: string; onClick: () => void }) {
+  return (
+    <button type="button" className="quickadd__row" onClick={onClick}>
+      <span className="quickadd__icon"><Icon name={icon} /></span>
+      <span className="quickadd__text"><strong>{title}</strong><span>{subtitle}</span></span>
+      <Icon name="chevron-right" size={18} />
+    </button>
+  );
+}
+
+export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const navigate = useNavigate();
+  const today = useLiveQuery(async () => pickToday(await listRoutines(), new Date().getDay()) ?? null, []);
+
+  async function water() {
+    // Sem a permissão Nutrição nada é gravado: a tela Água pede o consentimento primeiro.
+    if (nutritionEnabled(await getProfile())) await addWater(250);
+    onClose();
+    navigate('/agua');
+  }
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Adicionar">
+      <div className="stack">
+        <Row
+          icon="dumbbell" title="Começar treino" subtitle={today ? today.name : 'Escolha uma ficha'}
+          onClick={() => { onClose(); navigate(today ? `/treino/ficha/${today.id}` : '/treino'); }}
+        />
+        <Row icon="droplet" title="Registrar água" subtitle="+250 ml com um toque" onClick={water} />
+      </div>
+    </Sheet>
+  );
+}

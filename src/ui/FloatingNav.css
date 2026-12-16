@@ -30,3 +30,8 @@
 .floating-nav__label { display: none; }
 .floating-nav__item[aria-current='page'] { color: var(--void); background: var(--lime); }
 .floating-nav__item[aria-current='page'] .floating-nav__label { display: inline; }
+
+.floating-nav__add { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; align-self: center;
+  background: var(--lime); color: var(--void); box-shadow: var(--glow-lime); margin: 0 4px;
+  transition: transform var(--dur-fast) var(--ease-out); }
+.floating-nav__add:active { transform: scale(0.94); }

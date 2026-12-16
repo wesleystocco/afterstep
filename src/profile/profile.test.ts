@@ -50,3 +50,29 @@ describe('saveProfile', () => {
     expect(await getMeta('user_id')).toBeUndefined();
   });
 });
+
+import { nutritionEnabled, setNutritionConsent } from './profile';
+
+describe('nutrition permission', () => {
+  const profile = (nutrition: boolean | null) => ({
+    id: 'u1', display_name: null, goal: null, days_per_week: 3, water_goal_ml: 2500, dirty: 0 as const, updated_at: '',
+    consent: nutrition === null ? null : { ...defaultConsent(), optional: { ...defaultConsent().optional, nutrition } },
+  });
+  it('is on only when the consent says so', () => {
+    expect(nutritionEnabled(undefined)).toBe(false);
+    expect(nutritionEnabled(profile(null))).toBe(false);
+    expect(nutritionEnabled(profile(false))).toBe(false);
+    expect(nutritionEnabled(profile(true))).toBe(true);
+  });
+  it('setNutritionConsent changes only that flag and keeps the rest', async () => {
+    await resetLocalData();
+    await setMeta('user_id', 'u1');
+    await saveProfile({ consent: { ...defaultConsent(), accepted_at: '2026-01-01T00:00:00.000Z', optional: { body: true, nutrition: false, photos: false, learning: true } } });
+    await setNutritionConsent(true);
+    const p = (await getProfile())!;
+    expect(p.consent).toMatchObject({ accepted_at: '2026-01-01T00:00:00.000Z', optional: { body: true, nutrition: true, photos: false, learning: true } });
+    expect(p.dirty).toBe(1);
+    await setNutritionConsent(false);
+    expect((await getProfile())!.consent!.optional.nutrition).toBe(false);
+  });
+});
