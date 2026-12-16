@@ -1,4 +1,4 @@
-import { getMeta, resetLocalData } from '../db/local';
+import { getMeta, resetLocalData, setMeta } from '../db/local';
 import { pendingCount } from '../db/repo';
 import { supabase } from '../lib/supabase';
 import { syncOnce } from '../sync/engine';
@@ -54,6 +54,14 @@ export async function signOut(opts: { force: boolean }): Promise<'done' | 'needs
   }
   await resetLocalData();
   return 'done';
+}
+
+/** Marks who owns this device's local data; a different person never inherits the previous person's data. */
+export async function adoptUser(userId: string, email: string): Promise<void> {
+  const cached = await getMeta<string>('user_id');
+  if (cached && cached !== userId) await resetLocalData();
+  await setMeta('user_id', userId);
+  await setMeta('email', email);
 }
 
 export async function cachedUserId(): Promise<string | undefined> {

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { getMeta, setMeta } from '../db/local';
+import { getMeta } from '../db/local';
+import { adoptUser } from './auth';
 import { supabase } from '../lib/supabase';
 
 export interface AuthState {
@@ -27,8 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = await supabase.auth.getSession();
     const user = data.session?.user;
     if (user) {
-      await setMeta('user_id', user.id);
-      await setMeta('email', user.email ?? '');
+      await adoptUser(user.id, user.email ?? '');
       setState({
         status: 'signedIn', userId: user.id, email: user.email ?? null,
         isAdmin: (await getMeta<string>('role')) === 'admin', offlineSession: false,

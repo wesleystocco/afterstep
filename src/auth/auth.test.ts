@@ -19,7 +19,7 @@ vi.mock('../lib/supabase', () => ({
 vi.mock('../sync/engine', () => ({ syncOnce: mocks.syncOnce }));
 vi.mock('../sync/remote', () => ({ createSupabaseRemote: () => ({}) }));
 
-import { checkSignOut, signIn, signOut, signUpWithInvite } from './auth';
+import { adoptUser, checkSignOut, signIn, signOut, signUpWithInvite } from './auth';
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -112,5 +112,27 @@ describe('signOut', () => {
   it('signs out directly with nothing pending', async () => {
     expect(await signOut({ force: false })).toBe('done');
     expect(mocks.syncOnce).not.toHaveBeenCalled();
+  });
+});
+
+describe('adoptUser', () => {
+  it('keeps local data when the same user signs in again', async () => {
+    await saveRow('routines', { id: 'r1', name: 'A', day_of_week: null, origin: 'manual', position: 0 });
+    await adoptUser('u1', 'a@b.c');
+    expect(await db.routines.count()).toBe(1);
+  });
+  it('wipes the previous account local data when a different user signs in on this device', async () => {
+    await saveRow('routines', { id: 'r1', name: 'A', day_of_week: null, origin: 'manual', position: 0 });
+    await adoptUser('u2', 'outra@b.c');
+    expect(await db.routines.count()).toBe(0);
+    const { getMeta } = await import('../db/local');
+    expect(await getMeta('user_id')).toBe('u2');
+    expect(await getMeta('email')).toBe('outra@b.c');
+  });
+  it('adopts the first user without wiping anything', async () => {
+    await resetLocalData();
+    await adoptUser('u1', 'a@b.c');
+    const { getMeta } = await import('../db/local');
+    expect(await getMeta('user_id')).toBe('u1');
   });
 });
