@@ -101,3 +101,18 @@
 .ficha-edit__add:active { transform: scale(0.98); }
 .ficha-edit__actions { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); display: grid; gap: 8px; margin-top: 20px; z-index: 2; }
 .ficha-edit__actions .btn--cta { width: 100%; box-shadow: var(--glow-lime); }
+
+/* Chamada para Montar meu treino: um pedaço da rede, em verde-limão. */
+.plan-cta { display: flex; align-items: center; gap: 14px; padding: 16px; margin-bottom: 8px; border-color: rgba(183, 243, 77, 0.3);
+  background: linear-gradient(120deg, rgba(183, 243, 77, 0.14), rgba(183, 243, 77, 0.02) 60%); transition: transform var(--dur) var(--ease-out), border-color var(--dur); }
+.plain-link:hover .plan-cta { transform: translateY(-2px); border-color: var(--lime); }
+.plan-cta__art { width: 64px; flex: none; }
+.plan-cta__art svg { width: 64px; height: 40px; overflow: visible; }
+.plan-cta__art circle { fill: var(--lime); filter: drop-shadow(0 0 4px rgba(183, 243, 77, 0.8)); }
+.plan-cta__art path { stroke: rgba(183, 243, 77, 0.45); stroke-width: 1; fill: none; stroke-dasharray: 3 3; animation: plan-flow 1.6s linear infinite; }
+@keyframes plan-flow { to { stroke-dashoffset: -12; } }
+.plan-cta__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.plan-cta__text strong { font-family: var(--font-display); font-size: 17px; }
+.plan-cta__text span { font-size: 13px; color: var(--muted); line-height: 18px; }
+.plan-cta > svg { color: var(--lime); }
+@media (prefers-reduced-motion: reduce) { .plan-cta__art path { animation: none; } }

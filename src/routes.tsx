@@ -10,6 +10,7 @@ import { SyncProvider } from './sync/SyncProvider';
 import { AppLayout } from './ui/AppLayout';
 import { Ficha } from './train/Ficha';
 import { FichaEdit } from './train/FichaEdit';
+import { PlanBuilder } from './coach/PlanBuilder';
 import { Train } from './train/Train';
 import { Home } from './home/Home';
 import { AdminPanel } from './admin/AdminPanel';
@@ -55,6 +56,7 @@ export const routes: RouteObject[] = [
                   { path: '/', element: <Home /> },
                   { path: '/treino', element: <Train /> },
                   { path: '/treino/nova', element: <FichaEdit /> },
+                  { path: '/treino/montar', element: <PlanBuilder /> },
                   { path: '/treino/ficha/:id', element: <Ficha /> },
                   { path: '/treino/ficha/:id/editar', element: <FichaEdit /> },
                   { path: '/agua', element: <Water /> },

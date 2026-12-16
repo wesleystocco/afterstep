@@ -38,6 +38,12 @@ describe('Treino', () => {
     fireEvent.click(screen.getByRole('button', { name: /Começar treino/ }));
     await waitFor(() => expect(screen.getByTestId('where').textContent).toMatch(/^\/sessao\//));
   });
+
+  it('offers to build the week from the body and answers', async () => {
+    at('/treino');
+    const link = await screen.findByRole('link', { name: /Montar meu treino/ });
+    expect(link.getAttribute('href')).toBe('/treino/montar');
+  });
 });
 
 describe('Ficha', () => {

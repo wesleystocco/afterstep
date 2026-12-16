@@ -1,0 +1,18 @@
+/* Escolha de físico: cartões com silhueta que se preenche de verde-limão quando escolhida. */
+.bodytype { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bodytype__card { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 14px 10px 12px; border-radius: 22px; text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: var(--chalk);
+  transition: border-color var(--dur), background var(--dur), transform var(--dur) var(--ease-out), box-shadow var(--dur); }
+.bodytype__card:active { transform: scale(0.97); }
+.bodytype__card strong { font-size: 14px; line-height: 18px; }
+.bodytype__card span { font-size: 11px; line-height: 15px; color: var(--muted); }
+.bodytype__card--on { border-color: var(--lime); background: rgba(183, 243, 77, 0.1); box-shadow: 0 0 0 1px var(--lime), 0 10px 30px rgba(183, 243, 77, 0.18); }
+.silhouette { width: 46px; height: 76px; margin-bottom: 4px; overflow: visible; }
+.silhouette circle, .silhouette path:not(.silhouette__lines path) { fill: rgba(243, 244, 245, 0.16); }
+.silhouette line { stroke: rgba(243, 244, 245, 0.16); stroke-linecap: round; }
+.silhouette__lines path { fill: none; stroke: rgba(10, 12, 14, 0.55); stroke-width: 1.2; stroke-linecap: round; }
+.bodytype__card--on .silhouette circle, .bodytype__card--on .silhouette path:not(.silhouette__lines path) { fill: var(--lime); }
+.bodytype__card--on .silhouette line { stroke: var(--lime); }
+.bodytype__card--on .silhouette { filter: drop-shadow(0 0 10px rgba(183, 243, 77, 0.5)); animation: sil-pop 420ms var(--ease-out); }
+@keyframes sil-pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .bodytype__card--on .silhouette { animation: none; } }
