@@ -8,7 +8,7 @@ import { QuickAddSheet } from './QuickAddSheet';
 import './desktop.css';
 import { getProfile, bodyEnabled, nutritionEnabled } from '../profile/profile';
 
-const FOCUS_ROUTES = ['/checkin', '/corpo/medir', '/privacidade'];
+const FOCUS_ROUTES = ['/checkin', '/corpo/medir', '/privacidade', '/nutricao/adicionar'];
 
 export function AppLayout() {
   const [adding, setAdding] = useState(false);
@@ -16,7 +16,10 @@ export function AppLayout() {
   const navItems: NavItem[] = [
     { to: '/', label: 'Home', icon: 'home' },
     { to: '/treino', label: 'Treino', icon: 'dumbbell' },
-    ...(nutritionEnabled(profile) ? [{ to: '/agua', label: 'Água', icon: 'droplet' as const }] : []),
+    // No celular a Nutrição ocupa o lugar da Água (a Água abre pela Nutrição, pela HOME e pelo +); no computador as duas aparecem.
+    ...(nutritionEnabled(profile)
+      ? [{ to: '/nutricao', label: 'Nutrição', icon: 'food' as const }, { to: '/agua', label: 'Água', icon: 'droplet' as const, desktopOnly: true }]
+      : []),
     ...(bodyEnabled(profile) ? [{ to: '/corpo', label: 'Corpo', icon: 'ruler' as const }] : []),
     { to: '/evolucao', label: 'Evolução', icon: 'chart' },
     { to: '/perfil', label: 'Perfil', icon: 'user', desktopOnly: true },

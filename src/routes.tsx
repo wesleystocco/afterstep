@@ -23,6 +23,8 @@ import { SummaryScreen } from './session/SummaryScreen';
 import { BodyScreen } from './body/BodyScreen';
 import { MeasureScreen } from './body/MeasureScreen';
 import { PrivacyScreen } from './privacy/PrivacyScreen';
+import { NutritionScreen } from './nutrition/NutritionScreen';
+import { FoodSearch } from './nutrition/FoodSearch';
 
 export const routes: RouteObject[] = [
   { path: '/entrar', element: <Login /> },
@@ -56,6 +58,8 @@ export const routes: RouteObject[] = [
                   { path: '/treino/ficha/:id', element: <Ficha /> },
                   { path: '/treino/ficha/:id/editar', element: <FichaEdit /> },
                   { path: '/agua', element: <Water /> },
+                  { path: '/nutricao', element: <NutritionScreen /> },
+                  { path: '/nutricao/adicionar/:meal', element: <FoodSearch /> },
                   { path: '/checkin', element: <CheckInScreen /> },
                   { path: '/evolucao', element: <Evolution /> },
                   { path: '/corpo', element: <BodyScreen /> },

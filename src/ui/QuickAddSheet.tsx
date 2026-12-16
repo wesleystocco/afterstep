@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { pickToday } from '../home/today';
 import { bodyEnabled, getProfile, isEnabled, nutritionEnabled } from '../profile/profile';
 import { listRoutines } from '../train/routines';
-import { addWater } from '../water/water';
+import { addWater, localDay } from '../water/water';
+import { mealLabel, mealNow } from '../nutrition/nutrition';
 import { Icon, type IconName } from './icons';
 import { Sheet } from './Sheet';
 import './primitives.css';
@@ -37,6 +38,12 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           icon="dumbbell" tone="var(--lime)" title="Começar treino" subtitle={today ? today.name : 'Escolha uma ficha'}
           onClick={() => { onClose(); navigate(today ? `/treino/ficha/${today.id}` : '/treino'); }}
         />
+        {nutritionEnabled(profile) && (
+          <Row
+            icon="food" tone="var(--orange)" title="Registrar refeição" subtitle={`${mealLabel(mealNow())} · buscar alimento`}
+            onClick={() => { onClose(); navigate(`/nutricao/adicionar/${mealNow()}?dia=${localDay()}`); }}
+          />
+        )}
         {nutritionEnabled(profile) && (
           <Row icon="droplet" tone="var(--cyan)" title="Registrar água" subtitle="+250 ml com um toque" onClick={water} />
         )}

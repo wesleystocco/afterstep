@@ -1,7 +1,7 @@
-export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs' | 'water_logs' | 'check_ins' | 'body_measurements';
+export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs' | 'water_logs' | 'check_ins' | 'body_measurements' | 'meal_entries';
 
 /** Dependency order: parents before children. */
-export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs', 'check_ins', 'body_measurements'];
+export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs', 'check_ins', 'body_measurements', 'meal_entries'];
 
 export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude';
 
@@ -89,6 +89,36 @@ export interface BodyMeasurement extends SyncRow {
   thigh_cm: number | null;
 }
 
+export type Meal = 'cafe' | 'almoco' | 'lanche' | 'jantar';
+
+/** Alimento da base global (TACO), valores por 100 g. */
+export interface Food {
+  id: string;
+  slug: string;
+  name: string;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  source: string;
+  updated_at: string;
+  deleted_at: string | null;
+  server_seq: number | null;
+}
+
+/** Cópia dos valores da porção comida: mudar a base nunca altera o histórico. */
+export interface MealEntry extends SyncRow {
+  day: string;
+  meal: Meal;
+  name: string;
+  grams: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  food_id: string | null;
+}
+
 export interface TableRows {
   routines: Routine;
   routine_exercises: RoutineExercise;
@@ -97,6 +127,7 @@ export interface TableRows {
   water_logs: WaterLog;
   check_ins: CheckIn;
   body_measurements: BodyMeasurement;
+  meal_entries: MealEntry;
 }
 
 export interface Consent {
@@ -112,6 +143,11 @@ export interface Profile {
   goal: Goal | null;
   days_per_week: number;
   water_goal_ml: number;
+  /** Metas de nutrição digitadas pela pessoa; null enquanto não preenchidas. */
+  kcal_goal?: number | null;
+  protein_goal_g?: number | null;
+  carbs_goal_g?: number | null;
+  fat_goal_g?: number | null;
   consent: Consent | null;
   dirty: 0 | 1;
   updated_at: string;

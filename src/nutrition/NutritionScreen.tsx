@@ -1,0 +1,264 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { latestMeasurement } from '../body/body';
+import { db } from '../db/local';
+import type { MealEntry } from '../db/types';
+import { useCountUp } from '../fx/useCountUp';
+import { formatLiters } from '../lib/format';
+import { bodyEnabled, getProfile, nutritionEnabled, setNutritionConsent } from '../profile/profile';
+import { Button } from '../ui/Button';
+import { EmptyState } from '../ui/EmptyState';
+import { Field } from '../ui/Field';
+import { GlassCard } from '../ui/GlassCard';
+import { Icon } from '../ui/icons';
+import { Ring } from '../ui/Ring';
+import { Screen } from '../ui/Screen';
+import { Sheet } from '../ui/Sheet';
+import { Skeleton } from '../ui/Skeleton';
+import { addWater, listWater, localDay, sumMl } from '../water/water';
+import {
+  byMeal, foodTotals, getGoals, listDay, MEALS, removeEntry, setGoals, shiftDay, suggestGoals, updateGrams, weekDays,
+} from './nutrition';
+import { dayTitle, fmtG, fmtKcal, parseGrams, WEEKDAY_SHORT } from './format';
+import './nutrition.css';
+
+type GoalText = { kcal: string; protein: string; carbs: string; fat: string };
+const toText = (n: number | null) => (n === null ? '' : String(n));
+const toInt = (t: string): number | null | 'bad' => {
+  const s = t.trim();
+  if (s === '') return null;
+  return /^\d+$/.test(s) ? Number(s) : 'bad';
+};
+
+function MacroBar({ label, value, goal, tone }: { label: string; value: number; goal: number | null; tone: string }) {
+  const ratio = goal ? Math.min(value / goal, 1) : 0;
+  return (
+    <div className="macro" style={{ ['--tone' as string]: tone }}>
+      <span className="macro__label">{label}</span>
+      <span className="macro__value">{goal ? `${fmtG(value)} de ${goal} g` : `${fmtG(value)} g`}</span>
+      <span className="macro__track" aria-hidden="true"><span className="macro__fill" style={{ transform: `scaleX(${ratio})` }} /></span>
+    </div>
+  );
+}
+
+export function NutritionScreen() {
+  const navigate = useNavigate();
+  const today = localDay();
+  const [day, setDay] = useState(today);
+  const profile = useLiveQuery(async () => (await getProfile()) ?? null, []);
+  const entries = useLiveQuery(() => listDay(day), [day]);
+  const week = weekDays(day);
+  const filled = useLiveQuery(
+    async () => new Set((await db.meal_entries.where('day').anyOf(week).toArray()).filter((e) => e.deleted_at === null).map((e) => e.day)),
+    [week.join()],
+  );
+  const water = useLiveQuery(async () => sumMl(await listWater(day)), [day]);
+  const [editing, setEditing] = useState<MealEntry | null>(null);
+  const [grams, setGrams] = useState('');
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  const [goalText, setGoalText] = useState<GoalText>({ kcal: '', protein: '', carbs: '', fat: '' });
+  const [error, setError] = useState<string | null>(null);
+  const totals = foodTotals(entries ?? []);
+  const shownKcal = useCountUp(totals.kcal);
+
+  if (profile === undefined || entries === undefined) {
+    return <Screen title="Nutrição"><Skeleton height="220px" /></Screen>;
+  }
+
+  if (!nutritionEnabled(profile ?? undefined)) {
+    return (
+      <Screen title="Nutrição" className="screen--orange">
+        <GlassCard>
+          <EmptyState
+            icon="food" title="Ative Nutrição"
+            text="Para registrar refeições e água, ative a permissão Nutrição. As metas são suas: o app não prescreve dieta. Você pode desligar quando quiser."
+            action={<Button onClick={() => setNutritionConsent(true)}>Ativar</Button>}
+          />
+        </GlassCard>
+      </Screen>
+    );
+  }
+
+  const goals = getGoals(profile);
+  const groups = byMeal(entries);
+  const left = goals.kcal !== null ? Math.round(goals.kcal - totals.kcal) : null;
+  const waterGoal = profile?.water_goal_ml ?? 2500;
+
+  function openGoals() {
+    setGoalText({ kcal: toText(goals.kcal), protein: toText(goals.protein), carbs: toText(goals.carbs), fat: toText(goals.fat) });
+    setError(null);
+    setGoalsOpen(true);
+  }
+
+  async function suggest() {
+    const kcal = toInt(goalText.kcal);
+    if (typeof kcal !== 'number' || kcal < 500 || kcal > 10000) return setError('Digite primeiro a meta de calorias (500 a 10000 kcal).');
+    const weight = bodyEnabled(profile ?? undefined) ? (await latestMeasurement())?.weight_kg ?? null : null;
+    const s = suggestGoals(kcal, weight);
+    setError(null);
+    setGoalText({ kcal: String(kcal), protein: String(s.protein), carbs: String(s.carbs), fat: String(s.fat) });
+  }
+
+  async function saveGoals() {
+    const g = { kcal: toInt(goalText.kcal), protein: toInt(goalText.protein), carbs: toInt(goalText.carbs), fat: toInt(goalText.fat) };
+    if (Object.values(g).includes('bad')) return setError('Use números inteiros.');
+    try {
+      await setGoals(g as { kcal: number | null; protein: number | null; carbs: number | null; fat: number | null });
+      setGoalsOpen(false);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : '';
+      setError(msg.includes(':') ? `${msg[0].toUpperCase()}${msg.slice(1).replace(':', ' —')}.` : 'Não foi possível salvar.');
+    }
+  }
+
+  function edit(e: MealEntry) {
+    setEditing(e);
+    setGrams(String(e.grams).replace('.', ','));
+    setError(null);
+  }
+
+  async function saveGrams() {
+    const g = parseGrams(grams);
+    if (!editing || g === null) return setError('Use de 1 a 5000 g.');
+    await updateGrams(editing, g);
+    setEditing(null);
+  }
+
+  return (
+    <Screen className="screen--orange nutrition">
+      <header className="nutrition__head">
+        <div>
+          <span className="form-note">{dayTitle(day, today)}</span>
+          <h1 className="screen__title">Nutrição</h1>
+        </div>
+        <button type="button" className="icon-btn" aria-label={goals.kcal === null ? 'Metas' : 'Editar metas'} onClick={openGoals}>
+          <Icon name="target" size={22} />
+        </button>
+      </header>
+
+      <GlassCard className="nutrition__week">
+        <button type="button" className="icon-btn icon-btn--sm" aria-label="Semana anterior" onClick={() => setDay(shiftDay(day, -7))}>
+          <Icon name="chevron-left" size={18} />
+        </button>
+        <ol className="nutrition__days" aria-label="Dias da semana">
+          {week.map((d, i) => (
+            <li key={d}>
+              <button
+                type="button" aria-label={dayTitle(d, today)} aria-pressed={d === day}
+                className={`nday${d === day ? ' is-on' : ''}${d === today ? ' is-today' : ''}`}
+                onClick={() => setDay(d)}
+              >
+                <span className="nday__name">{WEEKDAY_SHORT[i]}</span>
+                <span className="nday__num">{Number(d.slice(8))}</span>
+                <span className={`nday__dot${filled?.has(d) ? ' is-filled' : ''}`} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="icon-btn icon-btn--sm" aria-label="Próxima semana" onClick={() => setDay(shiftDay(day, 7))}>
+          <Icon name="chevron-right" size={18} />
+        </button>
+      </GlassCard>
+
+      <div className="nutrition__grid">
+        <GlassCard className="glass--orange nutrition__hero">
+          <Ring
+            value={goals.kcal ? totals.kcal / goals.kcal : 0} size={132} stroke={12} ariaLabel="Calorias de hoje"
+            label={fmtKcal(shownKcal)} sublabel={goals.kcal ? `de ${fmtKcal(goals.kcal)} kcal` : 'kcal'}
+          />
+          <div className="nutrition__hero-side">
+            <span className="eyebrow">Consumido</span>
+            {left === null ? (
+              <>
+                <strong className="nutrition__left">{fmtKcal(totals.kcal)} kcal</strong>
+                <Button variant="ghost" className="nutrition__goal-btn" onClick={openGoals}>Definir metas</Button>
+              </>
+            ) : (
+              <strong className="nutrition__left">{left >= 0 ? `Restam ${fmtKcal(left)} kcal` : `${fmtKcal(-left)} kcal acima da meta`}</strong>
+            )}
+            <div className="nutrition__macros">
+              <MacroBar label="Proteína" value={totals.protein_g} goal={goals.protein} tone="var(--lime)" />
+              <MacroBar label="Carboidratos" value={totals.carbs_g} goal={goals.carbs} tone="var(--orange)" />
+              <MacroBar label="Gorduras" value={totals.fat_g} goal={goals.fat} tone="var(--violet-light)" />
+            </div>
+          </div>
+        </GlassCard>
+
+        <GlassCard className="glass--cyan nutrition__water">
+          <Link to="/agua" className="nutrition__water-link">
+            <span className="nutrition__water-icon" aria-hidden="true"><Icon name="droplet" size={22} weight="duotone" /></span>
+            <span><span className="eyebrow eyebrow--cyan">Água</span><strong>{formatLiters(water ?? 0)} de {formatLiters(waterGoal)}</strong></span>
+          </Link>
+          {day === today && <Button variant="ghost" className="nutrition__water-btn" onClick={() => addWater(250)}>+250 ml</Button>}
+        </GlassCard>
+
+        {MEALS.map((meal, mi) => {
+          const items = groups[meal.key];
+          const t = foodTotals(items);
+          return (
+            <section key={meal.key} className="glass meal" aria-label={meal.label} style={{ animationDelay: `${120 + mi * 50}ms` }}>
+              <header className="meal__head">
+                <div>
+                  <h2>{meal.label}</h2>
+                  <span className="form-note">{items.length ? `${fmtKcal(t.kcal)} kcal · P ${fmtG(t.protein_g)} · C ${fmtG(t.carbs_g)} · G ${fmtG(t.fat_g)}` : 'Nada registrado'}</span>
+                </div>
+                <button
+                  type="button" className="meal__add" aria-label={`Adicionar em ${meal.label}`}
+                  onClick={() => navigate(`/nutricao/adicionar/${meal.key}?dia=${day}`)}
+                >
+                  <Icon name="plus" size={20} weight="bold" />
+                </button>
+              </header>
+              {items.length > 0 && (
+                <ul className="meal__list">
+                  {items.map((e) => (
+                    <li key={e.id}>
+                      <button type="button" className="meal__item" aria-label={`Editar ${e.name}`} onClick={() => edit(e)}>
+                        <span className="meal__name"><strong>{e.name}</strong><span>{fmtG(e.grams)} g</span></span>
+                        <span className="meal__kcal">{fmtKcal(e.kcal)} kcal</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing?.name ?? ''}>
+        {editing && (
+          <div className="stack">
+            <Field id="entry-grams" label="Porção (g)" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
+            {(() => {
+              const g = parseGrams(grams);
+              return g !== null && <p className="portion__kcal">{fmtKcal((editing.kcal * g) / editing.grams)} kcal</p>;
+            })()}
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <Button onClick={saveGrams}>Salvar</Button>
+            <Button variant="danger" onClick={async () => { await removeEntry(editing.id); setEditing(null); }}>Remover</Button>
+          </div>
+        )}
+      </Sheet>
+
+      <Sheet open={goalsOpen} onClose={() => setGoalsOpen(false)} title="Metas do dia">
+        <div className="stack">
+          <p className="form-note">As metas são suas: digite o que combinou com você ou com seu profissional.</p>
+          <Field id="goal-kcal" label="Calorias (kcal)" inputMode="numeric" value={goalText.kcal} onChange={(e) => setGoalText({ ...goalText, kcal: e.target.value })} />
+          <div className="goal-grid">
+            <Field id="goal-p" label="Proteína (g)" inputMode="numeric" value={goalText.protein} onChange={(e) => setGoalText({ ...goalText, protein: e.target.value })} />
+            <Field id="goal-c" label="Carboidratos (g)" inputMode="numeric" value={goalText.carbs} onChange={(e) => setGoalText({ ...goalText, carbs: e.target.value })} />
+            <Field id="goal-f" label="Gorduras (g)" inputMode="numeric" value={goalText.fat} onChange={(e) => setGoalText({ ...goalText, fat: e.target.value })} />
+          </div>
+          <Button variant="ghost" onClick={() => void suggest()}><Icon name="sparkle" size={18} /> Sugerir</Button>
+          <p className="form-note goal-note">
+            Sugerir é uma estimativa, não é orientação nutricional: proteína 1,8 g por kg (com o peso de Medidas), gorduras 25% das calorias e o resto em carboidratos.
+          </p>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <Button onClick={() => void saveGoals()}>Salvar metas</Button>
+        </div>
+      </Sheet>
+    </Screen>
+  );
+}

@@ -9,6 +9,7 @@ const makeRemote = () => {
     push: async () => { calls.push++; },
     pull: async () => [],
     pullExercises: async () => [],
+    pullFoods: async () => [],
     pushProfile: async () => { calls.profile++; },
     pullProfile: async () => null,
   };

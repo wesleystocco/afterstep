@@ -1,5 +1,5 @@
 import { db, getMeta, nowIso, setMeta } from '../db/local';
-import { SYNC_TABLES, type Exercise, type Profile, type SyncTable } from '../db/types';
+import { SYNC_TABLES, type Exercise, type Food, type Profile, type SyncTable } from '../db/types';
 import { isEnabled, type OptionalKey } from '../profile/profile';
 
 export type ProfilePatch = {
@@ -7,6 +7,10 @@ export type ProfilePatch = {
   goal?: Profile['goal'];
   days_per_week?: number;
   water_goal_ml?: number;
+  kcal_goal?: number | null;
+  protein_goal_g?: number | null;
+  carbs_goal_g?: number | null;
+  fat_goal_g?: number | null;
   consent?: Profile['consent'];
   last_sync_at?: string;
   last_seen_at?: string;
@@ -20,6 +24,7 @@ export interface Remote {
   push(table: SyncTable, rows: Row[]): Promise<void>;
   pull(table: SyncTable, afterSeq: number, limit: number): Promise<Row[]>;
   pullExercises(afterSeq: number, limit: number): Promise<Exercise[]>;
+  pullFoods(afterSeq: number, limit: number): Promise<Food[]>;
   pushProfile(patch: ProfilePatch): Promise<void>;
   pullProfile(): Promise<RemoteProfile | null>;
 }
@@ -50,7 +55,9 @@ function normalize(row: Row): Row {
 }
 
 /** Tabelas que só sincronizam com a permissão ligada (desligar corta a coleta e o envio, sem apagar). */
-const CONSENT_FOR: Partial<Record<SyncTable, OptionalKey>> = { water_logs: 'nutrition', body_measurements: 'body', check_ins: 'health' };
+const CONSENT_FOR: Partial<Record<SyncTable, OptionalKey>> = {
+  water_logs: 'nutrition', meal_entries: 'nutrition', body_measurements: 'body', check_ins: 'health',
+};
 
 async function run(remote: Remote): Promise<SyncResult> {
   const result: SyncResult = { pushed: 0, pulled: 0 };
@@ -65,6 +72,9 @@ async function run(remote: Remote): Promise<SyncResult> {
 
   await attempt(() => syncProfile(remote));
   await attempt(async () => { result.pulled += await pullExercises(remote); });
+  if (isEnabled((await db.profile.toArray())[0], 'nutrition')) {
+    await attempt(async () => { result.pulled += await pullFoods(remote); });
+  }
   for (const table of SYNC_TABLES) {
     const purpose = CONSENT_FOR[table];
     if (purpose && !isEnabled((await db.profile.toArray())[0], purpose)) continue;
@@ -92,6 +102,7 @@ async function syncProfile(remote: Remote): Promise<void> {
       goal: local.goal,
       days_per_week: local.days_per_week,
       water_goal_ml: local.water_goal_ml,
+      ...goalPatch(local),
       consent: local.consent,
     });
     const current = await db.profile.get(local.id);
@@ -109,10 +120,38 @@ async function syncProfile(remote: Remote): Promise<void> {
       goal: server.goal ?? null,
       days_per_week: server.days_per_week ?? 3,
       water_goal_ml: server.water_goal_ml ?? current?.water_goal_ml ?? 2500,
+      kcal_goal: server.kcal_goal ?? current?.kcal_goal ?? null,
+      protein_goal_g: server.protein_goal_g ?? current?.protein_goal_g ?? null,
+      carbs_goal_g: server.carbs_goal_g ?? current?.carbs_goal_g ?? null,
+      fat_goal_g: server.fat_goal_g ?? current?.fat_goal_g ?? null,
       consent: server.consent ?? null,
       dirty: 0,
       updated_at: current?.updated_at ?? nowIso(),
     });
+  }
+}
+
+const GOAL_KEYS = ['kcal_goal', 'protein_goal_g', 'carbs_goal_g', 'fat_goal_g'] as const;
+
+/** Metas só viajam depois que a pessoa mexeu nelas (um banco sem as colunas novas não trava o perfil). */
+function goalPatch(p: Profile): ProfilePatch {
+  const out: ProfilePatch = {};
+  for (const k of GOAL_KEYS) if (p[k] !== undefined) out[k] = p[k] ?? null;
+  return out;
+}
+
+async function pullFoods(remote: Remote): Promise<number> {
+  let cursor = (await getMeta<number>('cursor:foods')) ?? 0;
+  let total = 0;
+  for (;;) {
+    const rows = await remote.pullFoods(cursor, PULL_BATCH);
+    for (const r of rows) {
+      await db.foods.put({ ...normalize(r), kcal: Number(r.kcal), protein_g: Number(r.protein_g), carbs_g: Number(r.carbs_g), fat_g: Number(r.fat_g) } as Food);
+      cursor = Math.max(cursor, r.server_seq ?? 0);
+    }
+    total += rows.length;
+    await setMeta('cursor:foods', cursor);
+    if (rows.length < PULL_BATCH) return total;
   }
 }
 

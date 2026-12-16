@@ -20,7 +20,7 @@ type Category = 'health' | 'body' | 'nutrition';
 const PURPOSES: Array<{ key: OptionalKey; title: string; text: string; icon: IconName; deletes?: Category; unavailable?: boolean }> = [
   { key: 'health', title: 'Dados de saúde', text: 'Check-ins de sono, energia e dor', icon: 'heart', deletes: 'health' },
   { key: 'body', title: 'Medidas corporais', text: 'Peso, medidas e avaliações', icon: 'ruler', deletes: 'body' },
-  { key: 'nutrition', title: 'Nutrição', text: 'Alimentos, metas e água', icon: 'droplet', deletes: 'nutrition' },
+  { key: 'nutrition', title: 'Nutrição', text: 'Refeições, metas e água', icon: 'droplet', deletes: 'nutrition' },
   { key: 'photos', title: 'Fotos de progresso', text: 'Indisponível nesta versão', icon: 'camera', unavailable: true },
   { key: 'learning', title: 'Aprendizado do app', text: 'Aprender com seus treinos neste aparelho', icon: 'sparkle' },
   { key: 'stats', title: 'Estatísticas de uso', text: 'Contagens anônimas para melhorar o app', icon: 'chart' },
@@ -29,7 +29,7 @@ const CATEGORY_TITLE: Record<Category, string> = { health: 'Dados de saúde', bo
 const CATEGORY_WHAT: Record<Category, string> = {
   health: 'todos os check-ins',
   body: 'todas as medidas corporais',
-  nutrition: 'todos os registros de água',
+  nutrition: 'todos os registros de água e de refeições',
 };
 
 type Confirm = { kind: 'category'; cat: Category } | { kind: 'learned' } | { kind: 'account' } | null;
@@ -139,6 +139,7 @@ export function PrivacyScreen() {
             <Icon name="scan" size={20} />
             <span>Body Scan por foto não está disponível nesta versão.</span>
           </GlassCard>
+          <p className="form-note privacy__credit">Base de alimentos: Tabela Brasileira de Composição de Alimentos (TACO 4ª edição, NEPA/UNICAMP, 2011). As metas de nutrição são digitadas por você; o app não prescreve dieta.</p>
           {status && <p className="privacy__status" role="status">{status}</p>}
           {error && !confirm && <p className="form-error" role="alert">{error}</p>}
           <div className="privacy__actions">

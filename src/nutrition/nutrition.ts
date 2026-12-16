@@ -1,0 +1,187 @@
+import { db, newId } from '../db/local';
+import { saveRow, softDelete } from '../db/repo';
+import type { Food, Meal, MealEntry, Profile } from '../db/types';
+import { saveProfile } from '../profile/profile';
+
+export const MEALS: Array<{ key: Meal; label: string }> = [
+  { key: 'cafe', label: 'Café da manhã' },
+  { key: 'almoco', label: 'Almoço' },
+  { key: 'lanche', label: 'Lanche' },
+  { key: 'jantar', label: 'Jantar' },
+];
+export const mealLabel = (m: Meal): string => MEALS.find((x) => x.key === m)?.label ?? m;
+export const isMeal = (m: unknown): m is Meal => MEALS.some((x) => x.key === m);
+
+/** Refeição mais provável pela hora: até 10h café, até 15h almoço, até 18h lanche, depois jantar. */
+export function mealNow(d: Date = new Date()): Meal {
+  const h = d.getHours();
+  return h < 10 ? 'cafe' : h < 15 ? 'almoco' : h < 18 ? 'lanche' : 'jantar';
+}
+
+export interface Macros {
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+}
+
+const r1 = (v: number): number => Math.round(v * 10 + 1e-9) / 10;
+const MAX_GRAMS = 5000;
+
+/** Valores da porção a partir dos valores por 100 g, com uma casa decimal. */
+export function portion(per100: Macros, grams: number): Macros {
+  const k = grams / 100;
+  return { kcal: r1(per100.kcal * k), protein_g: r1(per100.protein_g * k), carbs_g: r1(per100.carbs_g * k), fat_g: r1(per100.fat_g * k) };
+}
+
+function checkGrams(grams: number): void {
+  if (!Number.isFinite(grams) || grams <= 0 || grams > MAX_GRAMS) throw new Error('gramas: use de 1 a 5000 g');
+}
+
+/** Registra uma porção de um alimento da base, guardando uma cópia dos valores. */
+export async function addFood(food: Pick<Food, 'id' | 'name'> & Macros, grams: number, meal: Meal, day: string): Promise<MealEntry> {
+  checkGrams(grams);
+  return saveRow('meal_entries', { id: newId(), day, meal, name: food.name, grams: r1(grams), ...portion(food, grams), food_id: food.id });
+}
+
+export interface ManualFood extends Macros {
+  name: string;
+  grams: number;
+}
+
+/** "Criar alimento manualmente": os valores digitados são os da porção inteira. */
+export async function addManual(input: ManualFood, meal: Meal, day: string): Promise<MealEntry> {
+  const name = input.name.trim().replace(/\s+/g, ' ');
+  if (!name || name.length > 120) throw new Error('nome: escreva o nome do alimento');
+  checkGrams(input.grams);
+  const values = [input.kcal, input.protein_g, input.carbs_g, input.fat_g];
+  if (values.some((v) => !Number.isFinite(v) || v < 0) || input.kcal > 50000) throw new Error('valores: use números a partir de 0');
+  return saveRow('meal_entries', {
+    id: newId(), day, meal, name, grams: r1(input.grams),
+    kcal: r1(input.kcal), protein_g: r1(input.protein_g), carbs_g: r1(input.carbs_g), fat_g: r1(input.fat_g), food_id: null,
+  });
+}
+
+/** Muda a porção de um registro, mantendo a proporção dos valores copiados. */
+export async function updateGrams(entry: MealEntry, grams: number): Promise<MealEntry> {
+  checkGrams(grams);
+  const k = grams / entry.grams;
+  const { dirty: _d, user_id: _u, updated_at: _t, server_seq: _s, ...rest } = entry;
+  return saveRow('meal_entries', {
+    ...rest, grams: r1(grams),
+    kcal: r1(entry.kcal * k), protein_g: r1(entry.protein_g * k), carbs_g: r1(entry.carbs_g * k), fat_g: r1(entry.fat_g * k),
+  });
+}
+
+export const removeEntry = (id: string): Promise<void> => softDelete('meal_entries', id);
+
+export async function listDay(day: string): Promise<MealEntry[]> {
+  const rows = await db.meal_entries.where('day').equals(day).toArray();
+  return rows.filter((r) => r.deleted_at === null).sort((a, b) => a.updated_at.localeCompare(b.updated_at));
+}
+
+export function foodTotals(entries: Macros[]): Macros {
+  const t = entries.reduce(
+    (a, e) => ({ kcal: a.kcal + e.kcal, protein_g: a.protein_g + e.protein_g, carbs_g: a.carbs_g + e.carbs_g, fat_g: a.fat_g + e.fat_g }),
+    { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 },
+  );
+  return { kcal: r1(t.kcal), protein_g: r1(t.protein_g), carbs_g: r1(t.carbs_g), fat_g: r1(t.fat_g) };
+}
+
+export function byMeal(entries: MealEntry[]): Record<Meal, MealEntry[]> {
+  const out = { cafe: [], almoco: [], lanche: [], jantar: [] } as Record<Meal, MealEntry[]>;
+  for (const e of entries) out[e.meal]?.push(e);
+  return out;
+}
+
+const fold = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Busca na base sem acento, sem diferenciar maiúsculas e sem depender da ordem das palavras. */
+export async function searchFoods(query: string, limit = 40): Promise<Food[]> {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const all = (await db.foods.toArray()).filter((f) => f.deleted_at === null);
+  const hits = all.filter((f) => {
+    const n = fold(f.name);
+    return words.every((w) => n.includes(w));
+  });
+  const first = words[0];
+  return hits
+    .sort((a, b) => Number(!fold(a.name).startsWith(first)) - Number(!fold(b.name).startsWith(first)) || a.name.localeCompare(b.name, 'pt-BR'))
+    .slice(0, limit);
+}
+
+export interface RecentFood extends Macros {
+  name: string;
+  food_id: string | null;
+  lastGrams: number;
+}
+
+/** Alimentos usados por último, um por nome, com valores por 100 g calculados do próprio registro. */
+export async function recentFoods(limit = 20): Promise<RecentFood[]> {
+  const rows = (await db.meal_entries.toArray())
+    .filter((r) => r.deleted_at === null && r.grams > 0)
+    .sort((a, b) => b.day.localeCompare(a.day) || b.updated_at.localeCompare(a.updated_at));
+  const seen = new Set<string>();
+  const out: RecentFood[] = [];
+  for (const r of rows) {
+    const key = fold(r.name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name: r.name, food_id: r.food_id, lastGrams: r.grams, ...portion({ kcal: r.kcal, protein_g: r.protein_g, carbs_g: r.carbs_g, fat_g: r.fat_g }, 10000 / r.grams) });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** Os sete dias (segunda a domingo) da semana de um dia local YYYY-MM-DD. */
+export function weekDays(day: string): string[] {
+  const [y, m, d] = day.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  const monday = new Date(y, m - 1, d - ((date.getDay() + 6) % 7));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return Array.from({ length: 7 }, (_, i) => {
+    const x = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  });
+}
+
+export function shiftDay(day: string, days: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const x = new Date(y, m - 1, d + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+}
+
+export interface Goals {
+  kcal: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+}
+
+export const getGoals = (p: Profile | undefined | null): Goals => ({
+  kcal: p?.kcal_goal ?? null, protein: p?.protein_goal_g ?? null, carbs: p?.carbs_goal_g ?? null, fat: p?.fat_goal_g ?? null,
+});
+
+const inRange = (v: number | null, min: number, max: number) => v === null || (Number.isInteger(v) && v >= min && v <= max);
+
+/** Metas são digitadas pela pessoa: o app guarda, não prescreve. */
+export async function setGoals(g: Goals): Promise<void> {
+  if (!inRange(g.kcal, 500, 10000)) throw new Error('calorias: use de 500 a 10000 kcal');
+  for (const [v, label] of [[g.protein, 'proteína'], [g.carbs, 'carboidratos'], [g.fat, 'gorduras']] as const) {
+    if (!inRange(v, 0, 1000)) throw new Error(`${label}: use de 0 a 1000 g`);
+  }
+  await saveProfile({ kcal_goal: g.kcal, protein_goal_g: g.protein, carbs_goal_g: g.carbs, fat_goal_g: g.fat });
+}
+
+/**
+ * Estimativa, não orientação nutricional: proteína 1,8 g/kg (ou 20% das calorias sem peso),
+ * gordura 25% das calorias e o resto em carboidratos.
+ */
+export function suggestGoals(kcal: number, weightKg: number | null): { protein: number; fat: number; carbs: number } {
+  const protein = Math.round(weightKg ? 1.8 * weightKg : (0.2 * kcal) / 4);
+  const fat = Math.round((0.25 * kcal) / 9);
+  const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  return { protein, fat, carbs };
+}

@@ -26,7 +26,9 @@ export async function deleteCategory(cat: 'health' | 'nutrition' | 'body'): Prom
   if (cat === 'nutrition') {
     const rows = (await db.water_logs.toArray()).filter((r) => r.deleted_at === null);
     for (const r of rows) await softDelete('water_logs', r.id);
-    return rows.length;
+    const meals = (await db.meal_entries.toArray()).filter((r) => r.deleted_at === null);
+    for (const r of meals) await softDelete('meal_entries', r.id);
+    return rows.length + meals.length;
   }
   const rows = (await db.check_ins.toArray()).filter((r) => r.deleted_at === null);
   for (const r of rows) {

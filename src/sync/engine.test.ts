@@ -1,15 +1,17 @@
 import { db, getMeta, resetLocalData, setMeta } from '../db/local';
 import { saveRow } from '../db/repo';
-import type { Exercise, Profile, SyncTable } from '../db/types';
+import type { Exercise, Food, Profile, SyncTable } from '../db/types';
 import { syncOnce, type Remote, type RemoteProfile } from './engine';
 
 type Row = Record<string, any>;
 
 class FakeRemote implements Remote {
   tables: Record<string, Map<string, Row>> = {
-    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(), check_ins: new Map(), body_measurements: new Map(),
+    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(), check_ins: new Map(), body_measurements: new Map(), meal_entries: new Map(),
   };
   exercises: Exercise[] = [];
+  foods: Food[] = [];
+  foodPulls = 0;
   profile: RemoteProfile | null = null;
   seq = 0;
   pushCalls = 0;
@@ -51,6 +53,10 @@ class FakeRemote implements Remote {
   }
   async pullExercises(afterSeq: number, limit: number) {
     return this.exercises.filter((e) => (e.server_seq ?? 0) > afterSeq).slice(0, limit);
+  }
+  async pullFoods(afterSeq: number, limit: number) {
+    this.foodPulls++;
+    return this.foods.filter((e) => (e.server_seq ?? 0) > afterSeq).slice(0, limit);
   }
   async pushProfile(patch: Record<string, unknown>) {
     if (this.failProfile) throw new Error('coluna ausente');
@@ -304,6 +310,52 @@ describe('water', () => {
     expect(result.error).toBeUndefined();
     expect(remote.pushOrder).not.toContain('water_logs');
     expect((await db.water_logs.get('w1'))!.dirty).toBe(1);
+  });
+
+  describe('nutrition', () => {
+    const entry = { id: 'e1', day: '2026-12-16', meal: 'almoco' as const, name: 'Arroz branco, cozido', grams: 150, kcal: 192, protein_g: 3.8, carbs_g: 42.2, fat_g: 0.3, food_id: null };
+    const rice: Food = { id: 'f1', slug: 'arroz-branco-cozido', name: 'Arroz branco, cozido', kcal: 128, protein_g: 2.5, carbs_g: 28.1, fat_g: 0.2, source: 'TACO', updated_at: '2026-12-16T00:00:00.000Z', deleted_at: null, server_seq: 7 };
+    const turnOn = async () => (await import('../profile/profile')).setOptional('nutrition', true);
+
+    it('keeps meals and the food base off the network while Nutrição is off', async () => {
+      remote.foods = [rice];
+      await saveRow('meal_entries', entry);
+      const result = await syncOnce(remote);
+      expect(result.error).toBeUndefined();
+      expect(remote.pushOrder).not.toContain('meal_entries');
+      expect(remote.foodPulls).toBe(0);
+      expect((await db.meal_entries.get('e1'))!.dirty).toBe(1);
+    });
+
+    it('pushes meals and pulls the food base once Nutrição is on', async () => {
+      await turnOn();
+      remote.foods = [rice];
+      await saveRow('meal_entries', entry);
+      const result = await syncOnce(remote);
+      expect(result.error).toBeUndefined();
+      expect(remote.tables.meal_entries.get('e1')).toMatchObject({ kcal: 192, grams: 150 });
+      expect(await db.foods.get('f1')).toMatchObject({ slug: 'arroz-branco-cozido', kcal: 128 });
+      expect(await getMeta('cursor:foods')).toBe(7);
+    });
+
+    it('stores food values from the server as numbers', async () => {
+      await turnOn();
+      remote.foods = [{ ...rice, kcal: '128.0' as unknown as number, protein_g: '2.5' as unknown as number }];
+      await syncOnce(remote);
+      const f = await db.foods.get('f1');
+      expect(f!.kcal).toBe(128);
+      expect(f!.protein_g).toBe(2.5);
+    });
+
+    it('sends nutrition goals only after the person sets them', async () => {
+      const { saveProfile } = await import('../profile/profile');
+      await saveProfile({ water_goal_ml: 2500 });
+      await syncOnce(remote);
+      expect(remote.profilePatches[0]).not.toHaveProperty('kcal_goal');
+      await saveProfile({ kcal_goal: 2200, protein_goal_g: 140 });
+      await syncOnce(remote);
+      expect(remote.profilePatches.find((p) => 'kcal_goal' in p)).toMatchObject({ kcal_goal: 2200, protein_goal_g: 140 });
+    });
   });
 
   it('pushes the water goal with the profile', async () => {

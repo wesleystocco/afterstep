@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { BodyMeasurement, CheckIn, Exercise, Profile, Routine, RoutineExercise, SetLog, WaterLog, WorkoutSession } from './types';
+import type { BodyMeasurement, CheckIn, Exercise, Food, MealEntry, Profile, Routine, RoutineExercise, SetLog, WaterLog, WorkoutSession } from './types';
 
 export interface MetaRow {
   key: string;
@@ -14,6 +14,8 @@ class AfterstepDB extends Dexie {
   water_logs!: Table<WaterLog, string>;
   check_ins!: Table<CheckIn, string>;
   body_measurements!: Table<BodyMeasurement, string>;
+  meal_entries!: Table<MealEntry, string>;
+  foods!: Table<Food, string>;
   exercises!: Table<Exercise, string>;
   profile!: Table<Profile, string>;
   meta!: Table<MetaRow, string>;
@@ -37,6 +39,10 @@ class AfterstepDB extends Dexie {
     });
     this.version(4).stores({
       body_measurements: 'id, measured_on, dirty',
+    });
+    this.version(5).stores({
+      meal_entries: 'id, day, dirty',
+      foods: 'id, &slug',
     });
   }
 }

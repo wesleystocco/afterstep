@@ -4,8 +4,9 @@ import { prefersReducedMotion } from '../fx/burst';
 import './ambient.css';
 
 /** Cor de luz de cada área do app (a luz do fundo muda suavemente ao trocar de tela). */
-export function accentFor(pathname: string): 'lime' | 'cyan' | 'violet' {
+export function accentFor(pathname: string): 'lime' | 'cyan' | 'violet' | 'orange' {
   if (pathname.startsWith('/agua')) return 'cyan';
+  if (pathname.startsWith('/nutricao')) return 'orange';
   if (pathname.startsWith('/perfil') || pathname.startsWith('/admin') || pathname.startsWith('/corpo') || pathname.startsWith('/privacidade')) return 'violet';
   return 'lime';
 }

@@ -268,6 +268,63 @@ d('RLS e funcoes do banco', () => {
     expect(stale.data?.weight_kg).toBe(72.5);
   });
 
+  const meal = (id: string, userId: string, kcal: number, updatedAt: string) => ({
+    id, user_id: userId, day: '2026-12-16', meal: 'almoco', name: 'Arroz branco, cozido', grams: 150,
+    kcal, protein_g: 3.8, carbs_g: 42.2, fat_g: 0.3, updated_at: updatedAt,
+  });
+
+  it('alimentos: leitura para todos, escrita so do administrador', async () => {
+    const read = await A.client.from('foods').select('slug, kcal').eq('slug', 'arroz-branco-cozido').single();
+    expect(read.error).toBeNull();
+    expect(Number(read.data?.kcal)).toBe(128);
+    const write = await A.client.from('foods')
+      .insert({ slug: `x-${Date.now()}`, name: 'X', kcal: 1, protein_g: 0, carbs_g: 0, fat_g: 0, source: 'teste' });
+    expect(write.error).not.toBeNull();
+    await A.client.from('foods').update({ kcal: 1 }).eq('slug', 'arroz-branco-cozido');
+    const again = await A.client.from('foods').select('kcal').eq('slug', 'arroz-branco-cozido').single();
+    expect(Number(again.data?.kcal)).toBe(128);
+  });
+
+  it('refeicoes: usuario nao ve nem altera a refeicao de outro', async () => {
+    const id = randomUUID();
+    const ins = await A.client.from('meal_entries').upsert(meal(id, A.id, 192, new Date().toISOString()), { onConflict: 'id' });
+    expect(ins.error).toBeNull();
+    const seen = await B.client.from('meal_entries').select('id').eq('id', id);
+    expect(seen.data).toHaveLength(0);
+    await B.client.from('meal_entries').update({ kcal: 9999 }).eq('id', id);
+    const mine = await A.client.from('meal_entries').select('kcal').eq('id', id).single();
+    expect(Number(mine.data?.kcal)).toBe(192);
+    const forged = await B.client.from('meal_entries').insert(meal(randomUUID(), A.id, 100, new Date().toISOString()));
+    expect(forged.error).not.toBeNull();
+  });
+
+  it('refeicoes: refeicao e gramas fora do permitido sao recusados', async () => {
+    const bad = [{ meal: 'ceia' }, { grams: 0 }, { grams: 5001 }, { kcal: -1 }, { name: '' }];
+    for (const patch of bad) {
+      const { error } = await A.client.from('meal_entries').insert({ ...meal(randomUUID(), A.id, 100, new Date().toISOString()), ...patch });
+      expect(error, JSON.stringify(patch)).not.toBeNull();
+    }
+  });
+
+  it('refeicoes: edicao antiga nao vence a recente', async () => {
+    const id = randomUUID();
+    await A.client.from('meal_entries').upsert(meal(id, A.id, 300, '2026-12-02T10:00:00Z'), { onConflict: 'id' });
+    const stale = await A.client.from('meal_entries')
+      .upsert(meal(id, A.id, 100, '2026-12-01T10:00:00Z'), { onConflict: 'id' }).select().single();
+    expect(stale.error).toBeNull();
+    expect(Number(stale.data?.kcal)).toBe(300);
+  });
+
+  it('metas de nutricao: a propria pessoa edita, fora da faixa e recusado', async () => {
+    const ok = await A.client.from('profiles').update({ kcal_goal: 2200, protein_goal_g: 140 }).eq('id', A.id);
+    expect(ok.error).toBeNull();
+    const bad = await A.client.from('profiles').update({ kcal_goal: 100 }).eq('id', A.id);
+    expect(bad.error).not.toBeNull();
+    await B.client.from('profiles').update({ kcal_goal: 3000 }).eq('id', A.id);
+    const mine = await A.client.from('profiles').select('kcal_goal').eq('id', A.id).single();
+    expect(mine.data?.kcal_goal).toBe(2200);
+  });
+
   it('delete_my_account remove a conta', async () => {
     const C = await signup('c');
     const del = await C.client.rpc('delete_my_account');
