@@ -30,7 +30,8 @@ describe('startAutoSync', () => {
 
     await saveRow('routines', { id: 'r1', name: 'A', day_of_week: null, origin: 'manual', position: 0 });
     await vi.waitFor(() => expect(calls.push).toBe(1));
-    expect(states.at(-1)?.pending).toBe(0);
+    await vi.waitFor(() => expect(calls.profile).toBe(2)); // that sync has fully finished
+    await vi.waitFor(() => expect(states.at(-1)?.pending).toBe(0));
 
     window.dispatchEvent(new Event('online'));
     await vi.waitFor(() => expect(calls.profile).toBe(3));
