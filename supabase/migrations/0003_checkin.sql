@@ -30,3 +30,7 @@ drop policy if exists own_rows on public.check_ins;
 create policy own_rows on public.check_ins for all to authenticated
   using (user_id = auth.uid() and public.is_active())
   with check (user_id = auth.uid() and public.is_active());
+
+-- acesso explicito pela API so para quem esta logado (a RLS acima limita as proprias linhas)
+grant select, insert, update on public.check_ins to authenticated;
+notify pgrst, 'reload schema';
