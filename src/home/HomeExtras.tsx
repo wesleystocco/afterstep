@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { formatVolume } from '../lib/format';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
+import type { BodyMeasurement } from '../db/types';
 import type { RecentSession, WeekDay } from './week';
 
 const dayFmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -83,5 +84,27 @@ export function CheckInCard() {
         Fazer agora <Icon name="arrow-right" size={18} />
       </Link>
     </GlassCard>
+  );
+}
+
+const bodyDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' });
+const bodyDay = (d: string) => { const [y, m, dd] = d.split('-').map(Number); return bodyDate.format(new Date(y, m - 1, dd)).replace(' de ', ' ').replace('.', ''); };
+
+export function BodyCard({ latest }: { latest: BodyMeasurement | null }) {
+  return (
+    <Link to="/corpo" className="plain-link home__body-link">
+      <GlassCard className="home__card glass--violet home__body">
+        <span className="home__body-icon" aria-hidden="true"><Icon name="ruler" size={22} weight="duotone" /></span>
+        <span className="home__body-text">
+          <span className="eyebrow eyebrow--violet">Corpo</span>
+          {latest ? (
+            <><strong>{String(latest.weight_kg).replace('.', ',')} kg</strong><span className="form-note">{bodyDay(latest.measured_on)}</span></>
+          ) : (
+            <><strong>Registrar peso</strong><span className="form-note">Acompanhe a tendência</span></>
+          )}
+        </span>
+        <Icon name="chevron-right" size={18} />
+      </GlassCard>
+    </Link>
   );
 }

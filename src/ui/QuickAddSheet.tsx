@@ -41,6 +41,10 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
           icon="heart" tone="var(--violet)" title="Fazer check-in" subtitle="Sono, energia, dor e humor · 20 s"
           onClick={() => { onClose(); navigate('/checkin'); }}
         />
+        <Row
+          icon="ruler" tone="var(--violet-light)" title="Registrar medidas" subtitle="Peso e medidas do corpo"
+          onClick={() => { onClose(); navigate('/corpo/medir'); }}
+        />
       </div>
     </Sheet>
   );

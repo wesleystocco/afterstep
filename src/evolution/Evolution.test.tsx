@@ -82,4 +82,29 @@ describe('Evolution screen', () => {
     fireEvent.click(within(periods).getByRole('button', { name: '3 meses' }));
     expect(await screen.findByText('2 treinos em 3 meses')).toBeTruthy();
   });
+
+  it('adds the weight chart when there are body measurements and the permission is on', async () => {
+    const { setBodyConsent, saveMeasurement } = await import('../body/body');
+    const { saveProfile, defaultConsent } = await import('../profile/profile');
+    await saveProfile({ consent: defaultConsent() });
+    await db.workout_sessions.put({ ...base, id: 's1', status: 'finished', started_at: daysAgo(2) });
+    await db.set_logs.put(log('s1', 'sup', 60));
+    await setBodyConsent(true);
+    const d = new Date(); d.setDate(d.getDate() - 10);
+    await saveMeasurement({ weight: 73, source: 'manual' }, d);
+    await saveMeasurement({ weight: 72.4, source: 'manual' });
+    renderScreen();
+    expect(await screen.findByRole('img', { name: /Peso: de 73 para 72,4 kg/ })).toBeTruthy();
+    expect(screen.getByText('−0,6 kg em 10 dias')).toBeTruthy();
+  });
+
+  it('keeps the weight chart hidden without the permission', async () => {
+    const { saveProfile, defaultConsent } = await import('../profile/profile');
+    await saveProfile({ consent: defaultConsent() });
+    await db.workout_sessions.put({ ...base, id: 's1', status: 'finished', started_at: daysAgo(2) });
+    await db.set_logs.put(log('s1', 'sup', 60));
+    renderScreen();
+    await screen.findByText('Volume semanal');
+    expect(screen.queryByText('Peso')).toBeNull();
+  });
 });

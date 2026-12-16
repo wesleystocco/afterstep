@@ -3,6 +3,8 @@ import { m } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db/local';
+import { listMeasurements } from '../body/body';
+import { bodyEnabled, getProfile } from '../profile/profile';
 import { useCountUp } from '../fx/useCountUp';
 import { BarChart, LineChart } from '../ui/charts';
 import { EmptyState } from '../ui/EmptyState';
@@ -30,7 +32,10 @@ async function load() {
   const sessions = await loadEvolutionData();
   const names: Record<string, string> = {};
   for (const e of await db.exercises.toArray()) names[e.id] = e.name;
-  return { sessions, names };
+  const weights = bodyEnabled(await getProfile())
+    ? (await listMeasurements()).map((r) => { const [y, mo, d] = r.measured_on.split('-').map(Number); return { date: new Date(y, mo - 1, d), load: r.weight_kg }; }).reverse()
+    : null;
+  return { sessions, names, weights };
 }
 
 export function Evolution() {
@@ -39,7 +44,7 @@ export function Evolution() {
   const [picked, setPicked] = useState<string | null>(null);
 
   if (!data) return <Screen title="Evolução"><Skeleton height="220px" /></Screen>;
-  const { sessions, names } = data;
+  const { sessions, names, weights } = data;
   if (sessions.length === 0) {
     return (
       <Screen title="Evolução">
@@ -61,6 +66,8 @@ export function Evolution() {
   const weeks = weeklySets(sessions, now, 6);
   const rec = records(sessions, now, names);
   const cons = consistency(sessions, since, now);
+  const weightSeries = weights ? weights.filter((w) => !since || w.date >= since) : [];
+  const weightSummary = loadSummary(weightSeries);
   const lineLabel = summary && exercise
     ? `Carga máxima em ${exercise.name}: ${kg(series[0].load)} para ${kg(summary.current)} kg (${deltaText(summary)})`
     : 'Sem registros neste período';
@@ -113,6 +120,22 @@ export function Evolution() {
           <span className="evo__tile-big">{rec.count}<small> esta semana</small></span>
           <span className="evo__tile-note">{rec.count ? listText(rec.names) : 'Bata sua melhor carga para aparecer aqui'}</span>
         </GlassCard>
+
+        {weightSummary && (
+          <Link to="/corpo" className="plain-link evo__weight-link">
+            <GlassCard className="glass--violet evo__weight">
+              <span className="evo__tile-title"><Icon name="ruler" size={18} weight="duotone" />Peso</span>
+              <span className="evo__weight-row">
+                <span className="evo__tile-big">{kg(weightSummary.current)}<small> kg</small></span>
+                <span className="evo__delta evo__delta--violet">{deltaText(weightSummary)}</span>
+              </span>
+              <LineChart
+                key={`peso-${period}`} values={weightSeries.map((p) => p.load)} color="var(--violet-light)" height={70}
+                ariaLabel={`Peso: de ${kg(weightSeries[0].load)} para ${kg(weightSummary.current)} kg (${deltaText(weightSummary)})`}
+              />
+            </GlassCard>
+          </Link>
+        )}
 
         <GlassCard className="evo__cons">
           <span className="evo__cons-text">

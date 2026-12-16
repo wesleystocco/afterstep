@@ -118,3 +118,35 @@ describe('Check-in card on HOME', () => {
     expect(screen.queryByRole('link', { name: /Fazer agora/ })).toBeNull();
   });
 });
+
+describe('Corpo card on HOME', () => {
+  it('is absent without the Medidas corporais permission', async () => {
+    renderHome();
+    await screen.findByText('TREINO DE HOJE');
+    expect(screen.queryByRole('link', { name: /Corpo/ })).toBeNull();
+  });
+
+  it('shows the last weight and its date, linking to Corpo', async () => {
+    const { setBodyConsent, saveMeasurement } = await import('../body/body');
+    await setBodyConsent(true);
+    await saveMeasurement({ weight: 72.4, source: 'manual' }, new Date(2026, 11, 12, 8));
+    renderHome();
+    const card = await screen.findByRole('link', { name: /Corpo/ });
+    expect(card.getAttribute('href')).toBe('/corpo');
+    expect(card.textContent).toContain('72,4 kg');
+    expect(card.textContent).toContain('12 dez');
+  });
+
+  it('invites to register when the permission is on and there is no measurement', async () => {
+    const { setBodyConsent } = await import('../body/body');
+    await setBodyConsent(true);
+    renderHome();
+    const card = await screen.findByRole('link', { name: /Corpo/ });
+    expect(card.textContent).toContain('Registrar peso');
+  });
+
+  it('has a button to open the profile', async () => {
+    renderHome();
+    expect((await screen.findByRole('link', { name: 'Abrir perfil' })).getAttribute('href')).toBe('/perfil');
+  });
+});

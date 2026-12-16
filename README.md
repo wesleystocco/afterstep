@@ -100,6 +100,10 @@ Quatro perguntas puláveis (sono, energia, dor muscular, humor), uma vez por dia
 
 Períodos 4 semanas, 3 meses, 1 ano e Tudo. Carga máxima por exercício (escolha o exercício) em gráfico de linha, séries por semana, recordes da semana (passar a melhor carga anterior; a primeira vez não conta) e consistência (treinos no período e os dias treinados das últimas 4 semanas). Tudo calculado no aparelho a partir dos treinos salvos, sem tabela nova.
 
+## Corpo (medidas)
+
+Aba Corpo (no celular, Perfil fica no botão do canto da Home). Peso com −/+ de 0,1 kg, método Balança, BIA ou Manual (gordura corporal só com BIA), cintura, braço e coxa opcionais. Editar e excluir cada medida. Cartão Corpo na Home e gráfico de peso na Evolução. Só funciona com a permissão Medidas corporais ligada. **Precisa do SQL `supabase/migrations/0004_body.sql` executado no Supabase antes de publicar.**
+
 ## Animações e 3D
 
 - **Esfera de água 3D** (Three.js, carregada só na tela Água): o nível segue a meta, arrastar o dedo inclina a água, tocar faz respingar e cada registro balança a superfície. Sem WebGL ou com *movimento reduzido* aparece o anel simples.

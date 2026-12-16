@@ -7,7 +7,7 @@
 
 .evo__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .evo__grid > .glass { margin-bottom: 0; }
-.evo__load, .evo__cons { grid-column: 1 / -1; }
+.evo__load, .evo__cons, .evo__weight-link { grid-column: 1 / -1; }
 .evo__load { padding: 18px 18px 14px; }
 .evo__load-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .evo__pick { position: relative; display: inline-flex; align-items: center; height: 36px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.2);
@@ -48,3 +48,11 @@
   .app-shell .evo__dots { grid-template-columns: repeat(28, 12px); }
   .app-shell .evo__dot { width: 12px; height: 12px; }
 }
+
+.evo__weight { display: grid; gap: 8px; margin: 0; }
+.evo__weight-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.evo__delta--violet { color: var(--violet-light); }
+.evo__weight-link:hover .evo__weight { transform: translateY(-2px); }
+@media (min-width: 960px) { .app-shell .evo__weight-link { grid-column: 1 / -1; } }
+.evo__weight .linechart { height: 80px; }
+@media (min-width: 960px) { .app-shell .evo__weight .linechart { height: 120px; } }

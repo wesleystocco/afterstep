@@ -80,4 +80,11 @@ describe('QuickAddSheet', () => {
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/checkin'));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('opens the measurement form', async () => {
+    const onClose = vi.fn();
+    withRouter(<QuickAddSheet open onClose={onClose} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Registrar medidas/ }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/corpo/medir'));
+  });
 });

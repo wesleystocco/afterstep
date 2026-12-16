@@ -10,16 +10,18 @@ const navItems: NavItem[] = [
   { to: '/', label: 'Home', icon: 'home' },
   { to: '/treino', label: 'Treino', icon: 'dumbbell' },
   { to: '/agua', label: 'Água', icon: 'droplet' },
+  { to: '/corpo', label: 'Corpo', icon: 'ruler' },
   { to: '/evolucao', label: 'Evolução', icon: 'chart' },
-  { to: '/perfil', label: 'Perfil', icon: 'user' },
+  { to: '/perfil', label: 'Perfil', icon: 'user', desktopOnly: true },
 ];
 
-const FOCUS_ROUTES = ['/checkin'];
+const FOCUS_ROUTES = ['/checkin', '/corpo/medir'];
 
 export function AppLayout() {
   const [adding, setAdding] = useState(false);
   // telas de foco (check-in) escondem a barra no celular; no computador a lateral continua
-  const focus = FOCUS_ROUTES.includes(useLocation().pathname);
+  const { pathname } = useLocation();
+  const focus = FOCUS_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
   return (
     <div className={`app-shell${focus ? ' app-shell--focus' : ''}`}>
       <AmbientLight />
