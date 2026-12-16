@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { BodyMeasurement } from '../db/types';
+import type { BodyMeasurement, Profile } from '../db/types';
 import { bodyEnabled, getProfile, setBodyConsent } from '../profile/profile';
 import { Button } from '../ui/Button';
 import { LineChart } from '../ui/charts';
@@ -13,6 +13,8 @@ import { Screen } from '../ui/Screen';
 import { Sheet } from '../ui/Sheet';
 import { Skeleton } from '../ui/Skeleton';
 import { dayLabel, dec, leanMass, listMeasurements, removeMeasurement, weightChange } from './body';
+import { bodyTypeTitle, Silhouette } from './BodyTypePicker';
+import { heightText, QuickBody } from './QuickBody';
 import './body.css';
 
 export { dayLabel, dec } from './body';
@@ -30,12 +32,18 @@ function latestOf(rows: BodyMeasurement[], key: 'waist_cm' | 'arm_cm' | 'thigh_c
 
 async function load() {
   const profile = await getProfile();
-  return { enabled: bodyEnabled(profile), rows: bodyEnabled(profile) ? await listMeasurements() : [] };
+  return { enabled: bodyEnabled(profile), profile, rows: bodyEnabled(profile) ? await listMeasurements() : [] };
 }
 
 export function BodyScreen() {
   const data = useLiveQuery(load, []);
   const [deleting, setDeleting] = useState<BodyMeasurement | null>(null);
+  const [quick, setQuick] = useState(false);
+  const quickSheet = (
+    <Sheet open={quick} onClose={() => setQuick(false)} title="Descrever meu corpo">
+      <QuickBody onDone={() => setQuick(false)} />
+    </Sheet>
+  );
 
   if (!data) return <Screen title="Corpo"><Skeleton height="200px" /></Screen>;
   if (!data.enabled) {
@@ -59,7 +67,9 @@ export function BodyScreen() {
   if (rows.length === 0) {
     return (
       <Screen title="Corpo" className="screen--violet">
-        <EmptyState icon="ruler" title="Nenhuma medida ainda" text="Registre seu peso para ver a tendência e o histórico aqui." action={register} />
+        <EmptyState icon="ruler" title="Nenhuma medida ainda" text="Registre seu peso para ver a tendência e o histórico aqui. Sem fita nem balança? Descreva seu corpo em segundos."
+          action={<div className="stack body__empty-actions">{register}<Button variant="ghost" onClick={() => setQuick(true)}>Descrever meu corpo</Button></div>} />
+        {quickSheet}
       </Screen>
     );
   }
@@ -96,6 +106,8 @@ export function BodyScreen() {
             />
           )}
         </GlassCard>
+
+        <PhysiqueCard profile={data.profile} onEdit={() => setQuick(true)} />
 
         <div className="body__tiles">
           {tiles.map((t) => (
@@ -150,6 +162,7 @@ export function BodyScreen() {
         </div>
       </div>
 
+      {quickSheet}
       <Sheet open={deleting !== null} onClose={() => setDeleting(null)} title="Excluir esta medida?">
         <p className="form-note">{deleting && `${dayLabel(deleting.measured_on)} · ${dec(deleting.weight_kg)} kg. Ela some do histórico e dos gráficos.`}</p>
         <div className="stack">
@@ -158,5 +171,28 @@ export function BodyScreen() {
         </div>
       </Sheet>
     </Screen>
+  );
+}
+
+/** Altura e tipo de físico do corpo rápido, com a chamada para montar o treino. */
+function PhysiqueCard({ profile, onEdit }: { profile: Profile | undefined; onEdit: () => void }) {
+  const type = profile?.body_type ?? null;
+  const height = profile?.height_cm ?? null;
+  return (
+    <section aria-label="Seu físico">
+      <GlassCard className="body__physique">
+        {type ? <Silhouette type={type} /> : <span className="body__physique-empty" aria-hidden="true"><Icon name="user" size={26} /></span>}
+        <div className="body__physique-text">
+          <span className="form-note">Seu físico</span>
+          {type
+            ? <strong>{bodyTypeTitle(type)}{height ? <span className="body__physique-h">{heightText(height)}</span> : null}</strong>
+            : <strong>Ainda não descrito</strong>}
+          <div className="body__physique-actions">
+            <button type="button" className="pill-link" onClick={onEdit}>{type ? 'Mudar' : 'Descrever meu corpo'}</button>
+            {type && <Link to="/treino/montar" className="pill-link pill-link--lime"><Icon name="sparkle" size={14} weight="fill" />Montar meu treino</Link>}
+          </div>
+        </div>
+      </GlassCard>
+    </section>
   );
 }

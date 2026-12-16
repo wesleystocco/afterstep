@@ -9,6 +9,7 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
+import { NumStep } from '../ui/NumStep';
 import { Screen } from '../ui/Screen';
 import { DAY_SHORT, WEEK_ORDER } from './days';
 import {
@@ -22,30 +23,6 @@ export function validateRoutine(name: string, items: unknown[]): string | null {
   if (name.trim() === '') return 'Dê um nome à ficha';
   if (items.length === 0) return 'Adicione ao menos um exercício';
   return null;
-}
-
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-
-/** Botões − e + em volta de um número; o nome do exercício entra no rótulo para o leitor de tela. */
-function NumStep({
-  label, of, value, min, max, step = 1, format = String, onChange,
-}: {
-  label: string; of: string; value: number; min: number; max: number; step?: number;
-  format?: (v: number) => string; onChange: (v: number) => void;
-}) {
-  const lower = label.toLowerCase();
-  return (
-    <div role="group" aria-label={`${label} de ${of}`} className="num-step">
-      <span className="num-step__label" aria-hidden="true">{label}</span>
-      <div className="num-step__row">
-        <button type="button" aria-label={`Diminuir ${lower} de ${of}`} disabled={value <= min}
-          onClick={() => onChange(clamp(value - step, min, max))}>−</button>
-        <output aria-live="polite">{format(value)}</output>
-        <button type="button" aria-label={`Aumentar ${lower} de ${of}`} disabled={value >= max}
-          onClick={() => onChange(clamp(value + step, min, max))}>+</button>
-      </div>
-    </div>
-  );
 }
 
 export function FichaEdit() {

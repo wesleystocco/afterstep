@@ -113,3 +113,29 @@ describe('Registrar medidas', () => {
     expect(rows[0]).toMatchObject({ weight_kg: 69.8, measured_on: '2026-12-03', thigh_cm: 55 });
   });
 });
+
+describe('Corpo rápido', () => {
+  it('describes the body without measuring: height, weight and body type', async () => {
+    await setBodyConsent(true);
+    renderAt('/corpo');
+    fireEvent.click(await screen.findByRole('button', { name: 'Descrever meu corpo' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Descrever meu corpo' });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Aumentar altura' }));
+    expect(within(within(sheet).getByRole('group', { name: 'Altura' })).getByText('1,71 m')).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Aumentar peso' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Aumentar peso' }));
+    expect(within(within(sheet).getByRole('group', { name: 'Peso' })).getByText('71 kg')).toBeTruthy();
+    fireEvent.click(within(within(sheet).getByRole('radiogroup', { name: 'Seu físico' })).getByRole('radio', { name: /Atlético/ }));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Salvar' }));
+
+    const card = await screen.findByRole('region', { name: 'Seu físico' });
+    expect(card.textContent).toContain('1,71 m');
+    expect(card.textContent).toContain('Atlético');
+    expect(within(card).getByRole('link', { name: /Montar meu treino/ }).getAttribute('href')).toBe('/treino/montar');
+    const { getProfile } = await import('../profile/profile');
+    expect(await getProfile()).toMatchObject({ height_cm: 171, body_type: 'atletico' });
+    const rows = await db.body_measurements.toArray();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ weight_kg: 71, source: 'Manual' });
+  });
+});

@@ -69,3 +69,19 @@
 }
 .body__weight .linechart { height: 80px; }
 @media (min-width: 960px) { .app-shell .body__weight .linechart { height: 150px; } }
+
+/* Corpo rápido e cartão "Seu físico". */
+.quickbody { display: grid; gap: 14px; }
+.quickbody .form-note { margin: 0; }
+.quickbody__nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.body__empty-actions { width: 100%; }
+.body__physique { display: flex; align-items: center; gap: 14px; padding: 16px; }
+.body__physique .silhouette { width: 40px; height: 66px; margin: 0; flex: none; }
+.body__physique .silhouette circle, .body__physique .silhouette path:not(.silhouette__lines path) { fill: var(--violet-light); }
+.body__physique .silhouette line { stroke: var(--violet-light); }
+.body__physique-empty { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(155, 123, 255, 0.14); color: var(--violet-light); }
+.body__physique-text { display: grid; gap: 2px; min-width: 0; }
+.body__physique-text strong { font-family: var(--font-display); font-size: 18px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.body__physique-h { font-size: 14px; color: var(--muted); font-family: var(--font-body, inherit); font-weight: 500; }
+.body__physique-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pill-link--lime { color: var(--lime); border-color: rgba(183, 243, 77, 0.4); }

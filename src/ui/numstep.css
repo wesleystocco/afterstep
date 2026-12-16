@@ -1,0 +1,10 @@
+/* Número com botões − e +, usado em Editar ficha e no corpo rápido. */
+.num-step { display: grid; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(0, 0, 0, 0.22); }
+.num-step__label { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+.num-step__row { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 4px; }
+.num-step__row button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.06);
+  font-size: 20px; line-height: 1; transition: background var(--dur), transform var(--dur) var(--ease-out); }
+.num-step__row button:hover:not(:disabled) { background: rgba(183, 243, 77, 0.16); }
+.num-step__row button:active:not(:disabled) { transform: scale(0.92); }
+.num-step__row button:disabled { opacity: 0.3; cursor: default; }
+.num-step output { text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
