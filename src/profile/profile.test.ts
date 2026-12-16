@@ -17,7 +17,7 @@ describe('defaultConsent', () => {
 });
 
 describe('nextOnboardingStep', () => {
-  const base = { id: 'u1', display_name: null, days_per_week: 3, dirty: 0 as const, updated_at: '' };
+  const base = { id: 'u1', display_name: null, days_per_week: 3, water_goal_ml: 2500, dirty: 0 as const, updated_at: '' };
   it('asks for consent first, then the goal, then is done', () => {
     expect(nextOnboardingStep(undefined)).toBe('consent');
     expect(nextOnboardingStep({ ...base, goal: null, consent: null })).toBe('consent');

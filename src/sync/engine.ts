@@ -5,6 +5,7 @@ export type ProfilePatch = {
   display_name?: string | null;
   goal?: Profile['goal'];
   days_per_week?: number;
+  water_goal_ml?: number;
   consent?: Profile['consent'];
   last_sync_at?: string;
   last_seen_at?: string;
@@ -84,6 +85,7 @@ async function syncProfile(remote: Remote): Promise<void> {
       display_name: local.display_name,
       goal: local.goal,
       days_per_week: local.days_per_week,
+      water_goal_ml: local.water_goal_ml,
       consent: local.consent,
     });
     const current = await db.profile.get(local.id);
@@ -100,6 +102,7 @@ async function syncProfile(remote: Remote): Promise<void> {
       display_name: server.display_name ?? null,
       goal: server.goal ?? null,
       days_per_week: server.days_per_week ?? 3,
+      water_goal_ml: server.water_goal_ml ?? current?.water_goal_ml ?? 2500,
       consent: server.consent ?? null,
       dirty: 0,
       updated_at: current?.updated_at ?? nowIso(),

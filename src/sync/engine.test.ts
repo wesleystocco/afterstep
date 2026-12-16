@@ -7,7 +7,7 @@ type Row = Record<string, any>;
 
 class FakeRemote implements Remote {
   tables: Record<string, Map<string, Row>> = {
-    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(),
+    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(),
   };
   exercises: Exercise[] = [];
   profile: RemoteProfile | null = null;
@@ -201,7 +201,7 @@ describe('pull', () => {
 describe('profile', () => {
   it('pushes a dirty profile and stores role and disabled from the server', async () => {
     const p: Profile = {
-      id: 'u1', display_name: 'Wesley', goal: 'forca', days_per_week: 4, consent: null,
+      id: 'u1', display_name: 'Wesley', goal: 'forca', days_per_week: 4, water_goal_ml: 2500, consent: null,
       dirty: 1, updated_at: '2026-01-01T00:00:00.000Z',
     };
     await db.profile.put(p);
@@ -245,5 +245,28 @@ describe('isolated failures', () => {
     const res = await syncOnce(remote);
     expect(res.error).toBeUndefined();
     expect(remote.profilePatches.some((p) => 'last_sync_at' in p)).toBe(true);
+  });
+});
+
+describe('water', () => {
+  it('sends water logs after set logs', async () => {
+    await saveRow('routines', routine());
+    await saveRow('water_logs', { id: 'w1', ml: 250, logged_at: '2026-12-15T10:00:00.000Z' });
+    await syncOnce(remote);
+    expect(remote.pushOrder.indexOf('water_logs')).toBeGreaterThan(remote.pushOrder.indexOf('routines'));
+    expect((await db.water_logs.get('w1'))!.dirty).toBe(0);
+  });
+
+  it('pushes the water goal with the profile', async () => {
+    const { saveProfile } = await import('../profile/profile');
+    await saveProfile({ water_goal_ml: 3000 });
+    await syncOnce(remote);
+    expect(remote.profilePatches[0]).toMatchObject({ water_goal_ml: 3000 });
+  });
+
+  it('keeps the server water goal on a clean profile', async () => {
+    remote.profile = { id: 'u1', role: 'user', disabled: false, water_goal_ml: 3500 };
+    await syncOnce(remote);
+    expect((await db.profile.get('u1'))!.water_goal_ml).toBe(3500);
   });
 });

@@ -12,17 +12,20 @@ export function defaultConsent(): Consent {
   };
 }
 
+export const DEFAULT_WATER_GOAL_ML = 2500;
+
 export async function getProfile(): Promise<Profile | undefined> {
-  return (await db.profile.toArray())[0];
+  const p = (await db.profile.toArray())[0];
+  return p && { ...p, water_goal_ml: p.water_goal_ml ?? DEFAULT_WATER_GOAL_ML };
 }
 
 export async function saveProfile(
-  patch: Partial<Pick<Profile, 'display_name' | 'goal' | 'days_per_week' | 'consent'>>,
+  patch: Partial<Pick<Profile, 'display_name' | 'goal' | 'days_per_week' | 'consent' | 'water_goal_ml'>>,
 ): Promise<Profile> {
   const userId = await getMeta<string>('user_id');
   if (!userId) throw new Error('Nenhum usuário conectado');
   const current = (await db.profile.get(userId)) ?? {
-    id: userId, display_name: null, goal: null, days_per_week: 3, consent: null, dirty: 0 as const, updated_at: '',
+    id: userId, display_name: null, goal: null, days_per_week: 3, water_goal_ml: DEFAULT_WATER_GOAL_ML, consent: null, dirty: 0 as const, updated_at: '',
   };
   const saved: Profile = { ...current, ...patch, dirty: 1, updated_at: nextStamp(current.updated_at || undefined) };
   await db.profile.put(saved);
