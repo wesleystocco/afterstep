@@ -116,6 +116,64 @@ d('RLS e funcoes do banco', () => {
     expect(write.error).not.toBeNull();
   });
 
+
+  const water = (id: string, userId: string, ml: number, updatedAt: string) => ({
+    id, user_id: userId, ml, logged_at: '2026-12-15T10:00:00Z', updated_at: updatedAt,
+  });
+
+  it('agua: usuario nao ve nem altera a agua de outro', async () => {
+    const id = randomUUID();
+    const ins = await A.client.from('water_logs').upsert(water(id, A.id, 250, new Date().toISOString()), { onConflict: 'id' });
+    expect(ins.error).toBeNull();
+    const seen = await B.client.from('water_logs').select('id').eq('id', id);
+    expect(seen.data).toHaveLength(0);
+    await B.client.from('water_logs').update({ ml: 999 }).eq('id', id);
+    const mine = await A.client.from('water_logs').select('ml').eq('id', id).single();
+    expect(mine.data?.ml).toBe(250);
+    const forged = await B.client.from('water_logs').insert(water(randomUUID(), A.id, 250, new Date().toISOString()));
+    expect(forged.error).not.toBeNull();
+  });
+
+  it('agua: ml fora de 1 a 3000 e recusado', async () => {
+    for (const ml of [0, 3001, -5]) {
+      const { error } = await A.client.from('water_logs').insert(water(randomUUID(), A.id, ml, new Date().toISOString()));
+      expect(error, String(ml)).not.toBeNull();
+    }
+    for (const ml of [1, 3000]) {
+      const { error } = await A.client.from('water_logs').insert(water(randomUUID(), A.id, ml, new Date().toISOString()));
+      expect(error, String(ml)).toBeNull();
+    }
+  });
+
+  it('agua: upsert repetido nao duplica e edicao antiga nao vence', async () => {
+    const id = randomUUID();
+    await A.client.from('water_logs').upsert(water(id, A.id, 500, '2026-01-02T00:00:00Z'), { onConflict: 'id' });
+    await A.client.from('water_logs').upsert(water(id, A.id, 500, '2026-01-02T00:00:00Z'), { onConflict: 'id' });
+    const stale = await A.client.from('water_logs')
+      .upsert(water(id, A.id, 100, '2026-01-01T00:00:00Z'), { onConflict: 'id' }).select().single();
+    expect(stale.error).toBeNull();
+    expect(stale.data?.ml).toBe(500);
+    const all = await A.client.from('water_logs').select('id').eq('id', id);
+    expect(all.data).toHaveLength(1);
+  });
+
+  it('perfil: usuario altera a propria meta de agua e nao a de outro', async () => {
+    const own = await A.client.from('profiles').update({ water_goal_ml: 3000 }).eq('id', A.id);
+    expect(own.error).toBeNull();
+    const read = await A.client.from('profiles').select('water_goal_ml').eq('id', A.id).single();
+    expect(read.data?.water_goal_ml).toBe(3000);
+    await A.client.from('profiles').update({ water_goal_ml: 4000 }).eq('id', B.id);
+    const other = await B.client.from('profiles').select('water_goal_ml').eq('id', B.id).single();
+    expect(other.data?.water_goal_ml).toBe(2500);
+  });
+
+  it('perfil: meta de agua fora de 500 a 10000 e recusada', async () => {
+    for (const v of [100, 10001]) {
+      const { error } = await A.client.from('profiles').update({ water_goal_ml: v }).eq('id', A.id);
+      expect(error, String(v)).not.toBeNull();
+    }
+  });
+
   it('delete_my_account remove a conta', async () => {
     const C = await signup('c');
     const del = await C.client.rpc('delete_my_account');
