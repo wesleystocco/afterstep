@@ -1,7 +1,8 @@
 .glass {
-  background: rgba(36, 39, 45, 0.55);
-  border: 1px solid rgba(243, 244, 245, 0.08);
-  border-radius: 24px;
+  background: var(--surface-glass), rgba(36, 39, 45, 0.55);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: 20px;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -16,7 +17,9 @@
   width: 100%;
 }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn--primary { background: var(--lime); color: var(--void); }
+.btn { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn--primary { background: var(--lime); color: var(--void); box-shadow: var(--glow-lime); }
 .btn--ghost { background: transparent; color: var(--chalk); border: 1px solid rgba(243, 244, 245, 0.18); }
 .btn--danger { background: var(--coral); color: var(--void); }
 .field { display: block; margin-bottom: 16px; }
@@ -25,7 +28,7 @@
   width: 100%; min-height: 52px; padding: 0 16px; border-radius: 16px;
   background: var(--graphite); border: 1px solid rgba(243, 244, 245, 0.12); font-size: 16px;
 }
-.field__input:focus { outline: 2px solid var(--violet); outline-offset: 1px; }
+.field__input:focus { outline: none; box-shadow: var(--focus-ring); border-color: var(--lime); }
 .form-error { color: var(--coral); font-size: 14px; margin: 0 0 16px; }
 .form-note { color: var(--muted); font-size: 14px; }
 .stack { display: grid; gap: 12px; }
