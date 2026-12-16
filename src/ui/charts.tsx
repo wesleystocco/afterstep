@@ -34,8 +34,8 @@ export function LineChart({
       </defs>
       {[0.2, 0.5, 0.8].map((f) => <path key={f} d={`M0 ${height * f}H${W}`} className="linechart__grid" />)}
       {area && <path d={area} fill={`url(#g${id})`} className="linechart__area" />}
-      {pts.length > 1 && <path d={line} className="linechart__line" pathLength={1} vectorEffect="non-scaling-stroke" />}
-      {last && <circle cx={last[0]} cy={last[1]} r="5" className="linechart__dot" />}
+      {pts.length > 1 && <path d={line} className="linechart__line" vectorEffect="non-scaling-stroke" />}
+      {last && <path d={`M${last[0]} ${last[1]}h0`} className="linechart__dot" vectorEffect="non-scaling-stroke" />}
     </svg>
   );
 }
