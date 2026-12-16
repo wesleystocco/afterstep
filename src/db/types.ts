@@ -1,7 +1,7 @@
-export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs' | 'water_logs' | 'check_ins';
+export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 'set_logs' | 'water_logs' | 'check_ins' | 'body_measurements';
 
 /** Dependency order: parents before children. */
-export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs', 'check_ins'];
+export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs', 'check_ins', 'body_measurements'];
 
 export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude';
 
@@ -79,6 +79,19 @@ export interface CheckIn extends SyncRow, CheckInAnswers {
   day: string;
 }
 
+export type BodySource = 'manual' | 'scale' | 'bia';
+
+export interface BodyMeasurement extends SyncRow {
+  /** data local YYYY-MM-DD */
+  measured_on: string;
+  weight_kg: number;
+  source: BodySource;
+  body_fat_pct: number | null;
+  waist_cm: number | null;
+  arm_cm: number | null;
+  thigh_cm: number | null;
+}
+
 export interface TableRows {
   routines: Routine;
   routine_exercises: RoutineExercise;
@@ -86,6 +99,7 @@ export interface TableRows {
   set_logs: SetLog;
   water_logs: WaterLog;
   check_ins: CheckIn;
+  body_measurements: BodyMeasurement;
 }
 
 export interface Consent {

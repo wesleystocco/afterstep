@@ -46,3 +46,11 @@ export async function setNutritionConsent(on: boolean): Promise<void> {
   const current = (await getProfile())?.consent ?? defaultConsent();
   await saveProfile({ consent: { ...current, optional: { ...current.optional, nutrition: on } } });
 }
+
+export const bodyEnabled = (p: Profile | undefined): boolean => p?.consent?.optional.body === true;
+
+/** Liga ou desliga só a permissão Medidas corporais, mantendo o resto do consentimento. */
+export async function setBodyConsent(on: boolean): Promise<void> {
+  const current = (await getProfile())?.consent ?? defaultConsent();
+  await saveProfile({ consent: { ...current, optional: { ...current.optional, body: on } } });
+}

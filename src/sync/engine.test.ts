@@ -7,7 +7,7 @@ type Row = Record<string, any>;
 
 class FakeRemote implements Remote {
   tables: Record<string, Map<string, Row>> = {
-    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(), check_ins: new Map(),
+    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(), water_logs: new Map(), check_ins: new Map(), body_measurements: new Map(),
   };
   exercises: Exercise[] = [];
   profile: RemoteProfile | null = null;
