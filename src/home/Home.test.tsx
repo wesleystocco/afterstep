@@ -95,6 +95,19 @@ describe('week and history on HOME', () => {
 });
 
 describe('Check-in card on HOME', () => {
+  beforeEach(async () => {
+    const { setOptional } = await import('../profile/profile');
+    await setOptional('health', true);
+  });
+
+  it('is absent while Dados de saúde is off', async () => {
+    const { setOptional } = await import('../profile/profile');
+    await setOptional('health', false);
+    renderHome();
+    await screen.findByText('TREINO DE HOJE');
+    expect(screen.queryByRole('link', { name: /Fazer agora/ })).toBeNull();
+  });
+
   it('invites to the check-in while it is not done today', async () => {
     renderHome();
     const link = await screen.findByRole('link', { name: /Fazer agora/ });

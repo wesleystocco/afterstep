@@ -251,6 +251,8 @@ describe('isolated failures', () => {
 describe('check-in', () => {
   it('pushes today\'s check-in and clears dirty', async () => {
     const { saveCheckIn } = await import('../checkin/checkin');
+    const { setOptional } = await import('../profile/profile');
+    await setOptional('health', true);
     const saved = await saveCheckIn({ sleep: 3, energy: 2, soreness: 0, mood: 3 });
     const res = await syncOnce(remote);
     expect(res.error).toBeUndefined();

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { pickToday } from '../home/today';
-import { bodyEnabled, getProfile, nutritionEnabled } from '../profile/profile';
+import { bodyEnabled, getProfile, isEnabled, nutritionEnabled } from '../profile/profile';
 import { listRoutines } from '../train/routines';
 import { addWater } from '../water/water';
 import { Icon, type IconName } from './icons';
@@ -46,10 +46,12 @@ export function QuickAddSheet({ open, onClose }: { open: boolean; onClose: () =>
             onClick={() => { onClose(); navigate('/corpo/medir'); }}
           />
         )}
-        <Row
-          icon="heart" tone="var(--violet)" title="Fazer check-in" subtitle="Sono, energia, dor e humor · 20 s"
-          onClick={() => { onClose(); navigate('/checkin'); }}
-        />
+        {isEnabled(profile, 'health') && (
+          <Row
+            icon="heart" tone="var(--violet)" title="Fazer check-in" subtitle="Sono, energia, dor e humor · 20 s"
+            onClick={() => { onClose(); navigate('/checkin'); }}
+          />
+        )}
       </div>
     </Sheet>
   );

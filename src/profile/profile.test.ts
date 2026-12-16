@@ -10,7 +10,7 @@ beforeEach(async () => {
 describe('defaultConsent', () => {
   it('starts every optional purpose switched off', () => {
     const c = defaultConsent();
-    expect(c.optional).toEqual({ body: false, nutrition: false, photos: false, learning: false });
+    expect(c.optional).toEqual({ health: false, body: false, nutrition: false, photos: false, learning: false, stats: false });
     expect(c.terms_version).toBe('2026-12-beta');
     expect(new Date(c.accepted_at).toISOString()).toBe(c.accepted_at);
   });

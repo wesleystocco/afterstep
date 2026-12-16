@@ -105,6 +105,10 @@ Períodos 4 semanas, 3 meses, 1 ano e Tudo. Carga máxima por exercício (escolh
 
 Registre o peso e, opcionalmente, percentual de gordura (com origem BIA), cintura, braço direito e coxa direita. O histórico pode ser editado e excluído; os dados ficam no aparelho e sincronizam apenas com a permissão **Medidas corporais** ligada. O gráfico de peso aparece em Evolução.
 
+## Privacidade
+
+Perfil → Privacidade e permissões. Seis permissões: Dados de saúde (check-ins), Medidas corporais, Nutrição (água), Fotos de progresso (indisponível nesta versão), Aprendizado do app e Estatísticas de uso. Desligar corta o uso na hora (some da barra, da HOME e do +, para de gravar e de sincronizar) e não apaga nada. Apagar é separado, por categoria, com confirmação. Também: exportar meus dados (arquivo JSON no aparelho), apagar o que o app aprendeu (sugestões aceitas do Coach) e excluir a conta (pede o e-mail digitado). Consentimentos antigos não tinham Dados de saúde: o check-in fica desligado até a pessoa ligar.
+
 ## Animações e 3D
 
 - **Esfera de água 3D** (Three.js, carregada só na tela Água): o nível segue a meta, arrastar o dedo inclina a água, tocar faz respingar e cada registro balança a superfície. Sem WebGL ou com *movimento reduzido* aparece o anel simples.

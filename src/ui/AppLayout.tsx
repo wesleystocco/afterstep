@@ -8,7 +8,7 @@ import { QuickAddSheet } from './QuickAddSheet';
 import './desktop.css';
 import { getProfile, bodyEnabled, nutritionEnabled } from '../profile/profile';
 
-const FOCUS_ROUTES = ['/checkin', '/corpo/medir'];
+const FOCUS_ROUTES = ['/checkin', '/corpo/medir', '/privacidade'];
 
 export function AppLayout() {
   const [adding, setAdding] = useState(false);

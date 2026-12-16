@@ -1,5 +1,6 @@
 import { db, getMeta, nowIso, setMeta } from '../db/local';
 import { SYNC_TABLES, type Exercise, type Profile, type SyncTable } from '../db/types';
+import { isEnabled, type OptionalKey } from '../profile/profile';
 
 export type ProfilePatch = {
   display_name?: string | null;
@@ -48,6 +49,9 @@ function normalize(row: Row): Row {
   return out;
 }
 
+/** Tabelas que só sincronizam com a permissão ligada (desligar corta a coleta e o envio, sem apagar). */
+const CONSENT_FOR: Partial<Record<SyncTable, OptionalKey>> = { water_logs: 'nutrition', body_measurements: 'body', check_ins: 'health' };
+
 async function run(remote: Remote): Promise<SyncResult> {
   const result: SyncResult = { pushed: 0, pulled: 0 };
   // Cada etapa roda mesmo que outra falhe; só a primeira falha é reportada.
@@ -62,11 +66,8 @@ async function run(remote: Remote): Promise<SyncResult> {
   await attempt(() => syncProfile(remote));
   await attempt(async () => { result.pulled += await pullExercises(remote); });
   for (const table of SYNC_TABLES) {
-    if (table === 'water_logs' || table === 'body_measurements') {
-      const profile = (await db.profile.toArray())[0];
-      const purpose = table === 'water_logs' ? 'nutrition' : 'body';
-      if (profile?.consent?.optional[purpose] !== true) continue;
-    }
+    const purpose = CONSENT_FOR[table];
+    if (purpose && !isEnabled((await db.profile.toArray())[0], purpose)) continue;
     // Envio e puxada de uma tabela formam uma unidade: se o envio falha, a puxada dela é pulada.
     await attempt(async () => {
       result.pushed += await pushTable(remote, table);

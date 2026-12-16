@@ -1,4 +1,5 @@
 import { db, resetLocalData, setMeta } from '../db/local';
+import { setOptional } from '../profile/profile';
 import type { Routine } from '../db/types';
 import { createRoutine } from '../train/routines';
 import { finishSession, logSet, startSession } from '../session/session';
@@ -32,6 +33,7 @@ describe('coachCard', () => {
   beforeEach(async () => {
     await resetLocalData();
     await setMeta('user_id', 'u1');
+    await setOptional('health', true);
     await db.exercises.bulkPut([
       { id: 'x1', slug: 'supino', name: 'Supino reto', muscle_group: 'T', equipment: null, updated_at: '', deleted_at: null, server_seq: 1 },
     ]);

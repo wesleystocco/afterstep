@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { setMeta } from '../db/local';
 import { formatLiters } from '../lib/format';
 import { InstallHint } from '../lib/InstallHint';
-import { getProfile, nutritionEnabled, bodyEnabled } from '../profile/profile';
+import { bodyEnabled, getProfile, isEnabled, nutritionEnabled } from '../profile/profile';
 import { getActiveSession, startSession } from '../session/session';
 import { SyncChip } from '../sync/SyncChip';
 import { estimateMinutes, getRoutineWithExercises, listRoutines } from '../train/routines';
@@ -38,7 +38,7 @@ async function load() {
     : null;
   const week = weekOverview(routines, await db.workout_sessions.toArray());
   const recent = await recentSessions(5);
-  const checkInDue = !(await getCheckIn()) && !(await isSkipped());
+  const checkInDue = isEnabled(profile, 'health') && !(await getCheckIn()) && !(await isSkipped());
   const body = bodyEnabled(profile) ? { latest: (await latestMeasurement()) ?? null } : null;
   return { routine, detail, coach, active, water, week, recent, checkInDue, body, hasRoutines: routines.length > 0 };
 }

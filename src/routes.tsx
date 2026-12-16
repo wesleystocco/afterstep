@@ -22,6 +22,7 @@ import { SessionScreen } from './session/SessionScreen';
 import { SummaryScreen } from './session/SummaryScreen';
 import { BodyScreen } from './body/BodyScreen';
 import { MeasureScreen } from './body/MeasureScreen';
+import { PrivacyScreen } from './privacy/PrivacyScreen';
 
 export const routes: RouteObject[] = [
   { path: '/entrar', element: <Login /> },
@@ -61,6 +62,7 @@ export const routes: RouteObject[] = [
                   { path: '/corpo/medir', element: <MeasureScreen /> },
                   { path: '/corpo/medir/:id', element: <MeasureScreen /> },
                   { path: '/perfil', element: <ProfileScreen /> },
+                  { path: '/privacidade', element: <PrivacyScreen /> },
                   { element: <RequireAdmin />, children: [{ path: '/admin', element: <AdminPanel /> }] },
                 ],
               },

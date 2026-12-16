@@ -31,7 +31,7 @@ describe('FloatingNav add button', () => {
 
 describe('QuickAddSheet', () => {
   const turnOnNutrition = () => saveProfile({
-    consent: { ...defaultConsent(), optional: { body: false, nutrition: true, photos: false, learning: false } },
+    consent: { ...defaultConsent(), optional: { body: false, nutrition: true, photos: false, learning: false, health: true } },
   });
 
   it('shows the water action only when nutrition is enabled', async () => {
@@ -74,7 +74,15 @@ describe('QuickAddSheet', () => {
     expect(screen.getByTestId('where').textContent).toBe('/');
   });
 
+  it('hides the check-in without the Dados de saúde permission', async () => {
+    withRouter(<QuickAddSheet open onClose={() => {}} />);
+    await screen.findByRole('button', { name: /Começar treino/ });
+    expect(screen.queryByRole('button', { name: /Fazer check-in/ })).toBeNull();
+  });
+
   it('opens the check-in', async () => {
+    const { setOptional } = await import('../profile/profile');
+    await setOptional('health', true);
     const onClose = vi.fn();
     withRouter(<QuickAddSheet open onClose={onClose} />);
     fireEvent.click(await screen.findByRole('button', { name: /Fazer check-in/ }));
