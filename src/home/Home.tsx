@@ -2,13 +2,18 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { setMeta } from '../db/local';
+import { formatLiters } from '../lib/format';
 import { InstallHint } from '../lib/InstallHint';
+import { getProfile, nutritionEnabled } from '../profile/profile';
 import { getActiveSession, startSession } from '../session/session';
 import { SyncChip } from '../sync/SyncChip';
 import { estimateMinutes, getRoutineWithExercises, listRoutines } from '../train/routines';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
+import { Ring } from '../ui/Ring';
 import { Screen } from '../ui/Screen';
+import { Skeleton } from '../ui/Skeleton';
+import { addWater, listWater, sumMl } from '../water/water';
 import { coachCard, greeting, pickToday } from './today';
 import './home.css';
 
@@ -20,7 +25,11 @@ async function load() {
   const detail = routine ? await getRoutineWithExercises(routine.id) : undefined;
   const coach = detail ? await coachCard(detail.items) : null;
   const active = (await getActiveSession()) ?? null;
-  return { routine, detail, coach, active, hasRoutines: routines.length > 0 };
+  const profile = await getProfile();
+  const water = nutritionEnabled(profile)
+    ? { total: sumMl(await listWater()), goal: profile!.water_goal_ml }
+    : null;
+  return { routine, detail, coach, active, water, hasRoutines: routines.length > 0 };
 }
 
 export function Home() {
@@ -30,8 +39,8 @@ export function Home() {
   const now = new Date();
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
 
-  if (!data) return <Screen><p className="form-note">Carregando…</p></Screen>;
-  const { routine, detail, coach, active } = data;
+  if (!data) return <Screen><Skeleton height="28px" width="60%" /><div className="stack" style={{ marginTop: 16 }}><Skeleton height="140px" /><Skeleton height="96px" /></div></Screen>;
+  const { routine, detail, coach, active, water } = data;
   const minutes = detail ? estimateMinutes(detail.items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }))) : 0;
 
   return (
@@ -68,6 +77,22 @@ export function Home() {
           <span className="eyebrow">TREINO DE HOJE</span>
           <h2>{data.hasRoutines ? 'Dia de descanso' : 'Sem fichas ainda'}</h2>
           <Link to="/treino">{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha'}</Link>
+        </GlassCard>
+      )}
+
+      {water && (
+        <GlassCard className="home__card home__water">
+          <Link to="/agua" className="home__water-link">
+            <Ring
+              value={water.total / water.goal} size={72} stroke={8} ariaLabel="Água de hoje"
+              label={`${Math.round((water.total / water.goal) * 100)}%`}
+            />
+            <span className="home__water-text">
+              <span className="eyebrow">Água</span>
+              <strong>{formatLiters(water.total)} de {formatLiters(water.goal)}</strong>
+            </span>
+          </Link>
+          <Button variant="ghost" onClick={() => addWater(250)}>+250 ml</Button>
         </GlassCard>
       )}
 
