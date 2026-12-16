@@ -29,20 +29,20 @@
 .planb__build-title { font-family: var(--font-display); font-size: 30px; line-height: 1.05; text-align: center; margin: 0 0 6px; letter-spacing: -0.02em; }
 .nn { margin: 0; display: grid; gap: 14px; }
 .nn svg { width: 100%; height: auto; overflow: visible; }
-.nn__edge { stroke: rgba(243, 244, 245, 0.07); stroke-width: 1; }
-.nn__pulse { stroke: var(--lime); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 10 400; stroke-dashoffset: 10; opacity: 0;
-  animation: nn-pulse calc(var(--nn-t) * 0.42) cubic-bezier(.4, 0, .2, 1) both; filter: drop-shadow(0 0 3px rgba(183, 243, 77, 0.9)); }
+.nn__edge { stroke: rgba(183, 243, 77, 0.13); stroke-width: 1; }
+.nn__pulse { stroke: #E9FFC2; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 400; stroke-dashoffset: 10; opacity: 0;
+  animation: nn-pulse calc(var(--nn-t) * 0.42) cubic-bezier(.4, 0, .2, 1) both; filter: drop-shadow(0 0 4px rgba(183, 243, 77, 1)); }
 @keyframes nn-pulse { 0% { stroke-dashoffset: 10; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -150; opacity: 0; } }
 .nn__node circle:not(.nn__halo) { fill: #1c2024; stroke: rgba(243, 244, 245, 0.25); stroke-width: 1.5; transition: fill var(--dur); }
 .nn__halo { opacity: 0; }
-.nn__node { animation: nn-light calc(var(--nn-t) * 0.3) var(--ease-out) both; }
-.nn__node circle:not(.nn__halo) { animation: nn-dot calc(var(--nn-t) * 0.3) var(--ease-out) both; animation-delay: inherit; }
-.nn__halo { animation: nn-halo calc(var(--nn-t) * 0.3) var(--ease-out) both; animation-delay: inherit; }
+.nn__node { animation: nn-light calc(var(--nn-t) * 0.3) var(--ease-out) var(--nn-at, 0s) both; }
+.nn__node circle:not(.nn__halo) { animation: nn-dot calc(var(--nn-t) * 0.3) var(--ease-out) var(--nn-at, 0s) both; }
+.nn__halo { animation: nn-halo calc(var(--nn-t) * 0.3) var(--ease-out) var(--nn-at, 0s) both; }
 @keyframes nn-halo { from { opacity: 0; } to { opacity: 1; } }
-@keyframes nn-light { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes nn-light { from { opacity: 0.4; } to { opacity: 1; } }
 @keyframes nn-dot { from { fill: #1c2024; } to { fill: var(--lime); stroke: var(--lime); opacity: 1; } }
-.nn text { font-family: var(--font-body, inherit); font-size: 12px; fill: var(--chalk); }
-.nn__node--out text { font-family: var(--font-display); font-weight: 700; font-size: 13px; fill: var(--lime); }
+.nn text { font-family: var(--font-body, inherit); font-size: 13px; font-weight: 600; fill: var(--chalk); }
+.nn__node--out text { font-family: var(--font-poster); font-weight: 800; font-size: 17px; letter-spacing: 0.01em; text-transform: uppercase; fill: var(--lime); }
 .nn figcaption { text-align: center; color: var(--muted); font-size: 14px; min-height: 20px; }
 
 /* A semana pronta. */
@@ -67,3 +67,4 @@
   .app-shell .planb { max-width: 720px; }
   .choice--grid { grid-template-columns: repeat(4, 1fr); }
 }
+.planb .ficha__head .screen__title { white-space: normal; font-size: 26px; line-height: 1.1; }

@@ -48,6 +48,7 @@ Requisitos: Node 22 ou mais novo.
 5. **Check-in (etapa 2):** execute `supabase/migrations/0003_checkin.sql` do mesmo jeito, **antes** de publicar a versão com check-in.
 6. **Medidas corporais (etapa 2):** execute `supabase/migrations/0004_body_measurements.sql` antes de publicar a versão com a tela Corpo.
 7. **Nutrição (etapa 2):** execute `supabase/migrations/0005_nutrition.sql` e depois `supabase/migrations/0006_foods_taco.sql` (a base de alimentos), **antes** de publicar a versão com Nutrição. Depois rode `npm run test:rls`.
+8. **Montar meu treino e corpo rápido (etapa 3):** execute `supabase/migrations/0007_plan_profile.sql` (altura, tipo de físico, tempo e local do treino no perfil) antes de publicar essa versão. Depois rode `npm run test:rls`.
 
 ## Como testar o banco (RLS)
 

@@ -8,8 +8,8 @@
 .bodytype__card span { font-size: 11px; line-height: 15px; color: var(--muted); }
 .bodytype__card--on { border-color: var(--lime); background: rgba(183, 243, 77, 0.1); box-shadow: 0 0 0 1px var(--lime), 0 10px 30px rgba(183, 243, 77, 0.18); }
 .silhouette { width: 46px; height: 76px; margin-bottom: 4px; overflow: visible; }
-.silhouette circle, .silhouette path:not(.silhouette__lines path) { fill: rgba(243, 244, 245, 0.16); }
-.silhouette line { stroke: rgba(243, 244, 245, 0.16); stroke-linecap: round; }
+.silhouette circle, .silhouette path:not(.silhouette__lines path) { fill: rgba(243, 244, 245, 0.3); }
+.silhouette line { stroke: rgba(243, 244, 245, 0.3); stroke-linecap: round; }
 .silhouette__lines path { fill: none; stroke: rgba(10, 12, 14, 0.55); stroke-width: 1.2; stroke-linecap: round; }
 .bodytype__card--on .silhouette circle, .bodytype__card--on .silhouette path:not(.silhouette__lines path) { fill: var(--lime); }
 .bodytype__card--on .silhouette line { stroke: var(--lime); }

@@ -127,3 +127,42 @@
 .home__food > svg:last-child { color: var(--muted); transition: transform var(--dur) var(--ease-out); }
 .home__food-link:hover .home__food > svg:last-child { transform: translateX(4px); color: var(--chalk); }
 .home__water .btn svg { margin-right: 4px; vertical-align: -3px; }
+
+/* HOME nova: o cartão do treino de hoje é o único lugar ousado da tela.
+   Nome em letra de cartaz entrando letra a letra; corpo à direita acendendo os músculos do dia. */
+.app-shell .home__hero { min-height: 236px; padding: 22px 20px 20px; align-content: end; }
+.home__hero-map { position: absolute; right: -6px; top: 10px; bottom: 10px; width: 46%; max-width: 190px; display: grid; place-items: center end; pointer-events: none; }
+.muscles { height: 100%; max-height: 230px; width: auto; overflow: visible; }
+.muscles__body { fill: rgba(243, 244, 245, 0.06); stroke: rgba(243, 244, 245, 0.16); stroke-width: 0.8; }
+.muscles__off ellipse { fill: rgba(243, 244, 245, 0.07); }
+.muscles__on ellipse { fill: var(--lime); filter: drop-shadow(0 0 5px rgba(183, 243, 77, 0.85)); }
+.muscles__on { animation: mm-on 560ms var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
+@keyframes mm-on { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+.muscles__aura { opacity: 0.9; }
+
+.home__hero-body { position: relative; display: grid; gap: 8px; }
+.home__hero-body > :not(.btn) { max-width: 64%; }
+.home__head h1 { white-space: nowrap; }
+.home__kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--lime); }
+.app-shell .home__hero h2.home__poster { margin: 0; max-width: none; font-family: var(--font-poster); font-weight: 900; font-size: 58px; line-height: 0.88;
+  text-transform: uppercase; letter-spacing: 0.005em; color: var(--chalk); text-wrap: balance; }
+.home__poster span { display: inline-block; white-space: pre; animation: poster-in 520ms cubic-bezier(.2, .9, .25, 1.15) both; }
+@keyframes poster-in { from { opacity: 0; transform: translateY(55%) skewY(6deg); } to { opacity: 1; transform: none; } }
+.home__muscles { margin: 0; font-size: 14px; font-weight: 600; color: rgba(243, 244, 245, 0.78); }
+.app-shell .home__hero .btn--cta { justify-self: stretch; width: 100%; margin-top: 8px; }
+.app-shell .home__hero .home__nums strong { font-family: var(--font-poster); font-weight: 800; font-size: 46px; }
+
+.plan-cta-link { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home__poster span, .muscles__on { animation: none; }
+}
+@media (min-width: 900px) {
+  .app-shell .home__hero { min-height: 300px; }
+  .home__hero-map { width: 34%; max-width: 230px; right: 18px; }
+  .home__hero-body > :not(.btn) { max-width: 62%; }
+  .muscles { max-height: 280px; }
+  .app-shell .home__hero h2.home__poster { font-size: clamp(56px, 5.2vw, 80px); }
+  .app-shell .home__hero .btn--cta { justify-self: start; width: auto; }
+  .app-shell .home__hero .home__nums strong { font-size: 60px; }
+}

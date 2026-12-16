@@ -200,3 +200,33 @@ describe('Treino de hoje on HOME', () => {
     expect(within(nums).getByText('minutos')).toBeTruthy();
   });
 });
+
+describe('Mapa dos músculos de hoje', () => {
+  it('names the muscles the routine works, lighting them on the body', async () => {
+    const { saveRow } = await import('../db/repo');
+    await saveRow('routines', { id: 'r1', name: 'Puxar A', day_of_week: new Date().getDay(), origin: 'regras', position: 0 });
+    const ex = [['e1', 'Remada curvada', 'Costas'], ['e2', 'Rosca direta', 'Bíceps'], ['e3', 'Puxada frontal', 'Costas']];
+    for (const [i, [id, name, m]] of ex.entries()) {
+      await db.exercises.put({ id, slug: id, name, muscle_group: m, equipment: null, updated_at: '', deleted_at: null, server_seq: i + 1 });
+      await saveRow('routine_exercises', { id: `re${i}`, routine_id: 'r1', exercise_id: id, position: i, sets: 3, reps_min: 8, reps_max: 12, rest_seconds: 90 });
+    }
+    renderHome();
+    expect(await screen.findByRole('img', { name: 'Músculos de hoje: Costas e Bíceps' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Puxar A' })).toBeTruthy();
+  });
+});
+
+describe('Montar meu treino on HOME', () => {
+  it('invites to build the week until the person has answered once', async () => {
+    renderHome();
+    const link = await screen.findByRole('link', { name: /Montar meu treino/ });
+    expect(link.getAttribute('href')).toBe('/treino/montar');
+  });
+
+  it('is gone once the plan was built', async () => {
+    await saveProfile({ session_minutes: 45 });
+    renderHome();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('link', { name: /Montar meu treino/ })).toBeNull();
+  });
+});

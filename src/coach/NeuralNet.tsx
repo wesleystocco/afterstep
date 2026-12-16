@@ -28,6 +28,8 @@ export function NeuralNet({ inputs, outputs, durationMs }: { inputs: string[]; o
   yIn.forEach((a, i) => yMid.forEach((b, j) => edges.push({ x1: COL.in, y1: a, x2: COL.mid, y2: b, layer: 0, k: i * HIDDEN + j })));
   yMid.forEach((a, i) => yOut.forEach((b, j) => edges.push({ x1: COL.mid, y1: a, x2: COL.out, y2: b, layer: 1, k: i * outputs.length + j })));
   const unit = durationMs / 1000;
+  /** Momento em que cada ponto acende, como variável CSS (as bolinhas e o halo leem a mesma). */
+  const lit = (at: number) => ({ ['--nn-at' as string]: `${(unit * at).toFixed(3)}s` });
 
   return (
     <figure className="nn" style={{ ['--nn-t' as string]: `${unit}s` }}>
@@ -42,24 +44,24 @@ export function NeuralNet({ inputs, outputs, durationMs }: { inputs: string[]; o
           <g key={`${e.layer}-${e.k}`}>
             <line className="nn__edge" x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} />
             <line className={`nn__pulse nn__pulse--${e.layer}`} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}
-              style={{ animationDelay: `calc(var(--nn-t) * ${(e.layer === 0 ? 0.05 : 0.38) + ((e.k * 37) % 23) / 100})` }} />
+              style={{ animationDelay: `${(unit * ((e.layer === 0 ? 0.05 : 0.38) + ((e.k * 37) % 23) / 100)).toFixed(3)}s` }} />
           </g>
         ))}
         {yIn.map((y, i) => (
-          <g key={`in-${i}`} className="nn__node nn__node--in" style={{ animationDelay: `calc(var(--nn-t) * ${i * 0.04})` }}>
+          <g key={`in-${i}`} className="nn__node nn__node--in" style={lit(i * 0.04)}>
             <circle cx={COL.in} cy={y} r="14" fill="url(#nn-glow)" className="nn__halo" />
             <circle cx={COL.in} cy={y} r="6" />
             <text x={COL.in - 14} y={y + 4} textAnchor="end">{inputs[i]}</text>
           </g>
         ))}
         {yMid.map((y, i) => (
-          <g key={`mid-${i}`} className="nn__node nn__node--mid" style={{ animationDelay: `calc(var(--nn-t) * ${0.3 + i * 0.04})` }}>
+          <g key={`mid-${i}`} className="nn__node nn__node--mid" style={lit(0.3 + i * 0.04)}>
             <circle cx={COL.mid} cy={y} r="14" fill="url(#nn-glow)" className="nn__halo" />
             <circle cx={COL.mid} cy={y} r="5" />
           </g>
         ))}
         {yOut.map((y, i) => (
-          <g key={`out-${i}`} className="nn__node nn__node--out" style={{ animationDelay: `calc(var(--nn-t) * ${0.62 + i * 0.05})` }}>
+          <g key={`out-${i}`} className="nn__node nn__node--out" style={lit(0.62 + i * 0.05)}>
             <circle cx={COL.out} cy={y} r="16" fill="url(#nn-glow)" className="nn__halo" />
             <circle cx={COL.out} cy={y} r="7" />
             <text x={COL.out + 16} y={y + 4}>{outputs[i]}</text>

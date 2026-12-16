@@ -23,6 +23,8 @@ import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
 import { recentSessions, weekOverview } from './week';
 import { db } from '../db/local';
+import { PlanCta } from '../coach/PlanCta';
+import { joinPt, MuscleMap } from './MuscleMap';
 import './home.css';
 import { latestMeasurement } from '../body/body';
 
@@ -45,7 +47,27 @@ async function load() {
   const food = nutritionEnabled(profile)
     ? { kcal: foodTotals(await listDay(localDay())).kcal, goal: profile?.kcal_goal ?? null }
     : null;
-  return { routine, detail, coach, active, water, week, recent, checkInDue, body, food, hasRoutines: routines.length > 0 };
+  const muscles = detail ? musclesOf(detail.items.map((i) => i.exercise.muscle_group)) : [];
+  return {
+    routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles,
+    hasRoutines: routines.length > 0, planAsked: profile?.session_minutes != null,
+  };
+}
+
+/** Grupos musculares do dia, do mais treinado para o menos, sem repetir. */
+function musclesOf(groups: string[]): string[] {
+  const count = new Map<string, number>();
+  groups.forEach((g) => count.set(g, (count.get(g) ?? 0) + 1));
+  return [...count.keys()].sort((x, y) => count.get(y)! - count.get(x)!);
+}
+
+/** Nome do treino letra a letra, para a entrada em cascata (o texto lido continua o nome inteiro). */
+function Poster({ text }: { text: string }) {
+  return (
+    <h2 className="home__poster" aria-label={text}>
+      {[...text].map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${i * 28}ms` }}>{c}</span>)}
+    </h2>
+  );
 }
 
 export function Home() {
@@ -56,7 +78,7 @@ export function Home() {
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
 
   if (!data) return <Screen><Skeleton height="28px" width="60%" /><div className="stack" style={{ marginTop: 16 }}><Skeleton height="140px" /><Skeleton height="96px" /></div></Screen>;
-  const { routine, detail, coach, active, water, week, recent, checkInDue, body, food } = data;
+  const { routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles } = data;
   const minutes = detail ? estimateMinutes(detail.items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }))) : 0;
 
   return (
@@ -89,13 +111,11 @@ export function Home() {
       {routine && detail ? (
         <Tilt>
         <GlassCard className="home__card glass--hero home__hero">
-          <div className="home__hero-art" aria-hidden="true">
-            <span className="home__hero-glow" />
-            <Icon name="dumbbell" size={72} weight="duotone" />
-          </div>
+          <div className="home__hero-map"><MuscleMap muscles={muscles} /></div>
           <div className="home__hero-body">
-            <span className="eyebrow home__hero-eyebrow"><Icon name="fire" size={14} weight="fill" />TREINO DE HOJE</span>
-            <h2>{routine.name}</h2>
+            <span className="home__kicker"><Icon name="fire" size={14} weight="fill" />Treino de hoje</span>
+            <Poster text={routine.name} />
+            {muscles.length > 0 && <p className="home__muscles">{joinPt(muscles)}</p>}
             <ul className="home__nums" aria-label="Resumo do treino de hoje">
               <li><strong>{detail.items.length}</strong><span>exercícios</span></li>
               <li><strong>~{minutes}</strong><span>minutos</span></li>
@@ -116,6 +136,8 @@ export function Home() {
           <Link to="/treino">{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha'}</Link>
         </GlassCard>
       )}
+
+      {!data.planAsked && <PlanCta text={data.hasRoutines ? 'Ajuste a semana ao seu corpo, objetivo e tempo' : undefined} />}
 
       {water && (
         <GlassCard className="home__card glass--cyan home__water">

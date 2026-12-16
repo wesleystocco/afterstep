@@ -13,6 +13,8 @@
   --orange: #ff9c55;
   --soft: #c9ccd1;
   --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  /* Só nos títulos-cartaz (nome do treino de hoje): condensada e esportiva. */
+  --font-poster: 'Big Shoulders Display Variable', 'Arial Narrow', system-ui, sans-serif;
   --font-body: 'Inter Variable', system-ui, sans-serif;
   color-scheme: dark;
 }
