@@ -7,6 +7,7 @@ import { formatKg } from '../lib/format';
 import { getActiveSession, lastPerformance, startSession } from '../session/session';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
+import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { deleteRoutine, estimateMinutes, getRoutineWithExercises, totalSets } from './routines';
 import './train.css';
@@ -36,30 +37,46 @@ export function Ficha() {
   const inputs = items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }));
 
   return (
-    <Screen title={routine.name}>
-      <p className="form-note">
-        {items.length} exercícios · {totalSets(inputs)} séries · ~{estimateMinutes(inputs)} min ·{' '}
-        <Link to={`/treino/ficha/${routine.id}/editar`}>Editar</Link>
-      </p>
+    <Screen className="ficha">
+      <header className="ficha__head">
+        <Link to="/treino" className="icon-btn" aria-label="Voltar para Treino"><Icon name="chevron-left" size={20} /></Link>
+        <h1 className="screen__title">{routine.name}</h1>
+        <Link to={`/treino/ficha/${routine.id}/editar`} className="icon-btn" aria-label="Editar ficha"><Icon name="edit" size={18} /></Link>
+      </header>
+      <ul className="big-nums ficha__nums" aria-label="Resumo da ficha">
+        <li><strong>{items.length}</strong><span>exercícios</span></li>
+        <li><strong>{totalSets(inputs)}</strong><span>séries</span></li>
+        <li><strong>~{estimateMinutes(inputs)}</strong><span>minutos</span></li>
+      </ul>
       {routine.origin === 'regras' && (
         <GlassCard className="note-card">
           Montada por regras. As cargas são sugestões e você ajusta na hora. O Coach só passa a personalizar depois de 8 sessões.
         </GlassCard>
       )}
-      <ul className="exercise-list" id="ficha-items">
-        {items.map((i) => (
-          <li key={i.id}>
-            <strong>{i.exercise.name}</strong>
-            <span className="form-note">{i.sets} × {i.reps_min}{hints[i.id] ?? ''}</span>
+      <ol className="exercise-list ficha__list" id="ficha-items" aria-label="Exercícios da ficha">
+        {items.map((i, n) => (
+          <li key={i.id} style={{ animationDelay: `${n * 45}ms` }}>
+            <span className="ficha__n" aria-hidden="true">{n + 1}</span>
+            <span className="ficha__ex">
+              <strong>{i.exercise.name}</strong>
+              <span className="form-note">{[i.exercise.muscle_group, i.exercise.equipment].filter(Boolean).join(' · ')}</span>
+            </span>
+            <span className="ficha__sets">
+              <strong>{i.sets} × {i.reps_min === i.reps_max ? i.reps_min : `${i.reps_min}–${i.reps_max}`}</strong>
+              {hints[i.id] && <span className="ficha__hint">{hints[i.id].replace(' · ', '')}</span>}
+            </span>
           </li>
         ))}
-      </ul>
-      <div className="stack" style={{ marginTop: 20 }}>
+      </ol>
+      {items.length === 0 && <p className="form-note">Esta ficha está vazia. Toque em editar para adicionar exercícios.</p>}
+      <div className="stack ficha__actions">
         <Button
+          className="btn--cta"
           disabled={items.length === 0}
           onClick={async () => navigate('/sessao/' + (await startSession(routine.id)))}
         >
           {active && active.routine_id !== routine.id ? 'Continuar treino em andamento' : active ? 'Continuar treino' : 'Começar treino'}
+          <span className="btn__chip"><Icon name="play" size={16} weight="fill" /></span>
         </Button>
         {confirming ? (
           <>

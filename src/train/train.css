@@ -23,3 +23,48 @@
 .edit-item__grid label { display: grid; gap: 4px; font-size: 11px; color: var(--muted); }
 .edit-item__grid input { min-height: 44px; border-radius: 12px; border: 1px solid rgba(243,244,245,.12); background: var(--void); padding: 0 8px; width: 100%; }
 .link-btn { background: none; border: 0; color: var(--coral); font-size: 22px; line-height: 1; min-width: 44px; min-height: 44px; }
+
+/* Acabamento: semana em pílulas, números grandes, linhas de ficha e lista numerada. */
+.week__day { min-height: 58px; align-content: center; }
+.week__day strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.week__day--planned:not(.week__day--today) { border-color: rgba(183, 243, 77, 0.25); }
+.week__day--planned:not(.week__day--today) strong { color: var(--lime); }
+.week__day:not(.week__day--planned) strong { color: var(--disabled); font-weight: 500; }
+.today-card { gap: 10px; padding: 20px; }
+.today-card__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.today-card__link { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--soft); text-decoration: none; min-height: 32px; }
+.today-card__link:hover { color: var(--chalk); }
+.today-card h2 { font-size: 32px; line-height: 36px; }
+.today-card__go { width: auto; justify-self: start; padding: 0 8px 0 24px; box-shadow: var(--glow-lime); }
+.today-card--rest { position: relative; overflow: hidden; }
+.today-card__rest-icon { position: absolute; right: 18px; top: 18px; color: var(--violet-light); opacity: 0.8; animation: float 5s ease-in-out infinite; }
+.big-nums { list-style: none; margin: 2px 0 4px; padding: 0; display: flex; gap: 24px; }
+.big-nums li { display: grid; }
+.big-nums strong { font-family: var(--font-display); font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.big-nums span { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.pill-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  color: var(--lime); background: rgba(183, 243, 77, 0.1); border: 1px solid rgba(183, 243, 77, 0.3); text-decoration: none; transition: box-shadow var(--dur), background var(--dur); }
+.pill-link:hover { background: rgba(183, 243, 77, 0.16); box-shadow: 0 0 18px rgba(183, 243, 77, 0.3); }
+.ficha-row { gap: 14px; padding: 14px 16px; justify-content: flex-start; }
+.ficha-row__day { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  color: var(--lime); background: rgba(183, 243, 77, 0.1); }
+.ficha-row__main { flex: 1; min-width: 0; }
+.ficha-row > svg { color: var(--muted); transition: transform var(--dur) var(--ease-out); }
+.plain-link:hover .ficha-row > svg { transform: translateX(3px); color: var(--chalk); }
+
+.ficha__head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ficha__head .screen__title { flex: 1; min-width: 0; margin: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ficha__head .icon-btn { text-decoration: none; }
+.ficha__nums { justify-content: center; margin-bottom: 16px; }
+.ficha__list { counter-reset: none; }
+.ficha__list > li { align-items: center; gap: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); animation: rise 380ms var(--ease-out) both; }
+.ficha__n { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 14px;
+  color: var(--void); background: var(--lime); }
+.ficha__ex { display: grid; flex: 1; min-width: 0; }
+.ficha__ex strong { font-size: 15px; }
+.ficha__sets { display: grid; justify-items: end; gap: 2px; text-align: right; }
+.ficha__sets strong { font-family: var(--font-display); font-size: 16px; white-space: nowrap; }
+.ficha__hint { font-size: 11px; color: var(--lime); white-space: nowrap; }
+.ficha__actions { margin-top: 20px; }
+.ficha__actions .btn--cta { padding: 0 8px 0 24px; box-shadow: var(--glow-lime); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
