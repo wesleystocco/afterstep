@@ -10,6 +10,7 @@ const navItems: NavItem[] = [
   { to: '/', label: 'Home', icon: 'home' },
   { to: '/treino', label: 'Treino', icon: 'dumbbell' },
   { to: '/agua', label: 'Água', icon: 'droplet' },
+  { to: '/evolucao', label: 'Evolução', icon: 'chart' },
   { to: '/perfil', label: 'Perfil', icon: 'user' },
 ];
 
