@@ -1,0 +1,38 @@
+# Continuação automática do AFTERSTEP
+
+Este arquivo é o roteiro das rodadas automáticas (tarefa agendada no app do Claude).
+Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, marca o item e escreve uma linha no Registro.
+
+## Regras de toda rodada
+
+- Ramo de trabalho: `etapa-4-progressao` (criado a partir de `etapa-3-treino-automatico`). Nunca trabalhar direto na `main`.
+- Teste primeiro (TDD): escrever o teste, ver falhar, implementar, ver passar.
+- Antes de subir: `npx vitest run`, `npx tsc -b` e `npm run build` sem erro. Se algo falhar e não der para resolver, **não subir**: anotar no Registro e parar.
+- Commits terminam com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Textos do app em português do Brasil, frases curtas.
+- Nunca chamar o plano de "IA" ou "rede neural" no texto do app. Nada de promessa de saúde ("queima", "emagrece"). Nunca prescrever dieta.
+- Nunca coletar dados novos de saúde (doenças, remédios, dor detalhada, gestação): depende da revisão jurídica.
+- Nunca baixar fotos ou outros arquivos novos. Nunca pôr chaves, senhas ou o código de convite no repositório.
+- A paleta é verde-limão sobre escuro, fonte de cartaz só em títulos de destaque.
+
+## Roteiro
+
+1. [ ] **Publicar o que está pronto.** Rodar `npm run test:rls`.
+   - Se passar inteiro: juntar `etapa-2-nutricao` na `main`, depois `etapa-3-treino-automatico` na `main`, rodar a suíte inteira na `main` e dar push (o site publica sozinho).
+   - Se falhar ou for pulado: não juntar nada, anotar o motivo no Registro e seguir para o item 2 (este item volta a ser tentado na próxima rodada, antes do item escolhido).
+2. [ ] **Baixar a carga quando não está dando.** Em `src/coach/rules.ts`, `suggestNext` passa a aceitar as duas últimas vezes do exercício. Se nas duas a pessoa ficou abaixo de `repsMin` em alguma série com RIR 0 (ou sem RIR), sugerir reduzir cerca de 10% da carga, arredondada para o incremento do equipamento, nunca abaixo de zero, com `reason: 'reduce'`. Texto: "Baixe para X kg e capriche na técnica". O check-in continua só podendo manter, nunca subir.
+3. [ ] **Incremento pelo equipamento.** Barra, máquina e cabo: +2,5 kg. Halter/halteres: +1 kg. Peso do corpo: em vez de carga, +1 repetição até `repsMax + 4`, depois sugerir a versão mais difícil (item 4). Testes para cada caso.
+4. [ ] **Versão mais fácil ou mais difícil do exercício.** Um mapa simples em `src/coach/variations.ts` só com exercícios que já existem na biblioteca (ex.: Barra fixa ↔ Puxada frontal; Flexão ↔ Supino na máquina; Agachamento livre ↔ Leg press; Agachamento búlgaro ↔ Afundo). Na sessão, quando a sugestão for `reduce` duas vezes seguidas, mostrar "Trocar por uma versão mais fácil" que troca o exercício só naquela ficha, com confirmação.
+5. [ ] **Reavaliar a cada 4 semanas.** Na HOME, quando as fichas de origem `regras` tiverem 28 dias ou mais, mostrar um cartão "4 semanas de plano: quer refazer Montar meu treino?" que leva a `/treino/montar`. Some ao montar de novo ou ao dispensar.
+6. [ ] **Acabamento visual.** Evolução, Água e Nutrição com a mesma linguagem da HOME nova (números grandes na fonte de cartaz, uma entrada animada só, respeitando movimento reduzido). Conferir no navegador em 375 px e 1440 px.
+
+## Precisa do dono (não fazer sozinho)
+
+- Rodar no Supabase os SQL `0005_nutrition.sql`, `0006_foods_taco.sql` e `0007_plan_profile.sql`.
+- Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
+- Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
+- Fotos novas e revogar o convite de teste depois de publicar.
+
+## Registro
+
+- 16/12/2026: roteiro criado. Ramo `etapa-3-treino-automatico` com HOME nova, Montar meu treino, corpo rápido e fotos.
