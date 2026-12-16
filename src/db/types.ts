@@ -91,7 +91,8 @@ export interface TableRows {
 export interface Consent {
   accepted_at: string;
   terms_version: string;
-  optional: { body: boolean; nutrition: boolean; photos: boolean; learning: boolean };
+  /** health e stats chegaram depois: em consentimentos antigos faltam e valem como desligados. */
+  optional: { body: boolean; nutrition: boolean; photos: boolean; learning: boolean; health?: boolean; stats?: boolean };
 }
 
 export interface Profile {

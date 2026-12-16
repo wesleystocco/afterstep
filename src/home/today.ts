@@ -1,4 +1,4 @@
-import { getCheckIn, readinessFlags } from '../checkin/checkin';
+import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { applyReadiness, explain, suggestNext, type Suggestion } from '../coach/rules';
 import type { Routine } from '../db/types';
 import { lastPerformance } from '../session/session';
@@ -22,7 +22,7 @@ export interface CoachCard {
 }
 
 export async function coachCard(items: RoutineItem[]): Promise<CoachCard | null> {
-  const flags = readinessFlags(await getCheckIn());
+  const flags = readinessFlags(await activeCheckIn());
   for (const item of items) {
     const perf = await lastPerformance(item.exercise_id);
     const suggestion = applyReadiness(suggestNext(perf, { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max }), perf, flags);

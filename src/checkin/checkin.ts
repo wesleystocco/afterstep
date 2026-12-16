@@ -1,6 +1,7 @@
 import { db, getMeta, setMeta } from '../db/local';
 import { saveRow } from '../db/repo';
 import type { CheckIn, CheckInAnswers } from '../db/types';
+import { getProfile, isEnabled } from '../profile/profile';
 import { localDay } from '../water/water';
 
 const RANGES: Record<keyof CheckInAnswers, [number, number]> = { sleep: [1, 4], energy: [1, 3], soreness: [0, 2], mood: [1, 3] };
@@ -16,6 +17,7 @@ export async function checkInId(userId: string, day: string): Promise<string> {
 }
 
 export async function saveCheckIn(answers: CheckInAnswers, at: Date = new Date()): Promise<CheckIn> {
+  if (!isEnabled(await getProfile(), 'health')) throw new Error('consent');
   for (const [key, [lo, hi]] of Object.entries(RANGES) as Array<[keyof CheckInAnswers, [number, number]]>) {
     const v = answers[key];
     if (v !== null && (!Number.isInteger(v) || v < lo || v > hi)) throw new Error(`Resposta inválida: ${key}`);
@@ -30,6 +32,11 @@ export async function saveCheckIn(answers: CheckInAnswers, at: Date = new Date()
 export async function getCheckIn(day: string = localDay()): Promise<CheckIn | undefined> {
   const rows = await db.check_ins.where('day').equals(day).toArray();
   return rows.find((r) => r.deleted_at === null);
+}
+
+/** O check-in de hoje só vale (Coach, HOME) com a permissão Dados de saúde ligada. */
+export async function activeCheckIn(day: string = localDay()): Promise<CheckIn | undefined> {
+  return isEnabled(await getProfile(), 'health') ? getCheckIn(day) : undefined;
 }
 
 /** "Pular hoje": fica só neste aparelho e não grava nenhum dado de saúde. */
