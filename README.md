@@ -1,5 +1,105 @@
 # AFTERSTEP
 
-App web instalavel (PWA) de treino adaptativo, em fase de beta fechado.
+App web instalável (PWA) de treino adaptativo, em **beta fechado**. Funciona no navegador do computador, do Android e do iPhone, guarda os dados no próprio aparelho e sincroniza com a conta quando há internet.
 
-Estado: estrutura inicial. O codigo do app e as migracoes do banco (Supabase) entram nas proximas etapas.
+> Beta: não é aconselhamento médico nem profissional. Os textos de Termos e Privacidade são provisórios e precisam de revisão jurídica antes de abrir para mais pessoas.
+
+## O que a etapa 1 entrega
+
+- Conta por convite (e-mail e senha), com consentimento e aviso de beta.
+- Fichas iniciais por objetivo (modelo por regras), criar, editar e excluir fichas, biblioteca de exercícios com busca.
+- Treino completo: séries com carga e repetições (vírgula decimal), descanso, encerrar, pausar, descartar, resumo com recordes.
+- Coach por regras (dupla progressão), sempre explicando o motivo da sugestão.
+- Funciona sem internet e sincroniza ao voltar (primeiro o aparelho, depois o servidor).
+- Perfil, sair da conta com aviso de itens pendentes e painel de administrador (usuários, convites, exercícios).
+
+Fica para as etapas 2 e 3: água, nutrição, medidas, check-in, evolução e a área completa de privacidade.
+
+## Como funciona (resumo)
+
+- **Local primeiro:** tudo é gravado no IndexedDB (Dexie). A tela nunca espera a rede.
+- **Sincronização:** cada linha tem `dirty`. O servidor (Supabase/Postgres) carimba `server_seq`; o aparelho puxa por cursor e envia só o que mudou. Conflito: vence a edição mais recente (`updated_at`). Exclusão é lógica (`deleted_at`).
+- **Contas:** Supabase Auth. O cadastro exige um convite válido (checado também por gatilho no banco). Papéis em `profiles.role` (`user` ou `admin`); contas desativadas ficam bloqueadas no login.
+- **Segurança:** todas as tabelas têm RLS por `user_id`. A chave `publishable` do Supabase é pública por desenho e está em `.env`. **Nunca** coloque a chave `service_role`/secreta nem a senha do banco no repositório.
+
+## Como rodar
+
+```bash
+npm install
+npm run dev        # http://localhost:5173/afterstep/
+npm test           # testes unitários (Vitest)
+npm run build      # confere tipos e gera dist/ com o service worker
+npm run preview    # serve o build em http://localhost:4173/afterstep/
+```
+
+Requisitos: Node 22 ou mais novo.
+
+## Configurar o banco (uma vez)
+
+1. No Supabase, abra **SQL Editor** e execute o arquivo `supabase/migrations/0001_init.sql`.
+2. Crie o seu convite (troque pelo código que você inventar; **não o publique**):
+
+   ```sql
+   insert into invites(code, max_uses) values ('SEU-CODIGO', 50);
+   ```
+
+3. **Authentication → Sign in / Providers → Email:** desligue *Confirm email* e use senha mínima de 8 caracteres.
+
+## Como testar o banco (RLS)
+
+Os testes de segurança rodam contra o Supabase real e criam contas descartáveis.
+
+1. Crie o arquivo `.env.test.local` (ele está no `.gitignore`) com `TEST_INVITE_CODE=<um convite com usos sobrando>`.
+2. `npm run test:rls` — esperado: 9 testes passando. Sem o arquivo, eles são ignorados.
+
+## Como convidar pessoas
+
+Entre como administrador → Perfil → **Painel de administrador** → **Convites** → informe quantas pessoas podem usar → **Criar convite**. Envie o código e o link do app. Para cortar o acesso, **Revogar**.
+
+## Como promover um administrador
+
+Primeiro a pessoa cria a conta pelo app com um convite. Depois, no SQL Editor do Supabase:
+
+```sql
+update profiles set role = 'admin'
+ where id = (select id from auth.users where email = 'EMAIL-DA-PESSOA');
+```
+
+Recarregue o app: o link do painel aparece em Perfil. O painel **nunca** mostra treinos nem medidas das pessoas. Excluir uma conta pede para digitar o e-mail e apaga todos os dados dela.
+
+## Publicação
+
+O GitHub Pages publica a branch `main` pelo workflow `.github/workflows/deploy.yml` (testes, build e deploy). Endereço: `https://wesleystocco.github.io/afterstep/`.
+
+## Instalar no celular
+
+- **Android (Chrome):** abra o endereço e toque em **Instalar app**.
+- **iPhone (Safari):** abra o endereço, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**. No iPhone o app precisa ser aberto pelo Safari para instalar.
+
+## Limites conhecidos
+
+- Offline, só dá para entrar com uma conta que já entrou antes naquele aparelho; criar conta, entrar pela primeira vez e o painel de administrador exigem internet.
+- Limpar os dados do navegador ou desinstalar o app apaga o que ainda não foi sincronizado. Por isso o app avisa antes de sair da conta com itens pendentes.
+- O iOS pode apagar dados de sites que ficam muito tempo sem uso; instalar o app na Tela de Início reduz esse risco.
+- O incremento de carga do Coach (2,5 kg) é provisório.
+- O puxar de dados usa cursor por `server_seq`; duas transações simultâneas da mesma conta podem, em caso raro, atrasar uma linha até a próxima edição dela.
+- O pacote principal passa de 500 kB (aviso do build); sem divisão de código ainda.
+- Contraste de cores ainda não medido; nome AFTERSTEP ainda sem busca de marcas.
+
+## Checklist de aceite da etapa 1
+
+Rodar no site publicado, em **iPhone (Safari e instalado)**, **Android** e **computador**. Anote o resultado de cada item.
+
+| # | Verificação | iPhone | Android | Computador |
+|---|---|---|---|---|
+| 1 | Cadastro com convite válido funciona; convite inválido é recusado com a mensagem certa | | | |
+| 2 | Consentimento: opcionais desligados; sem aceitar não avança | | | |
+| 3 | Fichas iniciais aparecem; criar, editar e excluir ficha | | | |
+| 4 | Treino completo **em modo avião**: iniciar, 4 séries, encerrar, resumo | | | |
+| 5 | Reabrir online: indicador vai a "Sincronizado" e as linhas aparecem no Supabase (`set_logs`); nenhuma duplicada | | | |
+| 6 | Dois aparelhos com a mesma conta: ficha editada em um aparece no outro após sincronizar | | | |
+| 7 | Sair da conta com pendências offline pede confirmação | | | |
+| 8 | Administrador: criar convite, desativar (login falha com "Conta desativada"), reativar, excluir; usuário comum não acessa `/admin` | | | |
+| 9 | No Table Editor, confirmar que o painel de administrador não expõe treinos | | | |
+
+Já verificado durante o desenvolvimento (computador, sem Supabase): 116 testes unitários passando; build sem erro de tipos; service worker registra, faz pré-cache e o app abre com a rede desligada (Chromium); sessão de treino sobrevive a recarregar a página; carga com vírgula decimal; aviso de sair com itens pendentes.
