@@ -1,4 +1,11 @@
 import { db, getMeta, nowIso } from './local';
+
+/** updated_at must grow strictly on every local edit so the sync engine can tell an edit made during a push. */
+export function nextStamp(previous?: string): string {
+  const now = nowIso();
+  if (previous && previous >= now) return new Date(Date.parse(previous) + 1).toISOString();
+  return now;
+}
 import { SYNC_TABLES, type SyncRow, type SyncTable, type TableRows } from './types';
 
 export type NewRow<T extends SyncRow> = Omit<T, 'user_id' | 'updated_at' | 'dirty' | 'server_seq' | 'deleted_at'> &
@@ -20,12 +27,11 @@ export async function saveRow<K extends SyncTable>(table: K, row: NewRow<TableRo
   if (!userId) throw new Error('Nenhum usuário conectado');
   const store = db.table(table);
   const existing = (await store.get(row.id)) as TableRows[K] | undefined;
-  const now = nowIso();
   const saved = {
     ...existing,
     ...row,
     user_id: userId,
-    updated_at: existing && existing.updated_at > now ? existing.updated_at : now,
+    updated_at: nextStamp(existing?.updated_at),
     deleted_at: row.deleted_at ?? null,
     server_seq: existing?.server_seq ?? null,
     dirty: 1,
@@ -39,8 +45,7 @@ export async function softDelete(table: SyncTable, id: string): Promise<void> {
   const store = db.table(table);
   const existing = (await store.get(id)) as SyncRow | undefined;
   if (!existing) return;
-  const now = nowIso();
-  const stamp = existing.updated_at > now ? existing.updated_at : now;
+  const stamp = nextStamp(existing.updated_at);
   await store.put({ ...existing, deleted_at: stamp, updated_at: stamp, dirty: 1 });
   notifyLocalWrite();
 }

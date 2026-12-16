@@ -1,0 +1,209 @@
+import { db, getMeta, resetLocalData, setMeta } from '../db/local';
+import { saveRow } from '../db/repo';
+import type { Exercise, Profile, SyncTable } from '../db/types';
+import { syncOnce, type Remote, type RemoteProfile } from './engine';
+
+type Row = Record<string, any>;
+
+class FakeRemote implements Remote {
+  tables: Record<string, Map<string, Row>> = {
+    routines: new Map(), routine_exercises: new Map(), workout_sessions: new Map(), set_logs: new Map(),
+  };
+  exercises: Exercise[] = [];
+  profile: RemoteProfile | null = null;
+  seq = 0;
+  pushCalls = 0;
+  pushOrder: SyncTable[] = [];
+  pullArgs: Array<[SyncTable, number]> = [];
+  profilePatches: Array<Record<string, unknown>> = [];
+  failBeforeWrite = false;
+  failAfterWrite = false;
+  failPull = false;
+  gate: Promise<void> | null = null;
+  started!: () => void;
+  pushStarted = new Promise<void>((r) => { this.started = r; });
+
+  async push(table: SyncTable, rows: Row[]) {
+    this.pushCalls++;
+    this.pushOrder.push(table);
+    this.started();
+    for (const r of rows) {
+      expect('dirty' in r).toBe(false);
+      expect('server_seq' in r).toBe(false);
+    }
+    if (this.gate) await this.gate;
+    if (this.failBeforeWrite) { this.failBeforeWrite = false; throw new Error('rede caiu'); }
+    for (const r of rows) {
+      const cur = this.tables[table].get(r.id);
+      if (cur && r.updated_at < cur.updated_at) { this.tables[table].set(r.id, { ...cur, server_seq: ++this.seq }); continue; }
+      this.tables[table].set(r.id, { ...r, server_seq: ++this.seq });
+    }
+    if (this.failAfterWrite) { this.failAfterWrite = false; throw new Error('timeout'); }
+  }
+  async pull(table: SyncTable, afterSeq: number, limit: number) {
+    this.pullArgs.push([table, afterSeq]);
+    if (this.failPull) throw new Error('rede caiu');
+    return [...this.tables[table].values()].filter((r) => r.server_seq > afterSeq)
+      .sort((a, b) => a.server_seq - b.server_seq).slice(0, limit);
+  }
+  async pullExercises(afterSeq: number, limit: number) {
+    return this.exercises.filter((e) => (e.server_seq ?? 0) > afterSeq).slice(0, limit);
+  }
+  async pushProfile(patch: Record<string, unknown>) { this.profilePatches.push(patch); }
+  async pullProfile() { return this.profile; }
+  seed(table: SyncTable, row: Row) { this.tables[table].set(row.id, { ...row, server_seq: ++this.seq }); }
+}
+
+const routine = (over: Row = {}) => ({
+  id: 'r1', name: 'Upper A', day_of_week: 2, origin: 'regras' as const, position: 0, ...over,
+});
+const remoteRoutine = (over: Row = {}) => ({
+  id: 'r1', user_id: 'u1', name: 'Remota', day_of_week: null, origin: 'manual', position: 0,
+  updated_at: '2026-01-01T10:00:00.000Z', deleted_at: null, ...over,
+});
+
+let remote: FakeRemote;
+beforeEach(async () => {
+  await resetLocalData();
+  await setMeta('user_id', 'u1');
+  remote = new FakeRemote();
+});
+
+describe('push', () => {
+  it('sends dirty rows parent before child and clears dirty', async () => {
+    await saveRow('routines', routine());
+    await saveRow('routine_exercises', {
+      id: 'e1', routine_id: 'r1', exercise_id: 'x1', position: 0, sets: 4, reps_min: 8, reps_max: 10, rest_seconds: 90,
+    });
+    const res = await syncOnce(remote);
+    expect(res.error).toBeUndefined();
+    expect(res.pushed).toBe(2);
+    expect(remote.pushOrder).toEqual(['routines', 'routine_exercises']);
+    expect((await db.routines.get('r1'))!.dirty).toBe(0);
+
+    const again = await syncOnce(remote);
+    expect(again.pushed).toBe(0);
+  });
+
+  it('retry after a lost response keeps one remote row', async () => {
+    await saveRow('routines', routine());
+    remote.failAfterWrite = true;
+    const first = await syncOnce(remote);
+    expect(first.error).toBeDefined();
+    expect((await db.routines.get('r1'))!.dirty).toBe(1);
+    const second = await syncOnce(remote);
+    expect(second.error).toBeUndefined();
+    expect(remote.tables.routines.size).toBe(1);
+    expect((await db.routines.get('r1'))!.dirty).toBe(0);
+  });
+
+  it('keeps a row dirty when it is edited while its push is in flight', async () => {
+    await saveRow('routines', routine());
+    let release!: () => void;
+    remote.gate = new Promise<void>((r) => { release = r; });
+    const running = syncOnce(remote);
+    await remote.pushStarted;
+    await saveRow('routines', routine({ name: 'Editada durante o envio' }));
+    release();
+    await running;
+    const local = (await db.routines.get('r1'))!;
+    expect(local.dirty).toBe(1);
+    expect(local.name).toBe('Editada durante o envio');
+  });
+
+  it('a network error leaves dirty rows and cursors untouched', async () => {
+    await saveRow('routines', routine());
+    remote.failBeforeWrite = true;
+    const res = await syncOnce(remote);
+    expect(res.error).toBe('rede caiu');
+    expect((await db.routines.get('r1'))!.dirty).toBe(1);
+    expect(await getMeta('cursor:routines')).toBeUndefined();
+  });
+
+  it('two simultaneous calls share one push', async () => {
+    await saveRow('routines', routine());
+    const [a, b] = await Promise.all([syncOnce(remote), syncOnce(remote)]);
+    expect(a).toBe(b);
+    expect(remote.pushCalls).toBe(1);
+  });
+});
+
+describe('pull', () => {
+  it('applies new rows, advances the cursor and asks only for newer rows next time', async () => {
+    remote.seed('routines', remoteRoutine());
+    await syncOnce(remote);
+    const local = (await db.routines.get('r1'))!;
+    expect(local.name).toBe('Remota');
+    expect(local.dirty).toBe(0);
+    expect(await getMeta('cursor:routines')).toBe(1);
+
+    remote.seed('routines', remoteRoutine({ id: 'r2' }));
+    remote.pullArgs = [];
+    await syncOnce(remote);
+    expect(remote.pullArgs.find(([t]) => t === 'routines')).toEqual(['routines', 1]);
+    expect(await db.routines.count()).toBe(2);
+  });
+
+  it('keeps a newer dirty local row over an older remote row', async () => {
+    await saveRow('routines', routine({ name: 'Local nova' }));
+    await db.routines.update('r1', { updated_at: '2026-01-01T10:00:00.000Z' });
+    remote.seed('routines', remoteRoutine({ updated_at: '2026-01-01T09:00:00.000Z' }));
+    await syncOnce(remote);
+    expect((await db.routines.get('r1'))!.name).toBe('Local nova');
+  });
+
+  it('applies a newer remote row over an older dirty local row', async () => {
+    await saveRow('routines', routine({ name: 'Local velha' }));
+    await db.routines.update('r1', { updated_at: '2026-01-01T10:00:00.000Z' });
+    remote.seed('routines', remoteRoutine({ updated_at: '2026-01-01T11:00:00.000Z' }));
+    await syncOnce(remote);
+    const local = (await db.routines.get('r1'))!;
+    expect(local.name).toBe('Remota');
+    expect(local.dirty).toBe(0);
+  });
+
+  it('applies a remote row over a clean local row', async () => {
+    await db.routines.put({ ...remoteRoutine({ name: 'Antiga', updated_at: '2026-01-01T08:00:00.000Z' }), server_seq: 0, dirty: 0 } as any);
+    remote.seed('routines', remoteRoutine({ updated_at: '2026-01-01T09:00:00.000Z' }));
+    await syncOnce(remote);
+    expect((await db.routines.get('r1'))!.name).toBe('Remota');
+  });
+
+  it('stores remote tombstones', async () => {
+    remote.seed('routines', remoteRoutine({ deleted_at: '2026-01-02T00:00:00.000Z', updated_at: '2026-01-02T00:00:00.000Z' }));
+    await syncOnce(remote);
+    expect((await db.routines.get('r1'))!.deleted_at).toBe('2026-01-02T00:00:00.000Z');
+  });
+
+  it('normalizes postgres timestamps to ISO Z', async () => {
+    remote.seed('routines', remoteRoutine({ updated_at: '2026-01-01T10:00:00+00:00' }));
+    await syncOnce(remote);
+    expect((await db.routines.get('r1'))!.updated_at).toBe('2026-01-01T10:00:00.000Z');
+  });
+
+  it('caches exercises', async () => {
+    remote.exercises = [{
+      id: 'x1', slug: 'supino-reto', name: 'Supino reto', muscle_group: 'Peito', equipment: 'Barra',
+      updated_at: '2026-01-01T00:00:00.000Z', deleted_at: null, server_seq: 3,
+    }];
+    await syncOnce(remote);
+    expect((await db.exercises.get('x1'))!.slug).toBe('supino-reto');
+    expect(await getMeta('cursor:exercises')).toBe(3);
+  });
+});
+
+describe('profile', () => {
+  it('pushes a dirty profile and stores role and disabled from the server', async () => {
+    const p: Profile = {
+      id: 'u1', display_name: 'Wesley', goal: 'forca', days_per_week: 4, consent: null,
+      dirty: 1, updated_at: '2026-01-01T00:00:00.000Z',
+    };
+    await db.profile.put(p);
+    remote.profile = { id: 'u1', role: 'admin', disabled: false, display_name: 'Wesley', goal: 'forca', days_per_week: 4 };
+    await syncOnce(remote);
+    expect(remote.profilePatches[0]).toMatchObject({ display_name: 'Wesley', goal: 'forca', days_per_week: 4 });
+    expect((await db.profile.get('u1'))!.dirty).toBe(0);
+    expect(await getMeta('role')).toBe('admin');
+    expect(await getMeta('disabled')).toBe(false);
+  });
+});

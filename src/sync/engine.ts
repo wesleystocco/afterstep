@@ -1,0 +1,151 @@
+import { db, getMeta, nowIso, setMeta } from '../db/local';
+import { SYNC_TABLES, type Exercise, type Profile, type SyncTable } from '../db/types';
+
+export type ProfilePatch = {
+  display_name?: string | null;
+  goal?: Profile['goal'];
+  days_per_week?: number;
+  consent?: Profile['consent'];
+  last_sync_at?: string;
+  last_seen_at?: string;
+};
+
+export type RemoteProfile = Partial<Profile> & { role?: 'user' | 'admin'; disabled?: boolean };
+
+type Row = Record<string, any>;
+
+export interface Remote {
+  push(table: SyncTable, rows: Row[]): Promise<void>;
+  pull(table: SyncTable, afterSeq: number, limit: number): Promise<Row[]>;
+  pullExercises(afterSeq: number, limit: number): Promise<Exercise[]>;
+  pushProfile(patch: ProfilePatch): Promise<void>;
+  pullProfile(): Promise<RemoteProfile | null>;
+}
+
+export type SyncResult = { pushed: number; pulled: number; error?: string };
+
+const PUSH_BATCH = 200;
+const PULL_BATCH = 500;
+const TIME_FIELDS = ['updated_at', 'deleted_at', 'started_at', 'ended_at', 'done_at'];
+
+let inflight: Promise<SyncResult> | null = null;
+
+export function syncOnce(remote: Remote): Promise<SyncResult> {
+  if (!inflight) {
+    inflight = run(remote).finally(() => {
+      inflight = null;
+    });
+  }
+  return inflight;
+}
+
+function normalize(row: Row): Row {
+  const out: Row = { ...row };
+  for (const f of TIME_FIELDS) {
+    if (typeof out[f] === 'string') out[f] = new Date(out[f]).toISOString();
+  }
+  return out;
+}
+
+async function run(remote: Remote): Promise<SyncResult> {
+  const result: SyncResult = { pushed: 0, pulled: 0 };
+  try {
+    await syncProfile(remote);
+    result.pulled += await pullExercises(remote);
+    for (const table of SYNC_TABLES) {
+      result.pushed += await pushTable(remote, table);
+      result.pulled += await pullTable(remote, table);
+    }
+    const stamp = nowIso();
+    await setMeta('last_sync_at', stamp);
+    await remote.pushProfile({ last_sync_at: stamp });
+  } catch (e) {
+    result.error = e instanceof Error ? e.message : String(e);
+  }
+  return result;
+}
+
+async function syncProfile(remote: Remote): Promise<void> {
+  const local = (await db.profile.toArray())[0];
+  if (local?.dirty === 1) {
+    await remote.pushProfile({
+      display_name: local.display_name,
+      goal: local.goal,
+      days_per_week: local.days_per_week,
+      consent: local.consent,
+    });
+    const current = await db.profile.get(local.id);
+    if (current && current.updated_at === local.updated_at) await db.profile.update(local.id, { dirty: 0 });
+  }
+  const server = await remote.pullProfile();
+  if (!server) return;
+  if (server.role) await setMeta('role', server.role);
+  if (typeof server.disabled === 'boolean') await setMeta('disabled', server.disabled);
+  const current = server.id ? await db.profile.get(server.id) : undefined;
+  if (server.id && (!current || current.dirty === 0)) {
+    await db.profile.put({
+      id: server.id,
+      display_name: server.display_name ?? null,
+      goal: server.goal ?? null,
+      days_per_week: server.days_per_week ?? 3,
+      consent: server.consent ?? null,
+      dirty: 0,
+      updated_at: current?.updated_at ?? nowIso(),
+    });
+  }
+}
+
+async function pullExercises(remote: Remote): Promise<number> {
+  let cursor = (await getMeta<number>('cursor:exercises')) ?? 0;
+  let total = 0;
+  for (;;) {
+    const rows = await remote.pullExercises(cursor, PULL_BATCH);
+    for (const r of rows) {
+      await db.exercises.put(normalize(r) as Exercise);
+      cursor = Math.max(cursor, r.server_seq ?? 0);
+    }
+    total += rows.length;
+    await setMeta('cursor:exercises', cursor);
+    if (rows.length < PULL_BATCH) return total;
+  }
+}
+
+async function pushTable(remote: Remote, table: SyncTable): Promise<number> {
+  const store = db.table(table);
+  const dirty = (await store.where('dirty').equals(1).toArray()) as Row[];
+  for (let i = 0; i < dirty.length; i += PUSH_BATCH) {
+    const chunk = dirty.slice(i, i + PUSH_BATCH);
+    const payload = chunk.map(({ dirty: _d, server_seq: _s, ...rest }) => rest);
+    await remote.push(table, payload);
+    await db.transaction('rw', store, async () => {
+      for (const sent of chunk) {
+        const current = (await store.get(sent.id)) as Row | undefined;
+        if (current && current.dirty === 1 && current.updated_at === sent.updated_at) {
+          await store.update(sent.id, { dirty: 0 });
+        }
+      }
+    });
+  }
+  return dirty.length;
+}
+
+async function pullTable(remote: Remote, table: SyncTable): Promise<number> {
+  const store = db.table(table);
+  const key = `cursor:${table}`;
+  let cursor = (await getMeta<number>(key)) ?? 0;
+  let total = 0;
+  for (;;) {
+    const rows = await remote.pull(table, cursor, PULL_BATCH);
+    for (const raw of rows) {
+      const remoteRow = normalize(raw);
+      const local = (await store.get(remoteRow.id)) as Row | undefined;
+      if (!local || local.dirty === 0 || remoteRow.updated_at >= local.updated_at) {
+        await store.put({ ...remoteRow, dirty: 0 });
+      }
+      cursor = Math.max(cursor, remoteRow.server_seq ?? 0);
+    }
+    total += rows.length;
+    await setMeta(key, cursor);
+    if (rows.length < PULL_BATCH) return total;
+  }
+}
