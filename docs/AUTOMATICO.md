@@ -42,6 +42,9 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 17. [x] **Conquistas em Evolução.** Selos simples calculados no aparelho: primeiro treino, 10/50/100 treinos, 4 semanas seguidas (`weekStreak`), primeiro recorde, 1× o peso do corpo em algum exercício (`relativeText`). Grade de selos com os ainda bloqueados em cinza. Nada novo coletado.
 18. [x] **Academias (white label).** Aluno entra por código ou QR, faz check-in, escolhe compartilhar treinos; professor vê quem compartilha e envia ficha; dono tem painel com números agregados, marca própria e QR da recepção; admin cria academia com plano. SQL 0009. Ver docs/COMERCIAL.md.
 19. [x] **Resumo do mês para o dono.** Card "Dezembro na Academia X" na HOME de quem é dono, com engajamento e horário de pico do mês (reusa `gymOverview(30)`, nada novo no servidor). Só aparece online e só para o dono.
+20. [ ] **Painel do dono no computador.** A partir de 1024 px, números à esquerda e gráficos à direita; lista de alunos em tabela. Conferir em 1440 px. Nada novo no servidor.
+21. [ ] **QR para imprimir.** Folha A4 com logo e nome da academia grandes, o QR no centro e "Aponte a câmera do celular"; hoje a impressão só esconde o resto da tela.
+22. [ ] **Acessibilidade das telas de academia.** Navegar por teclado no painel, na área do professor e no check-in; foco visível, abas com setas (padrão de tablist) e testes.
 
 ## Precisa do dono (não fazer sozinho)
 
