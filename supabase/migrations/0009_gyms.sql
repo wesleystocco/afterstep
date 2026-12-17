@@ -124,6 +124,8 @@ begin
 end $$;
 
 -- ---------- aluno ----------
+-- A 0011 muda as colunas desta função; apagar antes deixa rodar o arquivo de novo.
+drop function if exists public.my_gym_info();
 create or replace function public.my_gym_info() returns table (
   id uuid, name text, brand_color text, logo_url text, role text, share_training boolean,
   join_code text, plan text, seat_limit int
@@ -206,6 +208,8 @@ begin
   );
 end $$;
 
+-- A 0011 muda as colunas desta função; apagar antes deixa rodar o arquivo de novo.
+drop function if exists public.gym_members_list();
 create or replace function public.gym_members_list() returns table (
   user_id uuid, name text, role text, joined_at timestamptz, last_workout_at timestamptz, last_checkin_at timestamptz
 ) language plpgsql security definer stable set search_path = public as $$
@@ -261,6 +265,8 @@ end $$;
 
 -- ---------- professor ----------
 -- Só o papel professor: o dono nunca vê treino nem carga de aluno, nem de quem compartilha.
+-- A 0011 muda as colunas desta função; apagar antes deixa rodar o arquivo de novo.
+drop function if exists public.coach_students();
 create or replace function public.coach_students() returns table (
   user_id uuid, name text, last_workout_at timestamptz, workouts_30d bigint
 ) language plpgsql security definer stable set search_path = public as $$
@@ -325,6 +331,8 @@ begin
   return v_code;
 end $$;
 
+-- A 0011 muda as colunas desta função; apagar antes deixa rodar o arquivo de novo.
+drop function if exists public.admin_list_gyms();
 create or replace function public.admin_list_gyms() returns table (
   id uuid, name text, plan text, seat_limit int, members bigint, join_code text, created_at timestamptz
 ) language plpgsql security definer stable set search_path = public as $$
