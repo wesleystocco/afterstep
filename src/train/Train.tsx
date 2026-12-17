@@ -8,7 +8,7 @@ import type { Routine } from '../db/types';
 import { EmptyState } from '../ui/EmptyState';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
-import { DAY_LONG, DAY_SHORT, WEEK_ORDER } from './days';
+import { DAY_LONG, DAY_SHORT, shortRoutineName, WEEK_ORDER } from './days';
 import { estimateMinutes, listRoutines, totalSets } from './routines';
 import { PlanCta } from '../coach/PlanCta';
 import { CardioToday } from '../coach/CardioToday';
@@ -41,7 +41,7 @@ export function Train() {
           return (
             <div key={d} className={`week__day${d === today ? ' week__day--today' : ''}${r ? ' week__day--planned' : ''}`} title={r?.routine.name ?? 'Descanso'}>
               <span>{DAY_SHORT[d]}</span>
-              <strong>{r ? r.routine.name.replace('Upper', 'Up').replace('Lower', 'Low') : 'Folga'}</strong>
+              <strong>{r ? shortRoutineName(r.routine.name) : 'Folga'}</strong>
             </div>
           );
         })}
