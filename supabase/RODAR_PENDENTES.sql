@@ -337,16 +337,16 @@ grant select on public.gyms, public.gym_members, public.gym_checkins to authenti
 
 -- ---------- vagas: só alunos contam (dono e professores não ocupam vaga) ----------
 create or replace function public.gym_has_seat(p_gym uuid) returns boolean
-language sql security definer stable set search_path = public as $
+language sql security definer stable set search_path = public as $$
   select (select count(*) from public.gym_members where gym_id = p_gym and role = 'student')
        < coalesce((select seat_limit from public.gyms where id = p_gym), 0);
-$;
+$$;
 revoke execute on function public.gym_has_seat(uuid) from public, anon, authenticated;
 
 -- O código da academia vale enquanto houver vaga, não por número de cadastros:
 -- quem sai libera a vaga. Convites comuns seguem com o limite de usos de antes.
 create or replace function public.enforce_invite() returns trigger
-language plpgsql security definer set search_path = public as $
+language plpgsql security definer set search_path = public as $$
 declare
   v_code text := upper(trim(coalesce(new.raw_user_meta_data ->> 'invite_code', '')));
   v_gym uuid;
@@ -363,16 +363,16 @@ begin
     raise exception 'invite_invalid';
   end if;
   return new;
-end $;
+end $$;
 
 create or replace function public.check_invite(p_code text) returns boolean
-language sql security definer stable set search_path = public as $
+language sql security definer stable set search_path = public as $$
   select exists (
     select 1 from public.invites i
      where i.code = upper(trim(p_code)) and not i.revoked
        and case when i.gym_id is not null then public.gym_has_seat(i.gym_id) else i.uses < i.max_uses end
   );
-$;
+$$;
 
 -- ---------- cadastro com o código da academia ----------
 create or replace function public.handle_new_user() returns trigger
