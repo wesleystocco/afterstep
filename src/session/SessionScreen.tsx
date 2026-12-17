@@ -5,6 +5,7 @@ import { formatSuggestion, startValues, type Suggestion } from '../coach/rules';
 import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
 import { haptic } from '../fx/haptics';
+import { useWakeLock } from '../fx/wakelock';
 import { formatDuration } from '../lib/format';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
@@ -36,6 +37,8 @@ export function SessionScreen() {
   const [restEnds, setRestEnds] = useState<number | null>(null);
   const [problem, setProblem] = useState<'load' | 'reps' | 'save' | null>(null);
   const [suggestion, setSuggestion] = useState<{ text: string; reason: Suggestion['reason'] } | null>(null);
+
+  useWakeLock();
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);

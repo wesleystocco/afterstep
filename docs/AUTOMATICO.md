@@ -46,6 +46,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Correções da revisão:** (1) depois de baixar a carga, a carga nova ganha duas chances antes de baixar de novo; antes ia 60 → 55 → 50 em sessões seguidas. (2) Um "Aceitar" antigo na HOME prendia a sessão numa carga velha para sempre; agora, se a sugestão mudou desde o aceite, vale a sugestão nova.
 - **Abertura mais leve:** as telas (menos entrada, cadastro e HOME) agora carregam sob demanda e são baixadas em segundo plano 1,2 s depois que o app abre. O JavaScript inicial caiu de 290 para 235 KB comprimidos (cerca de 19%). O CSS continua inteiro e idêntico ao de antes (conferi byte a byte), para nenhuma tela perder estilo. Ganho modesto; se notar qualquer tela piscando ao trocar de aba, é este o commit a reverter.
 - **Vibração no treino (só Android; iPhone não tem):** vibra curto ao salvar a série e de novo quando o descanso acaba, para avisar com o celular no bolso. Pular o descanso não vibra.
+- **Tela acesa durante o treino:** a tela de treino pede ao navegador para não apagar a tela (gasta um pouco mais de bateria só enquanto ela está aberta). Se preferir que apague normalmente, é só vetar.
 
 ## Registro
 
@@ -60,3 +61,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 06h: revisão própria. Duas correções na lógica do Coach (redução em cascata e aceite antigo).
 - 17/12/2026 06h: telas sob demanda com pré-carregamento (JS inicial -19%), CSS idêntico ao anterior.
 - 17/12/2026 06h: vibração ao salvar série e no fim do descanso.
+- 17/12/2026 06h: tela acesa durante o treino.

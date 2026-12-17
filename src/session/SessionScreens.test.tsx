@@ -172,3 +172,18 @@ describe('Sessão: vibração', () => {
     }
   });
 });
+
+describe('Sessão: tela acesa', () => {
+  it('asks the browser to keep the screen on during the workout', async () => {
+    const request = vi.fn(async () => ({ release: async () => undefined }));
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+    try {
+      const id = await plan();
+      at(`/sessao/${id}`);
+      await screen.findByRole('textbox', { name: 'Carga (kg)' });
+      expect(request).toHaveBeenCalledWith('screen');
+    } finally {
+      Reflect.deleteProperty(navigator, 'wakeLock');
+    }
+  });
+});
