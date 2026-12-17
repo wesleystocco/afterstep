@@ -35,6 +35,8 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 13. [ ] **Coach: "por que essa sugestão?".** Na sessão, tocar na dica da carga abre uma linha explicando a regra usada (ex.: "Você fez 10 repetições nas duas últimas vezes: hora de subir 2,5 kg"). Texto vindo de `suggestNext` (campo novo `why`), com teste para cada motivo.
 14. [ ] **Hierarquia da HOME.** Hoje são muitos cartões do mesmo peso. Ordem proposta: treino de hoje, Rewind (só na primeira semana do mês ou com 4+ treinos), coach, check-in, água/corpo/nutrição em uma linha compacta, últimos treinos. Conferir em 375 px e 1440 px.
 
+**Vercel no ar:** https://afterstep-eta.vercel.app (projeto "afterstep", time wes). Publicado em 17/12/2026 pela CLI já logada no PC: `VERCEL=1 npm run build`, copiar `dist` para uma pasta chamada `afterstep` e rodar `vercel deploy --prod --yes` dentro dela (sobe só o site pronto, sem código nem .env). Não atualiza sozinho: só republica assim ou depois que o dono ligar o GitHub na Vercel.
+
 ## Precisa do dono (não fazer sozinho)
 
 - Rodar no Supabase os SQL `0005_nutrition.sql`, `0006_foods_taco.sql`, `0007_plan_profile.sql` e `0008_goal_preferences.sql` (objetivo Reduzir gordura e preferências; sem ele, salvar o objetivo novo falha no servidor).
@@ -95,3 +97,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 08h: item 8, som opcional no fim do descanso.
 - 17/12/2026 08h: item 9. Contraste medido no navegador: texto cinza no ciano 7,7:1, no laranja 7,7:1, título laranja 8,8:1 (mínimo 4,5). Foco de teclado já coberto pelo anel global. Corrigido: no cadastro, o foco vai para o título do passo 2.
 - 17/12/2026 08h: Rewind do mês, recordes, faixa da semana, base da Vercel.
+- 17/12/2026 09h55: site publicado na Vercel (afterstep-eta.vercel.app), versão etapa-4.
