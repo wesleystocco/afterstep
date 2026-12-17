@@ -23,11 +23,14 @@ export interface CoachCard {
 
 export async function coachCard(items: RoutineItem[]): Promise<CoachCard | null> {
   const flags = readinessFlags(await activeCheckIn());
+  // Prefere um exercício com histórico; sem nenhum, mostra a primeira carga pelo peso do corpo.
+  let first: CoachCard | null = null;
   for (const item of items) {
     const { perf, suggestion } = await suggestionFor(item, flags);
-    if (perf && suggestion) {
-      return { exerciseId: item.exercise_id, exerciseName: item.exercise.name, suggestion, text: explain(suggestion, perf) };
-    }
+    if (!suggestion) continue;
+    const card = { exerciseId: item.exercise_id, exerciseName: item.exercise.name, suggestion, text: explain(suggestion, perf ?? []) };
+    if (perf) return card;
+    first ??= card;
   }
-  return null;
+  return first;
 }

@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { db, resetLocalData, setMeta } from '../db/local';
+import { saveMeasurement } from '../body/body';
 import { saveRow } from '../db/repo';
-import { defaultConsent, saveProfile } from '../profile/profile';
+import { defaultConsent, saveProfile, setOptional } from '../profile/profile';
 import { Finish } from './Finish';
 import { finishSession, logSet, startSession } from './session';
 import { SessionScreen } from './SessionScreen';
@@ -124,6 +125,17 @@ describe('Encerrar treino', () => {
 });
 
 describe('Sessão: dica do Coach', () => {
+  it('starts a never-done exercise from a load based on body weight', async () => {
+    const id = await plan();
+    await db.exercises.update('e1', { slug: 'remada-curvada' });
+    await saveMeasurement({ weightKg: 80, source: 'Manual' });
+    await setOptional('body', true);
+    at(`/sessao/${id}`);
+    const tip = await screen.findByText(/Primeira vez: 27,5 kg × 8 pelo seu peso/);
+    expect(tip.closest('.session__tip')!.getAttribute('data-reason')).toBe('start');
+    await waitFor(() => expect((screen.getByRole('textbox', { name: 'Carga (kg)' }) as HTMLInputElement).value).toBe('27,5'));
+  });
+
   it('tells to lower the load after two hard sessions, marked for its own look', async () => {
     let id = await plan();
     for (const day of ['2026-01-01', '2026-01-03']) {

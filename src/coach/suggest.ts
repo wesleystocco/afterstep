@@ -1,8 +1,11 @@
+import { latestMeasurement } from '../body/body';
 import { db } from '../db/local';
+import { bodyEnabled, getProfile } from '../profile/profile';
 import type { Exercise } from '../db/types';
 import { recentPerformances } from '../session/session';
 import type { RoutineItem } from '../train/routines';
 import { applyReadiness, suggestNext, type PerfSet, type Suggestion } from './rules';
+import { startingLoad } from './startLoad';
 import { needsEasier, variationOf, type Direction } from './variations';
 
 type SuggestItem = Pick<RoutineItem, 'exercise_id' | 'sets' | 'reps_min' | 'reps_max'> & {
@@ -18,6 +21,20 @@ async function bySlug(slug: string | null): Promise<Exercise | null> {
 }
 
 /**
+ * Sem histórico no exercício: primeira carga pelo último peso registrado e pelo físico do corpo rápido.
+ * Só com a permissão de medidas ligada; sem ela o peso não entra em nada.
+ */
+async function firstLoad(slug: string | null, equipment: string | null | undefined, reps: number): Promise<Suggestion | null> {
+  if (!slug) return null;
+  const profile = await getProfile();
+  if (!bodyEnabled(profile)) return null;
+  const body = await latestMeasurement();
+  if (!body) return null;
+  const load = startingLoad(slug, equipment, body.weight_kg, profile?.body_type);
+  return load === null ? null : { load, reps, reason: 'start', bodyKg: body.weight_kg };
+}
+
+/**
  * Sugestão para um exercício da ficha: olha as últimas vezes, o equipamento e o check-in de hoje.
  * Também diz quando vale trocar por uma versão mais fácil ou mais difícil que exista na biblioteca.
  */
@@ -29,8 +46,8 @@ export async function suggestionFor(
   const [last = null, previous = null] = recent;
   const target = { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max };
   const equipment = item.exercise?.equipment;
-  const raw = suggestNext(last, target, { previous, equipment });
   const slug = item.exercise?.slug ?? null;
+  const raw = suggestNext(last, target, { previous, equipment }) ?? (await firstLoad(slug, equipment, target.repsMin));
   let offer: SwapOffer | null = null;
   const direction: Direction | null = raw?.reason === 'harder' ? 'harder' : needsEasier(recent, target, equipment) ? 'easier' : null;
   if (slug && direction) {

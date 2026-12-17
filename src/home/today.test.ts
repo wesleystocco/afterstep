@@ -1,4 +1,5 @@
 import { db, resetLocalData, setMeta } from '../db/local';
+import { saveMeasurement } from '../body/body';
 import { setOptional } from '../profile/profile';
 import type { Routine } from '../db/types';
 import { createRoutine } from '../train/routines';
@@ -44,6 +45,17 @@ describe('coachCard', () => {
     const { getRoutineWithExercises } = await import('../train/routines');
     const data = (await getRoutineWithExercises(id))!;
     expect(await coachCard(data.items)).toBeNull();
+  });
+
+  it('falls back to a first load from body weight when nothing has history', async () => {
+    await db.exercises.update('x1', { slug: 'supino-reto', equipment: 'Barra' });
+    await saveMeasurement({ weightKg: 67, source: 'Manual' });
+    await setOptional('body', true);
+    const id = await createRoutine({ name: 'A', dayOfWeek: 2, items: [{ exerciseId: 'x1', sets: 2, repsMin: 8, repsMax: 10, restSeconds: 90 }] });
+    const { getRoutineWithExercises } = await import('../train/routines');
+    const card = (await coachCard((await getRoutineWithExercises(id))!.items))!;
+    expect(card.suggestion).toMatchObject({ load: 25, reps: 8, reason: 'start' });
+    expect(card.text).toContain('pelo seu peso (67 kg)');
   });
 
   it('suggests the first exercise that has history', async () => {

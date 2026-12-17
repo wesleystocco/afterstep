@@ -1,6 +1,8 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import { finishSession, logSet, startSession } from '../session/session';
 import { createRoutine, getRoutineWithExercises, type RoutineItem } from '../train/routines';
+import { saveMeasurement } from '../body/body';
+import { setOptional } from '../profile/profile';
 import { suggestionFor } from './suggest';
 
 const exercise = { id: 'x1', slug: 'x1', name: 'Supino', muscle_group: 'Peito', equipment: 'Barra', updated_at: '2026-01-01T00:00:00.000Z', deleted_at: null, server_seq: 1 };
@@ -25,6 +27,22 @@ async function session(day: string, sets: Array<[string, string, number | null]>
 describe('suggestionFor', () => {
   it('has nothing to say before the first session', async () => {
     expect(await suggestionFor(item, [])).toEqual({ perf: null, suggestion: null, offer: null });
+  });
+  it('suggests a first load from the latest body weight', async () => {
+    await db.exercises.put({ ...exercise, slug: 'supino-reto' });
+    item = (await getRoutineWithExercises(routineId))!.items[0];
+    await saveMeasurement({ weightKg: 67, source: 'Manual' });
+    await setOptional('body', true);
+    const { perf, suggestion } = await suggestionFor(item, []);
+    expect(perf).toBeNull();
+    expect(suggestion).toEqual({ load: 25, reps: 8, reason: 'start', bodyKg: 67 });
+  });
+  it('leaves body weight out while the body data permission is off', async () => {
+    await db.exercises.put({ ...exercise, slug: 'supino-reto' });
+    item = (await getRoutineWithExercises(routineId))!.items[0];
+    await saveMeasurement({ weightKg: 67, source: 'Manual' });
+    await setOptional('body', false);
+    expect((await suggestionFor(item, [])).suggestion).toBeNull();
   });
   it('looks at the last two sessions to lower the load', async () => {
     await session('2026-01-01', [['60', '6', 0], ['60', '6', 0]]);

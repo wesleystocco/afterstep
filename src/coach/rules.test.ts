@@ -147,3 +147,9 @@ describe('suggestNext: reduce gives the new load two tries', () => {
     expect(suggestNext([s(55, 6, 0)], target, { previous: [s(55, 6, 0)] })).toEqual({ load: 50, reps: 8, reason: 'reduce' });
   });
 });
+
+describe('explain a first load', () => {
+  it('says the load comes from body weight', () => {
+    expect(explain({ load: 25, reps: 8, reason: 'start', bodyKg: 67 }, [])).toBe('Primeira vez: comece com 25 kg × 8, um ponto de partida pelo seu peso (67 kg). Se sobrar fôlego, a próxima sugestão sobe.');
+  });
+});

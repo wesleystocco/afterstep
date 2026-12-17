@@ -19,6 +19,13 @@ describe('buildPlan', () => {
     expect(plan({ goal: 'emagrecimento' }).reasons).toContain('Reduzir gordura: 10 a 15 repetições, descanso 15 s mais curto e abdominal no fim.');
   });
 
+  it('says the first loads come from body weight, naming a few', () => {
+    const r = plan({ weightKg: 67 });
+    const line = r.reasons.find((x) => x.startsWith('Pelo seu peso (67 kg)'));
+    expect(line).toMatch(/^Pelo seu peso \(67 kg\), cada exercício já começa com uma carga sugerida: [a-z-]+ \d+(,5)? kg, /);
+    expect(plan({ weightKg: null }).reasons.some((x) => x.startsWith('Pelo seu peso'))).toBe(false);
+  });
+
   it('splits the week by days and places them on fixed weekdays', () => {
     const names = (d: number) => plan({ days: d }).routines.map((r) => r.name);
     expect(names(2)).toEqual(['Corpo todo A', 'Corpo todo B']);

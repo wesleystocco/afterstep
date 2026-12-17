@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { db, resetLocalData, setMeta } from '../db/local';
+import { saveMeasurement } from '../body/body';
 import { saveRow } from '../db/repo';
 import { finishSession, logSet, startSession } from '../session/session';
-import { defaultConsent, saveProfile } from '../profile/profile';
+import { defaultConsent, saveProfile, setOptional } from '../profile/profile';
 import { Ficha } from './Ficha';
 import { Train } from './Train';
 
@@ -73,6 +74,14 @@ describe('Ficha: easier version', () => {
       await finishSession(id, null);
       await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
     }
+  });
+
+  it('hints a first load from body weight on exercises never done', async () => {
+    await db.exercises.update('e1', { slug: 'supino-reto', equipment: 'Barra' });
+    await saveMeasurement({ weightKg: 67, source: 'Manual' });
+    await setOptional('body', true);
+    at('/treino/ficha/r1');
+    expect(await screen.findByText(/começar com 25 kg × 8/)).toBeTruthy();
   });
 
   it('offers the easier version and swaps it only after confirming', async () => {

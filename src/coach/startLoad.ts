@@ -1,0 +1,30 @@
+import type { BodyType } from '../db/types';
+import { stepFor } from './rules';
+
+/**
+ * Carga da primeira vez como fração do peso do corpo, para quem está começando no exercício.
+ * Halteres: peso de cada halter. Valores provisórios e conservadores, ainda sem revisão de um profissional.
+ */
+export const START_RATIO: Readonly<Record<string, number>> = {
+  'supino-reto': 0.4, 'supino-inclinado': 0.12, 'supino-maquina': 0.35, crucifixo: 0.07, crossover: 0.1,
+  'remada-curvada': 0.35, 'puxada-frontal': 0.5, 'remada-baixa': 0.45, 'remada-unilateral': 0.15,
+  desenvolvimento: 0.1, 'elevacao-lateral': 0.05, 'elevacao-frontal': 0.05, 'face-pull': 0.15,
+  'rosca-direta': 0.2, 'rosca-martelo': 0.08, 'triceps-corda': 0.2, 'triceps-testa': 0.15,
+  'agachamento-livre': 0.5, 'agachamento-bulgaro': 0.08, 'leg-press': 1, stiff: 0.4,
+  'cadeira-extensora': 0.35, 'mesa-flexora': 0.3, 'cadeira-abdutora': 0.5, afundo: 0.08,
+  'elevacao-pelvica': 0.5, 'panturrilha-em-pe': 0.6, 'panturrilha-sentado': 0.4,
+};
+
+/** O mesmo peso rende força diferente: mais gordura começa mais leve, físico atlético um pouco mais pesado. */
+export const BODY_FACTOR: Readonly<Record<BodyType, number>> = { gordura: 0.85, normal: 1, definido: 1.1, atletico: 1.2 };
+
+/** Primeira carga pelo peso do corpo, arredondada para baixo no passo do equipamento. Null quando não dá para calcular. */
+export function startingLoad(
+  slug: string, equipment: string | null | undefined, bodyKg: number | null | undefined, bodyType?: BodyType | null,
+): number | null {
+  const ratio = START_RATIO[slug];
+  const step = stepFor(equipment);
+  if (!ratio || step === 0 || !bodyKg || bodyKg <= 0) return null;
+  const raw = bodyKg * ratio * BODY_FACTOR[bodyType ?? 'normal'];
+  return Math.max(step, Math.floor(raw / step + 1e-9) * step);
+}

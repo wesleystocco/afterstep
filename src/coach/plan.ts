@@ -1,7 +1,10 @@
 import { db, newId } from '../db/local';
 import { saveRow, softDelete } from '../db/repo';
 import type { BodyType, Exercise, Goal, TrainPlace } from '../db/types';
+import { listText } from '../evolution/stats';
+import { formatKg } from '../lib/format';
 import { markPlanBuilt } from './review';
+import { startingLoad } from './startLoad';
 import { repRangeFor, type TemplateRoutine } from './templates';
 
 /**
@@ -144,7 +147,23 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
   if (physique && input.bodyType === 'gordura') reasons.push('Físico com gordura acumulada: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
   else if (physique) reasons.push('Pela altura e peso: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
   if (extraSets) reasons.push(`Físico ${input.bodyType === 'atletico' ? 'atlético' : 'definido'}: uma série a mais nos dois primeiros exercícios.`);
+  const firstLoads = startingLoads(routines, allowed, input.weightKg, input.bodyType);
+  if (input.weightKg && firstLoads.length > 0) {
+    reasons.push(`Pelo seu peso (${formatKg(input.weightKg)}), cada exercício já começa com uma carga sugerida: ${listText(firstLoads, 3)}.`);
+  }
   return { routines, reasons };
+}
+
+/** "Supino reto 25 kg" para cada exercício com carga, na ordem das fichas, sem repetir. */
+function startingLoads(routines: TemplateRoutine[], library: Exercise[], weightKg: number | null, bodyType: BodyType | null): string[] {
+  const bySlug = new Map(library.map((e) => [e.slug, e]));
+  const out = new Map<string, string>();
+  for (const ex of routines.flatMap((r) => r.exercises)) {
+    const e = bySlug.get(ex.slug);
+    const load = e ? startingLoad(e.slug, e.equipment, weightKg, bodyType) : null;
+    if (e && load !== null && !out.has(e.slug)) out.set(e.slug, `${e.name} ${formatKg(load)}`);
+  }
+  return [...out.values()];
 }
 
 /** Troca as fichas montadas por regras pelas novas. Fichas feitas à mão ficam. */

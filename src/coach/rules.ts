@@ -2,7 +2,14 @@ import { formatKg } from '../lib/format';
 
 export interface PerfSet { load: number; reps: number; rir: number | null }
 export interface Target { sets: number; repsMin: number; repsMax: number }
-export interface Suggestion { load: number; reps: number; reason: 'progress' | 'keep' | 'readiness' | 'reduce' | 'harder'; flags?: string[] }
+export interface Suggestion {
+  load: number;
+  reps: number;
+  reason: 'progress' | 'keep' | 'readiness' | 'reduce' | 'harder' | 'start';
+  flags?: string[];
+  /** Peso do corpo usado na primeira carga (motivo start). */
+  bodyKg?: number;
+}
 
 /** Provisional value, not reviewed by a fitness professional yet. */
 export const INCREMENT_KG = 2.5;
@@ -67,6 +74,9 @@ export function formatSuggestion(s: Suggestion): string {
 }
 
 export function explain(s: Suggestion, last: PerfSet[]): string {
+  if (s.reason === 'start') {
+    return `Primeira vez: comece com ${formatSuggestion(s)}, um ponto de partida pelo seu peso (${formatKg(s.bodyKg ?? 0)}). Se sobrar fôlego, a próxima sugestão sobe.`;
+  }
   if (s.reason === 'readiness') {
     return `Check-in de hoje: ${(s.flags ?? []).join(', ')}. Mantenha a carga de hoje (${formatKg(s.load)}). Isto não é avaliação de saúde.`;
   }

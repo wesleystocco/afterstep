@@ -72,6 +72,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Som no fim do descanso:** chave no Perfil, desligada por padrão e guardada só no aparelho. Bipe curto de 880 Hz feito na hora (sem arquivo). O navegador só libera som depois de um toque, então ele é liberado no toque de Concluir série.
 - **Rewind do mês** (inspirado no resumo do Spotify): telas em sequência, toque para avançar. Treinos e minutos (comparando com o mês anterior), repetições e kg ("o peso de N carros populares", 1 carro = 1 t), exercício do mês, região mais treinada (superiores, pernas, abdômen ou equilibrado quando ninguém passa de 10 pontos), dia preferido e um resumo com Compartilhar (texto). Na primeira semana do mês mostra o mês que fechou. Convite na HOME e em Evolução. Tudo calculado no aparelho, nada novo coletado.
 - **Evolução:** recordes mostram até 3 nomes e "e mais N". **Treino:** faixa da semana com nomes curtos.
+- **Primeira carga pelo peso do corpo** (pedido do dono: "os treinos têm que estar relacionados ao peso da pessoa"). Exercício nunca feito agora vem com carga: fração do peso (ex.: supino reto 0,4 × peso, leg press 1,0 ×, rosca martelo 0,08 × por halter), ajustada pelo físico (gordura ×0,85, definido ×1,1, atlético ×1,2) e arredondada para baixo no passo do equipamento. Aparece na sessão ("Primeira vez: 25 kg × 8 pelo seu peso"), na ficha, no cartão do coach da HOME e no resultado de Montar meu treino. Só usa o peso com a permissão de medidas ligada. **Números provisórios e conservadores, para um profissional revisar** (tabela em `src/coach/startLoad.ts`).
 
 ## Registro
 
@@ -98,3 +99,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 08h: item 9. Contraste medido no navegador: texto cinza no ciano 7,7:1, no laranja 7,7:1, título laranja 8,8:1 (mínimo 4,5). Foco de teclado já coberto pelo anel global. Corrigido: no cadastro, o foco vai para o título do passo 2.
 - 17/12/2026 08h: Rewind do mês, recordes, faixa da semana, base da Vercel.
 - 17/12/2026 09h55: site publicado na Vercel (afterstep-eta.vercel.app), versão etapa-4.
+- 17/12/2026 10h40: primeira carga pelo peso do corpo.
