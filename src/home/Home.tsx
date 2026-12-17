@@ -122,8 +122,9 @@ export function Home() {
 
       <InstallHint />
 
+      {/* As faixas (home__band) não mudam nada no celular (display: contents); no computador cada uma vira uma linha alinhada. */}
       <div className="home__grid">
-
+      <div className="home__band home__band--top">
       {active && (
         <GlassCard className="home__card glass--live">
           <span className="eyebrow">TREINO EM ANDAMENTO</span>
@@ -155,7 +156,7 @@ export function Home() {
         </GlassCard>
         </Tilt>
       ) : (
-        <GlassCard className="home__card">
+        <GlassCard className="home__card home__today">
           <span className="eyebrow">TREINO DE HOJE</span>
           <h2>{data.hasRoutines ? 'Dia de descanso' : 'Sem fichas ainda'}</h2>
           <Link to="/treino">{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha'}</Link>
@@ -187,14 +188,20 @@ export function Home() {
         </GlassCard>
       )}
 
+      </div>
+
       <WeekCard days={week} streak={data.streak} />
 
+      <div className="home__band home__band--cards">
       {gym && <OwnerMonthCard gym={gym} />}
       <RewindCard load={openYearRewind} />
       <RewindCard minWorkouts={4} />
       {data.planAsked && data.planReview && <PlanReviewCard />}
 
       {!data.planAsked && <PlanCta text={data.hasRoutines ? 'Ajuste a semana ao seu corpo, objetivo e tempo' : undefined} />}
+      </div>
+
+      <div className="home__band home__band--habits">
 
       {water && (
         <GlassCard className="home__card glass--cyan home__water">
@@ -215,6 +222,8 @@ export function Home() {
       {food && <NutritionCard kcal={food.kcal} goal={food.goal} />}
 
       {body && <BodyCard latest={body.latest} />}
+      </div>
+
       <RecentCard sessions={recent} />
       </div>
     </Screen>

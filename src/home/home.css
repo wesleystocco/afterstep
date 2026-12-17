@@ -207,3 +207,8 @@
 /* Academia da pessoa: nome na cor da marca acima da data. */
 .home__gym { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--lime); text-decoration: none; }
 .home__gym .gym-mark { border-radius: 7px; box-shadow: none; }
+/* Na HOME o convite para montar o treino segue o mesmo respiro dos outros cartões. */
+.home__grid .plan-cta { margin-bottom: 16px; }
+/* Celular: a data não quebra e o check-in mostra o subtítulo numa linha (o "20 s" volta no computador). */
+.home__head .form-note { white-space: nowrap; }
+@media (max-width: 420px) { .home__checkin .home__pill-meta { display: none; } }

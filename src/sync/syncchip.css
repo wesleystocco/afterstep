@@ -2,3 +2,9 @@
   background: var(--graphite); border: 1px solid rgba(243,244,245,.1); font-size: 13px; color: var(--muted); }
 .sync-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
 .sync-chip--bad .sync-chip__dot { background: var(--coral); }
+.sync-chip { white-space: nowrap; }
+.sync-chip__short { display: none; }
+@media (max-width: 560px) {
+  .sync-chip__long { display: none; }
+  .sync-chip__short { display: inline; }
+}
