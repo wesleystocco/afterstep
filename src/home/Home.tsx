@@ -122,8 +122,6 @@ export function Home() {
         </GlassCard>
       )}
 
-      <WeekCard days={week} />
-
       {routine && detail ? (
         <Tilt>
         <GlassCard className="home__card glass--hero home__hero">
@@ -155,29 +153,7 @@ export function Home() {
         </GlassCard>
       )}
 
-      <RewindCard />
-      {data.planAsked && data.planReview && <PlanReviewCard />}
-
-      {!data.planAsked && <PlanCta text={data.hasRoutines ? 'Ajuste a semana ao seu corpo, objetivo e tempo' : undefined} />}
-
-      {water && (
-        <GlassCard className="home__card glass--cyan home__water">
-          <Link to="/agua" className="home__water-link">
-            <Ring
-              value={water.total / water.goal} size={64} stroke={7} ariaLabel="Água de hoje"
-              label={`${Math.round((water.total / water.goal) * 100)}%`}
-            />
-            <span className="home__water-text">
-              <span className="eyebrow">Água</span>
-              <strong>{formatLiters(water.total)} de {formatLiters(water.goal)}</strong>
-            </span>
-          </Link>
-          <Button variant="ghost" onClick={() => addWater(250)}><Icon name="droplet" size={16} />+250 ml</Button>
-        </GlassCard>
-      )}
-
-      {food && <NutritionCard kcal={food.kcal} goal={food.goal} />}
-
+      {/* Ordem: o treino de hoje, o que muda o treino (check-in e coach), a semana, e depois os hábitos. */}
       {checkInDue && <CheckInCard />}
 
       {coach && (
@@ -200,6 +176,31 @@ export function Home() {
           </div>
         </GlassCard>
       )}
+
+      <WeekCard days={week} />
+
+      <RewindCard minWorkouts={4} />
+      {data.planAsked && data.planReview && <PlanReviewCard />}
+
+      {!data.planAsked && <PlanCta text={data.hasRoutines ? 'Ajuste a semana ao seu corpo, objetivo e tempo' : undefined} />}
+
+      {water && (
+        <GlassCard className="home__card glass--cyan home__water">
+          <Link to="/agua" className="home__water-link">
+            <Ring
+              value={water.total / water.goal} size={64} stroke={7} ariaLabel="Água de hoje"
+              label={`${Math.round((water.total / water.goal) * 100)}%`}
+            />
+            <span className="home__water-text">
+              <span className="eyebrow">Água</span>
+              <strong>{formatLiters(water.total)} de {formatLiters(water.goal)}</strong>
+            </span>
+          </Link>
+          <Button variant="ghost" onClick={() => addWater(250)}><Icon name="droplet" size={16} />+250 ml</Button>
+        </GlassCard>
+      )}
+
+      {food && <NutritionCard kcal={food.kcal} goal={food.goal} />}
 
       {body && <BodyCard latest={body.latest} />}
       <RecentCard sessions={recent} />

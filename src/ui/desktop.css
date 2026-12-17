@@ -6,7 +6,7 @@
   .app-shell .offline-banner { max-width: 1020px; margin: 16px auto 0; }
 
   .app-shell .home__head h1 { font-size: 40px; }
-  .app-shell .home__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .app-shell .home__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: dense; gap: 22px; align-items: start; }
   .app-shell .home__grid > * { grid-column: span 6; margin-bottom: 0; }
   .app-shell .home__grid > .tilt { grid-column: span 7; }
   .app-shell .home__grid > .home__water { grid-column: span 5; align-self: stretch; }

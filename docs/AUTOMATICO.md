@@ -28,12 +28,12 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 7. [x] **Força como segundo objetivo.** Em `src/coach/plan.ts`, quando `preferences.secondary_goal` for `forca` e o objetivo principal não for, o primeiro exercício de cada ficha fica em 5 a 8 repetições com descanso de 150 s; linha em Por que assim: "Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições." `buildPlan` passa a receber as preferências (PlanBuilder já as carrega). Teste em plan.test.ts.
 8. [x] **Som no fim do descanso (opcional).** Chave no Perfil "Som no fim do descanso", guardada só no aparelho (`setMeta`), desligada por padrão. Quando ligada, no mesmo ponto em que hoje vibra (`haptic('warn')` em SessionScreen), tocar um bipe curto gerado com Web Audio (OscillatorNode, sem arquivo novo). Teste com AudioContext falso.
 9. [x] **Passada de acessibilidade nas telas novas.** Cadastro em dois passos, preferências no Perfil, Aeróbico da semana, Quando parar: foco visível no teclado, ordem de tab, nomes acessíveis, contraste do texto cinza sobre os fundos ciano e laranja (mínimo 4,5:1). Corrigir o que faltar, com teste quando for comportamento.
-10. [ ] **Conferir no desktop (1440 px).** Cadastro, Perfil, Montar meu treino e HOME com as partes novas. Ajustar só o que quebrar ou ficar estranho; anotar no Registro o que viu.
+10. [x] **Conferir no desktop (1440 px).** Cadastro, Perfil, Montar meu treino e HOME com as partes novas. Ajustar só o que quebrar ou ficar estranho; anotar no Registro o que viu.
 
 11. [x] **Rewind: tela de recordes do mês.** Em `src/rewind/rewind.ts`, contar as séries do mês que bateram a melhor marca anterior do exercício (usar `better` de `session/summary.ts`) e o maior salto de carga ("Supino reto: de 60 para 70 kg"). Nova tela entre o exercício do mês e a região. Teste em rewind.test.ts.
 12. [ ] **Rewind: compartilhar como imagem.** Desenhar o resumo num `canvas` 1080×1920 (fundo escuro, números na fonte de cartaz, cores da tela) e compartilhar o PNG com `navigator.share({ files })`; sem suporte, cair no texto como hoje. Nada de arquivo baixado da internet.
 13. [x] **Coach: "por que essa sugestão?".** Na sessão, tocar na dica da carga abre uma linha explicando a regra usada (ex.: "Você fez 10 repetições nas duas últimas vezes: hora de subir 2,5 kg"). Texto vindo de `suggestNext` (campo novo `why`), com teste para cada motivo.
-14. [ ] **Hierarquia da HOME.** Hoje são muitos cartões do mesmo peso. Ordem proposta: treino de hoje, Rewind (só na primeira semana do mês ou com 4+ treinos), coach, check-in, água/corpo/nutrição em uma linha compacta, últimos treinos. Conferir em 375 px e 1440 px.
+14. [x] **Hierarquia da HOME.** Hoje são muitos cartões do mesmo peso. Ordem proposta: treino de hoje, Rewind (só na primeira semana do mês ou com 4+ treinos), coach, check-in, água/corpo/nutrição em uma linha compacta, últimos treinos. Conferir em 375 px e 1440 px.
 
 **Vercel no ar:** https://afterstep-eta.vercel.app (projeto "afterstep", time wes). Publicado em 17/12/2026 pela CLI já logada no PC: `VERCEL=1 npm run build`, copiar `dist` para uma pasta chamada `afterstep` e rodar `vercel deploy --prod --yes` dentro dela (sobe só o site pronto, sem código nem .env). Não atualiza sozinho: só republica assim ou depois que o dono ligar o GitHub na Vercel.
 
@@ -76,6 +76,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Por que essa sugestão?** Na sessão, a dica do coach virou botão: tocar abre a regra em uma frase ("Nas duas últimas vezes ficou abaixo de 8 repetições..."). O selo "regras" ali virou "por quê?"/"fechar".
 - **Força relativa:** em Evolução, abaixo da carga máxima, "0,9× o seu peso" (peso mais recente, só com a permissão de medidas). Some abaixo de 0,3×.
 - **Rewind: recordes.** Nova tela depois do exercício do mês: quantas vezes um exercício passou da melhor carga de antes (a primeira vez não conta) e o maior salto ("Supino reto, de 60 kg para 70 kg"). Some quando não houve recorde. Também entra no texto do Compartilhar.
+- **HOME reordenada:** treino de hoje, check-in, coach, semana, Rewind, plano, água/nutrição, corpo, últimos treinos. O que muda o treino de hoje fica colado nele. Rewind na HOME só com 4+ treinos no mês ou na semana em que o mês fechou (em Evolução aparece sempre). No desktop a grade preenche buracos (dense): coach e check-in ao lado do treino.
 
 ## Registro
 
@@ -106,3 +107,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 11h: dica do coach explica a regra ao tocar.
 - 17/12/2026 11h20: carga máxima comparada ao peso do corpo.
 - 17/12/2026 11h45: Rewind com recordes do mês.
+- 17/12/2026 12h10: hierarquia da HOME, conferida em 375 px e 1440 px.

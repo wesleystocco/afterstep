@@ -20,3 +20,12 @@ it('is absent while the month has no workout', async () => {
   await new Promise((r) => setTimeout(r, 30));
   expect(container.textContent).toBe('');
 });
+
+it('waits for enough workouts when asked, except for a month that already closed', async () => {
+  const few = render(<MemoryRouter><RewindCard minWorkouts={4} load={async () => ({ ...base, workouts: 3 })} /></MemoryRouter>);
+  await new Promise((r) => setTimeout(r, 30));
+  expect(few.container.textContent).toBe('');
+  few.unmount();
+  render(<MemoryRouter><RewindCard minWorkouts={4} load={async () => ({ ...base, workouts: 2, closed: true })} /></MemoryRouter>);
+  expect(await screen.findByRole('link', { name: /Rewind de dezembro/ })).toBeTruthy();
+});

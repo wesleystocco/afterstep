@@ -289,3 +289,22 @@ describe('Aeróbico on the rest day card', () => {
     expect((await screen.findByRole('note', { name: 'Aeróbico de hoje' })).textContent).toContain('Natação, 40 min');
   });
 });
+
+describe('HOME order', () => {
+  it('puts today first, then the check-in and the coach, then the week', async () => {
+    const { setOptional } = await import('../profile/profile');
+    const { saveMeasurement } = await import('../body/body');
+    await setOptional('health', true);
+    await setOptional('body', true);
+    await saveMeasurement({ weightKg: 67, source: 'Manual' });
+    await saveRow('routines', { id: 'r1', name: 'Treino B', day_of_week: new Date().getDay(), origin: 'manual', position: 0 });
+    await db.exercises.put({ id: 'e1', slug: 'supino-reto', name: 'Supino reto', muscle_group: 'Peito', equipment: 'Barra', updated_at: '', deleted_at: null, server_seq: 1 });
+    await saveRow('routine_exercises', { id: 're1', routine_id: 'r1', exercise_id: 'e1', position: 0, sets: 3, reps_min: 8, reps_max: 12, rest_seconds: 90 });
+    renderHome();
+    const coach = await screen.findByText('COACH SUGERE');
+    const order = [screen.getByRole('heading', { name: 'Treino B' }), screen.getByRole('link', { name: /Fazer agora/ }), coach, screen.getByText('Semana')];
+    for (let k = 1; k < order.length; k++) {
+      expect(order[k - 1].compareDocumentPosition(order[k]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+});
