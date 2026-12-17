@@ -50,6 +50,8 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Recorde na hora:** quando a série bate o melhor que você já fez no exercício (mais carga, ou mais repetições com a mesma carga), aparece uma faixa laranja "Novo recorde: 70 kg × 9" com faíscas, que some em 4,5 s. Comemora uma vez por treino; na primeira vez no exercício não conta (mesma regra do resumo).
 - **Dica que acompanha a série:** depois de uma série que chega na meta do dia, a dica do Coach troca "Sugestão 67,5 kg × 9" por "Meta de hoje batida: 67,5 kg × 9" (com um visto). Antes ela repetia o alvo mesmo depois de você passar dele.
 - **Últimas vezes na ficha:** cada exercício que já tem treino encerrado ganha "Últimas vezes", fechado por padrão; abre as 5 últimas com data, melhor série e quantas séries.
+- **Objetivos e preferências (base do treinador):** novo objetivo **Reduzir gordura** (10 a 15 repetições, descanso 15 s mais curto, abdominal no fim; o físico não soma por cima). O cadastro ganhou um segundo passo, que dá para pular: segundo objetivo, atividades de que gosta para o aeróbico e "prefiro evitar impacto". No Perfil dá para mudar tudo isso a qualquer hora, e ao trocar o objetivo aparece "Refazer o plano com o novo objetivo". Montar meu treino mostra o **Aeróbico da semana**: minutos pelo objetivo (150 para Reduzir gordura e Saúde, 180 Condicionamento, 60 Hipertrofia e Força, 120 se o segundo objetivo for aeróbico), a atividade de que você gosta (sem corrida, esporte ou dança/luta se evita impacto; caminhada se nenhuma), nos dias livres primeiro e depois do treino se faltar dia. Precisa rodar a migração **0008** no Supabase antes de publicar.
+- **Regra do físico continua como estava** (gordura acumulada ou IMC 30+ mexe em repetições e descanso). Seu texto diz que peso e biotipo não devem ser regra; antes você tinha pedido o plano conforme o físico. Fica para você decidir: posso tirar e deixar só o objetivo mandar.
 
 ## Registro
 
@@ -68,3 +70,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 06h: recorde comemorado na hora da série.
 - 17/12/2026 06h: dica do Coach reconhece meta batida dentro do treino.
 - 17/12/2026 06h: histórico do exercício na ficha.
+- 17/12/2026 06h: objetivos e preferências no cadastro e no Perfil, objetivo Reduzir gordura, aeróbico da semana (migração 0008).

@@ -59,5 +59,6 @@ export function cardioPlan(input: { goal: Goal; days: number; preferences?: Pref
     if (prefs.avoid_impact && IMPACT.has(a)) reasons.push(`${ACTIVITY_LABEL[a]} fica de fora porque você prefere evitar impacto.`);
   }
   reasons.push('Ritmo moderado: dá para conversar, mas não para cantar.');
-  return { activity, minutesPerWeek: minutes, sessions: [...onFree, ...after], reasons };
+  const sessions = [...onFree, ...after].sort((x, y) => WEEK_ORDER.indexOf(x.day) - WEEK_ORDER.indexOf(y.day));
+  return { activity, minutesPerWeek: minutes, sessions, reasons };
 }

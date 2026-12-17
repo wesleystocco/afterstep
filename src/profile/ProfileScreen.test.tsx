@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { resetLocalData, setMeta } from '../db/local';
-import { defaultConsent, saveProfile } from './profile';
+import { defaultConsent, getProfile, saveProfile } from './profile';
 import { ProfileScreen } from './ProfileScreen';
 
 beforeEach(async () => {
@@ -14,7 +14,8 @@ it('Perfil leads to the Privacidade screen instead of keeping its own switches',
   render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
   const link = await screen.findByRole('link', { name: /Privacidade e permissões/ });
   expect(link.getAttribute('href')).toBe('/privacidade');
-  expect(screen.queryByRole('switch')).toBeNull();
+  // Só a preferência de impacto é chave aqui; as permissões ficam em Privacidade.
+  expect(screen.queryAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual(['Prefiro evitar impacto (saltos e corrida)']);
 });
 
 it('opens with the initials of the name and the person\'s workout numbers', async () => {
@@ -38,4 +39,19 @@ it('credits each photographer with a link to the photo', async () => {
   const link = screen.getByText('Edgar Chaparro').closest('a');
   expect(link?.getAttribute('href')).toBe('https://unsplash.com/photos/sHfo3WOgGTU');
   expect(screen.getByText('Meagan Stone')).toBeTruthy();
+});
+
+it('changes the goal and the preferences any time, and offers to redo the plan', async () => {
+  await saveProfile({ goal: 'hipertrofia' });
+  render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+  const goals = await screen.findByRole('radiogroup', { name: 'Objetivo' });
+  expect(screen.queryByRole('link', { name: /Refazer o plano/ })).toBeNull();
+  fireEvent.click(within(goals).getByRole('radio', { name: 'Reduzir gordura' }));
+  await vi.waitFor(async () => expect((await getProfile())?.goal).toBe('emagrecimento'));
+  expect((await screen.findByRole('link', { name: /Refazer o plano/ })).getAttribute('href')).toBe('/treino/montar');
+
+  fireEvent.click(within(screen.getByRole('group', { name: 'Atividades de que você gosta' })).getByRole('button', { name: 'Natação' }));
+  await vi.waitFor(async () => expect((await getProfile())?.preferences?.likes).toEqual(['natacao']));
+  fireEvent.click(screen.getByRole('switch', { name: /Prefiro evitar impacto/ }));
+  await vi.waitFor(async () => expect((await getProfile())?.preferences).toMatchObject({ likes: ['natacao'], avoid_impact: true }));
 });

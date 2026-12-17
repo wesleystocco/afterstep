@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BodyTypePicker, bodyTypeTitle } from '../body/BodyTypePicker';
 import { latestMeasurement } from '../body/body';
 import { db } from '../db/local';
-import type { BodyType, Exercise, Goal, TrainPlace } from '../db/types';
+import type { BodyType, Exercise, Goal, Preferences, TrainPlace } from '../db/types';
 import { bodyEnabled, getProfile, saveProfile } from '../profile/profile';
 import { DAY_SHORT } from '../train/days';
 import { estimateMinutes } from '../train/routines';
@@ -13,11 +13,13 @@ import { Icon, type IconName } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { NeuralNet } from './NeuralNet';
 import { applyPlan, buildPlan, type PlanInput, type PlanResult } from './plan';
+import { ACTIVITY_LABEL, cardioPlan, type CardioPlan } from './cardio';
 import './plan.css';
 
 const GOALS: Array<{ value: Goal; label: string; icon: IconName }> = [
   { value: 'hipertrofia', label: 'Hipertrofia', icon: 'dumbbell' },
   { value: 'forca', label: 'Força', icon: 'bolt' },
+  { value: 'emagrecimento', label: 'Reduzir gordura', icon: 'target' },
   { value: 'condicionamento', label: 'Condicionamento', icon: 'run' },
   { value: 'saude', label: 'Saúde geral', icon: 'heart' },
 ];
@@ -63,6 +65,8 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
   });
   const [step, setStep] = useState<Step>('ask');
   const [result, setResult] = useState<PlanResult | null>(null);
+  const [prefs, setPrefs] = useState<Preferences | null>(null);
+  const [cardio, setCardio] = useState<CardioPlan | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -71,6 +75,7 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
       const body = bodyEnabled(p);
       const weight = body ? (await latestMeasurement())?.weight_kg ?? null : null;
       setBodyOn(body);
+      setPrefs(p?.preferences ?? null);
       setLibrary(await db.exercises.toArray());
       setInput((cur) => ({
         ...cur,
@@ -92,6 +97,7 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
   function build() {
     const r = buildPlan(input, library);
     setResult(r);
+    setCardio(cardioPlan({ goal: input.goal, days: input.days, preferences: prefs }));
     const ms = reducedMotion() ? 0 : animationMs;
     if (ms <= 0) { setStep('result'); return; }
     setStep('build');
@@ -159,9 +165,23 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
             </li>
           ))}
         </ul>
+        {cardio && (
+          <section className="planb__cardio" aria-label="Aeróbico da semana">
+            <h2>Aeróbico da semana</h2>
+            <ul>
+              {cardio.sessions.map((s) => (
+                <li key={s.day}>
+                  <span className="planb__day">{DAY_SHORT[s.day]}</span>
+                  <strong>{ACTIVITY_LABEL[cardio.activity]}</strong>
+                  <span className="form-note">{s.minutes} min{s.afterStrength ? ' depois do treino' : ''}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className="planb__why" aria-label="Por que assim">
           <h2>Por que assim</h2>
-          <ul>{result.reasons.map((t) => <li key={t}>{t}</li>)}</ul>
+          <ul>{[...result.reasons, ...(cardio?.reasons ?? [])].map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
         <div className="planb__actions">
           <Button className="btn--cta" onClick={use} disabled={saving}>

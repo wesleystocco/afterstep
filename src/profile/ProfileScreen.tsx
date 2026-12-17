@@ -11,6 +11,8 @@ import { Screen } from '../ui/Screen';
 import { Icon } from '../ui/icons';
 import pkg from '../../package.json';
 import { getProfile, saveProfile } from './profile';
+import { GOAL_OPTIONS } from './goals';
+import { PreferencesForm } from './PreferencesForm';
 import { db } from '../db/local';
 import { formatVolume } from '../lib/format';
 
@@ -29,9 +31,6 @@ async function loadStats() {
 import './profile.css';
 import { PHOTO_CREDITS } from '../home/photos';
 
-const GOALS: Array<[Goal, string]> = [
-  ['hipertrofia', 'Hipertrofia'], ['forca', 'Força'], ['condicionamento', 'Condicionamento'], ['saude', 'Saúde geral'],
-];
 
 export function ProfileScreen() {
   const { email, isAdmin } = useAuth();
@@ -41,6 +40,7 @@ export function ProfileScreen() {
   const [name, setName] = useState('');
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
+  const [goalChanged, setGoalChanged] = useState(false);
 
   useEffect(() => { if (profile) setName(profile.display_name ?? ''); }, [profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -50,6 +50,13 @@ export function ProfileScreen() {
     await saveProfile(patch);
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
+  }
+
+  /** Trocar o objetivo não mexe nas fichas sozinho: oferece refazer o plano. O segundo objetivo não pode repetir o primeiro. */
+  async function changeGoal(goal: Goal) {
+    const prefs = profile?.preferences;
+    await update(prefs?.secondary_goal === goal ? { goal, preferences: { ...prefs, secondary_goal: null } } : { goal });
+    setGoalChanged(true);
   }
 
   async function leave(force: boolean) {
@@ -74,9 +81,9 @@ export function ProfileScreen() {
           onBlur={() => name.trim() !== (profile?.display_name ?? '') && update({ display_name: name.trim() || null })} />
         <span className="field__label">Objetivo</span>
         <div className="week week--pick" role="radiogroup" aria-label="Objetivo">
-          {GOALS.map(([value, label]) => (
+          {GOAL_OPTIONS.map(({ value, title }) => (
             <button key={value} type="button" role="radio" aria-checked={profile?.goal === value}
-              className={`chip ${profile?.goal === value ? 'chip--on' : ''}`} onClick={() => update({ goal: value })}>{label}</button>
+              className={`chip ${profile?.goal === value ? 'chip--on' : ''}`} onClick={() => profile?.goal !== value && changeGoal(value)}>{title}</button>
           ))}
         </div>
         <span className="field__label" style={{ marginTop: 12, display: 'block' }}>Dias de treino por semana</span>
@@ -86,6 +93,10 @@ export function ProfileScreen() {
               className={`chip ${profile?.days_per_week === d ? 'chip--on' : ''}`} onClick={() => update({ days_per_week: d })}>{d}</button>
           ))}
         </div>
+        {goalChanged && (
+          <Link to="/treino/montar" className="pill-link profile__replan"><Icon name="sparkle" size={16} />Refazer o plano com o novo objetivo</Link>
+        )}
+        <PreferencesForm goal={profile?.goal ?? null} value={profile?.preferences ?? {}} onChange={(preferences) => update({ preferences })} />
         {saved && <p className="form-note" role="status">Salvo</p>}
       </GlassCard>
 
@@ -100,7 +111,6 @@ export function ProfileScreen() {
         </GlassCard>
       </Link>
 
-      <p className="form-note">Para mudar a ficha depois de trocar o objetivo, edite em Treino. As fichas atuais não são alteradas.</p>
       {isAdmin && (
         <Link to="/admin" className="plain-link">
           <GlassCard className="profile__privacy">

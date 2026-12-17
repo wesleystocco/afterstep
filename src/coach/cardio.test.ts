@@ -31,11 +31,16 @@ describe('cardioPlan', () => {
     ]);
     // 6 dias de força: só domingo livre; o resto entra depois do treino.
     const six = cardioPlan({ goal: 'condicionamento', days: 6, preferences: null });
-    expect(six.sessions[0]).toEqual({ day: 0, minutes: 35, afterStrength: false });
-    expect(six.sessions.slice(1).every((s) => s.afterStrength)).toBe(true);
+    expect(six.sessions.at(-1)).toEqual({ day: 0, minutes: 35, afterStrength: false });
+    expect(six.sessions.slice(0, -1).every((s) => s.afterStrength)).toBe(true);
     expect(six.sessions).toHaveLength(5);
     expect(cardioPlan({ goal: 'hipertrofia', days: 4, preferences: null }).sessions).toEqual([
       { day: 3, minutes: 30, afterStrength: false }, { day: 6, minutes: 30, afterStrength: false },
     ]);
   });
+});
+
+it('lists the cardio days in week order, Monday first', () => {
+  const p = cardioPlan({ goal: 'emagrecimento', days: 5, preferences: null });
+  expect(p.sessions.map((s) => s.day)).toEqual([1, 3, 6, 0]);
 });

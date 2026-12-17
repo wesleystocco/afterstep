@@ -32,3 +32,12 @@
 .profile__credits p { margin: 8px 0 4px; }
 .profile__credits ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .profile__credits a { color: var(--chalk); }
+
+/* Preferências (cadastro e Perfil): segundo objetivo, atividades e impacto. */
+.prefs { display: grid; gap: 6px; margin-top: 14px; }
+.prefs .field__label { margin: 8px 0 2px; }
+.prefs .field__label small { color: var(--muted); font-size: 12px; }
+.prefs__note { margin: 0; font-size: 12px; }
+.prefs__impact { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 12px 14px;
+  border-radius: 16px; background: rgba(255, 255, 255, 0.05); font-size: 14px; }
+.profile__replan { margin-top: 12px; }

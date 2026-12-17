@@ -64,3 +64,18 @@ describe('Montar meu treino', () => {
     expect(within(time).getByRole('radio', { name: '60 min' }).getAttribute('aria-checked')).toBe('true');
   });
 });
+
+describe('Montar meu treino: aeróbico', () => {
+  it('adds the week of cardio from the goal and what the person likes', async () => {
+    await saveProfile({ goal: 'emagrecimento', days_per_week: 3, preferences: { likes: ['corrida', 'bicicleta'], avoid_impact: true } });
+    at();
+    const goals = await screen.findByRole('radiogroup', { name: 'Objetivo' });
+    expect(within(goals).getByRole('radio', { name: /Reduzir gordura/ }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Montar meu treino' }));
+    const cardio = await screen.findByRole('region', { name: 'Aeróbico da semana' });
+    const rows = within(cardio).getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual(['TerBicicleta40 min', 'QuiBicicleta40 min', 'SábBicicleta40 min', 'DomBicicleta40 min']);
+    const why = screen.getByRole('region', { name: 'Por que assim' });
+    expect(why.textContent).toContain('Corrida fica de fora porque você prefere evitar impacto.');
+  });
+});
