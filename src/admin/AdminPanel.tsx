@@ -49,7 +49,7 @@ export function AdminPanel() {
       </header>
       <p className="form-note admin__note"><Icon name="shield" size={16} /> Você vê contas e convites. Treinos, medidas e dados de saúde das pessoas nunca aparecem aqui.</p>
       {missing.length > 0 && (
-        <p className="admin__warn" role="status"><Icon name="alert" size={16} /> O banco ainda não tem tudo o que o app usa. Rode no SQL Editor do Supabase, nesta ordem: {missing.join(', ')}. Até lá, esses dados ficam guardados nos aparelhos.</p>
+        <p className="admin__warn" role="status"><Icon name="alert" size={16} /> O banco ainda não tem tudo o que o app usa (falta: {missing.join(', ')}). Cole o arquivo supabase/TUDO.sql no SQL Editor do Supabase e rode. Até lá, esses dados ficam guardados nos aparelhos.</p>
       )}
       <Tabs id="admin" label="Seções" value={tab} onChange={setTab}
         items={[['users', 'Usuários'], ['invites', 'Convites'], ['gyms', 'Academias'], ['exercises', 'Exercícios']] as const} />

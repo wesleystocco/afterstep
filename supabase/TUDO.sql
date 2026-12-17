@@ -1,7 +1,432 @@
--- AFTERSTEP: atualizações pendentes do banco (0005_nutrition.sql, 0006_foods_taco.sql, 0007_plan_profile.sql, 0008_goal_preferences.sql, 0009_gyms.sql).
--- Cole tudo no Supabase → SQL Editor → Run. Pode rodar de novo sem estragar nada:
--- cada parte usa "if not exists", "or replace" ou "on conflict".
--- Gerado por scripts/pending-sql.mjs; não edite à mão, edite os arquivos em supabase/migrations.
+-- AFTERSTEP: o banco inteiro num arquivo só (0001_init.sql até 0010_grants.sql).
+-- Supabase → SQL Editor → New query → cole tudo → Run.
+-- Serve num banco vazio e no banco que você já tem: pode rodar de novo sem estragar nada.
+-- A 0001 só roda se o banco ainda não tem a tabela profiles; as outras usam "if not exists",
+-- "or replace" e "on conflict". No fim, a CONFERÊNCIA lista cada tabela, RLS e função.
+-- Gerado por scripts/full-sql.mjs; não edite à mão, edite os arquivos em supabase/migrations.
+--
+-- Depois de rodar, para tornar sua conta administradora (troque pelo seu e-mail, já cadastrado no app):
+--   update public.profiles set role = 'admin'
+--   where id = (select id from auth.users where email = 'SEU_EMAIL_AQUI');
+
+-- ===================== 0001_init.sql =====================
+do $afterstep_guard$
+begin
+  if to_regclass('public.profiles') is null then
+    execute $afterstep_0001$
+-- AFTERSTEP etapa 1: esquema, RLS, convites e funcoes de administrador.
+-- Executar uma vez no SQL Editor do Supabase. Nao contem convites nem administradores.
+
+create sequence if not exists public.sync_seq;
+
+-- ---------- tabelas ----------
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  role text not null default 'user' check (role in ('user', 'admin')),
+  disabled boolean not null default false,
+  display_name text,
+  goal text check (goal in ('hipertrofia', 'forca', 'condicionamento', 'saude')),
+  days_per_week smallint not null default 3 check (days_per_week between 1 and 7),
+  consent jsonb,
+  invite_code text,
+  created_at timestamptz not null default now(),
+  last_seen_at timestamptz,
+  last_sync_at timestamptz
+);
+
+create table public.invites (
+  code text primary key,
+  max_uses int not null check (max_uses between 1 and 1000),
+  uses int not null default 0,
+  revoked boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table public.exercises (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  muscle_group text not null,
+  equipment text,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+create table public.routines (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null,
+  day_of_week smallint check (day_of_week between 0 and 6),
+  origin text not null default 'manual' check (origin in ('regras', 'manual')),
+  position int not null default 0,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+create table public.routine_exercises (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  routine_id uuid not null references public.routines(id) on delete cascade,
+  exercise_id uuid not null references public.exercises(id),
+  position int not null default 0,
+  sets smallint not null check (sets between 1 and 20),
+  reps_min smallint not null,
+  reps_max smallint not null,
+  rest_seconds smallint not null default 90,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+create table public.workout_sessions (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  routine_id uuid references public.routines(id) on delete set null,
+  routine_name text not null,
+  status text not null check (status in ('active', 'finished', 'discarded')),
+  started_at timestamptz not null,
+  ended_at timestamptz,
+  rating smallint check (rating between 1 and 5),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+create table public.set_logs (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  session_id uuid not null references public.workout_sessions(id) on delete cascade,
+  exercise_id uuid not null references public.exercises(id),
+  set_index smallint not null,
+  load_kg numeric(6, 2) not null check (load_kg >= 0),
+  reps smallint not null check (reps >= 1),
+  rir smallint check (rir between 0 and 4),
+  done_at timestamptz not null,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+-- ---------- funcoes de apoio ----------
+create function public.is_admin() returns boolean
+language sql security definer stable set search_path = public as $$
+  select coalesce((select role = 'admin' and not disabled from public.profiles where id = auth.uid()), false);
+$$;
+
+create function public.is_active() returns boolean
+language sql security definer stable set search_path = public as $$
+  select coalesce((select not disabled from public.profiles where id = auth.uid()), false);
+$$;
+
+create function public.sync_lww() returns trigger language plpgsql as $$
+begin
+  if new.updated_at < old.updated_at then
+    return old;
+  end if;
+  return new;
+end $$;
+
+create function public.sync_seq_stamp() returns trigger language plpgsql as $$
+begin
+  new.server_seq := nextval('public.sync_seq');
+  return new;
+end $$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['exercises', 'routines', 'routine_exercises', 'workout_sessions', 'set_logs'] loop
+    execute format('create trigger a_lww before update on public.%I for each row execute function public.sync_lww()', t);
+    execute format('create trigger b_seq before insert or update on public.%I for each row execute function public.sync_seq_stamp()', t);
+    execute format('alter table public.%I enable row level security', t);
+  end loop;
+  foreach t in array array['routines', 'routine_exercises', 'workout_sessions', 'set_logs'] loop
+    execute format(
+      'create policy own_rows on public.%I for all to authenticated using (user_id = auth.uid() and public.is_active()) with check (user_id = auth.uid() and public.is_active())', t);
+  end loop;
+end $$;
+
+-- ---------- RLS: perfis, convites, exercicios ----------
+alter table public.profiles enable row level security;
+alter table public.invites enable row level security;
+
+create policy profiles_select_own on public.profiles for select to authenticated using (id = auth.uid());
+create policy profiles_update_own on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+revoke update on public.profiles from authenticated;
+grant update (display_name, goal, days_per_week, consent, last_seen_at, last_sync_at) on public.profiles to authenticated;
+revoke insert, delete on public.profiles from authenticated, anon;
+revoke all on public.invites from authenticated, anon;
+
+create policy exercises_read on public.exercises for select to authenticated using (true);
+create policy exercises_admin_insert on public.exercises for insert to authenticated with check (public.is_admin());
+create policy exercises_admin_update on public.exercises for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+revoke all on all tables in schema public from anon;
+
+-- ---------- convites e novos usuarios ----------
+create function public.enforce_invite() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_code text := upper(trim(coalesce(new.raw_user_meta_data ->> 'invite_code', '')));
+begin
+  update public.invites set uses = uses + 1
+   where code = v_code and not revoked and uses < max_uses;
+  if not found then
+    raise exception 'invite_invalid';
+  end if;
+  return new;
+end $$;
+
+create trigger enforce_invite before insert on auth.users
+  for each row execute function public.enforce_invite();
+
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, invite_code)
+  values (new.id, upper(trim(coalesce(new.raw_user_meta_data ->> 'invite_code', ''))));
+  return new;
+end $$;
+
+create trigger handle_new_user after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create function public.check_invite(p_code text) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (
+    select 1 from public.invites
+     where code = upper(trim(p_code)) and not revoked and uses < max_uses
+  );
+$$;
+
+-- ---------- conta propria ----------
+create function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not_authenticated';
+  end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+
+-- ---------- administrador ----------
+create function public.admin_list_users() returns table (
+  id uuid, email text, created_at timestamptz, last_sign_in_at timestamptz,
+  last_sync_at timestamptz, disabled boolean, role text, sessions_count bigint, invite_code text
+) language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  return query
+    select u.id, u.email::text, u.created_at, u.last_sign_in_at, p.last_sync_at, p.disabled, p.role,
+           (select count(*) from public.workout_sessions s
+             where s.user_id = u.id and s.deleted_at is null and s.status = 'finished'),
+           p.invite_code
+      from auth.users u join public.profiles p on p.id = u.id
+     order by u.created_at desc;
+end $$;
+
+create function public.admin_set_disabled(p_user uuid, p_disabled boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if p_user = auth.uid() then raise exception 'cannot_disable_self'; end if;
+  update public.profiles set disabled = p_disabled where id = p_user;
+  update auth.users set banned_until = case when p_disabled then now() + interval '100 years' else null end
+   where id = p_user;
+end $$;
+
+create function public.admin_delete_user(p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if p_user = auth.uid() then raise exception 'cannot_delete_self'; end if;
+  delete from auth.users where id = p_user;
+end $$;
+
+create function public.admin_create_invite(p_max_uses int) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_code text;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  v_code := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+  insert into public.invites (code, max_uses) values (v_code, p_max_uses);
+  return v_code;
+end $$;
+
+create function public.admin_revoke_invite(p_code text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  update public.invites set revoked = true where code = upper(trim(p_code));
+end $$;
+
+create function public.admin_list_invites() returns table (
+  code text, max_uses int, uses int, revoked boolean, created_at timestamptz
+) language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  return query select i.code, i.max_uses, i.uses, i.revoked, i.created_at
+                 from public.invites i order by i.created_at desc;
+end $$;
+
+revoke execute on all functions in schema public from public, anon;
+grant execute on function public.check_invite(text) to anon, authenticated;
+grant execute on function public.is_admin(), public.is_active(), public.delete_my_account(),
+  public.admin_list_users(), public.admin_set_disabled(uuid, boolean), public.admin_delete_user(uuid),
+  public.admin_create_invite(int), public.admin_revoke_invite(text), public.admin_list_invites()
+  to authenticated;
+
+-- ---------- biblioteca inicial de exercicios ----------
+insert into public.exercises (slug, name, muscle_group, equipment) values
+  ('supino-reto', 'Supino reto', 'Peito', 'Barra'),
+  ('supino-inclinado', 'Supino inclinado', 'Peito', 'Halteres'),
+  ('supino-maquina', 'Supino na máquina', 'Peito', 'Máquina'),
+  ('crucifixo', 'Crucifixo', 'Peito', 'Halteres'),
+  ('crossover', 'Crossover', 'Peito', 'Cabo'),
+  ('flexao', 'Flexão', 'Peito', 'Peso do corpo'),
+  ('remada-curvada', 'Remada curvada', 'Costas', 'Barra'),
+  ('puxada-frontal', 'Puxada frontal', 'Costas', 'Máquina'),
+  ('remada-baixa', 'Remada baixa', 'Costas', 'Cabo'),
+  ('remada-unilateral', 'Remada unilateral', 'Costas', 'Halter'),
+  ('barra-fixa', 'Barra fixa', 'Costas', 'Peso do corpo'),
+  ('desenvolvimento', 'Desenvolvimento', 'Ombros', 'Halteres'),
+  ('elevacao-lateral', 'Elevação lateral', 'Ombros', 'Halteres'),
+  ('elevacao-frontal', 'Elevação frontal', 'Ombros', 'Halteres'),
+  ('face-pull', 'Face pull', 'Ombros', 'Cabo'),
+  ('rosca-direta', 'Rosca direta', 'Bíceps', 'Barra'),
+  ('rosca-martelo', 'Rosca martelo', 'Bíceps', 'Halteres'),
+  ('triceps-corda', 'Tríceps corda', 'Tríceps', 'Cabo'),
+  ('triceps-testa', 'Tríceps testa', 'Tríceps', 'Barra'),
+  ('mergulho-banco', 'Mergulho no banco', 'Tríceps', 'Peso do corpo'),
+  ('agachamento-livre', 'Agachamento livre', 'Pernas', 'Barra'),
+  ('agachamento-bulgaro', 'Agachamento búlgaro', 'Pernas', 'Halteres'),
+  ('leg-press', 'Leg press', 'Pernas', 'Máquina'),
+  ('stiff', 'Stiff', 'Posterior', 'Barra'),
+  ('cadeira-extensora', 'Cadeira extensora', 'Pernas', 'Máquina'),
+  ('mesa-flexora', 'Mesa flexora', 'Posterior', 'Máquina'),
+  ('cadeira-abdutora', 'Cadeira abdutora', 'Glúteos', 'Máquina'),
+  ('afundo', 'Afundo', 'Pernas', 'Halteres'),
+  ('elevacao-pelvica', 'Elevação pélvica', 'Glúteos', 'Barra'),
+  ('panturrilha-em-pe', 'Panturrilha em pé', 'Panturrilha', 'Máquina'),
+  ('panturrilha-sentado', 'Panturrilha sentado', 'Panturrilha', 'Máquina'),
+  ('abdominal', 'Abdominal', 'Core', 'Peso do corpo'),
+  ('prancha', 'Prancha', 'Core', 'Peso do corpo');
+$afterstep_0001$;
+  end if;
+end
+$afterstep_guard$;
+
+-- ===================== 0002_water.sql =====================
+-- AFTERSTEP: agua. Pode ser executado mais de uma vez sem erro.
+-- Executar no SQL Editor do Supabase ANTES de publicar a versao do app que usa agua.
+
+create table if not exists public.water_logs (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  ml smallint not null check (ml between 1 and 3000),
+  logged_at timestamptz not null,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+drop trigger if exists a_lww on public.water_logs;
+create trigger a_lww before update on public.water_logs
+  for each row execute function public.sync_lww();
+
+drop trigger if exists b_seq on public.water_logs;
+create trigger b_seq before insert or update on public.water_logs
+  for each row execute function public.sync_seq_stamp();
+
+alter table public.water_logs enable row level security;
+
+drop policy if exists own_rows on public.water_logs;
+create policy own_rows on public.water_logs for all to authenticated
+  using (user_id = auth.uid() and public.is_active())
+  with check (user_id = auth.uid() and public.is_active());
+
+-- meta diaria de agua (ml), editavel pela propria pessoa
+alter table public.profiles
+  add column if not exists water_goal_ml int not null default 2500
+  check (water_goal_ml between 500 and 10000);
+
+grant update (water_goal_ml) on public.profiles to authenticated;
+
+-- ===================== 0003_checkin.sql =====================
+-- AFTERSTEP: check-in diario. Pode ser executado mais de uma vez sem erro.
+-- Executar no SQL Editor do Supabase ANTES de publicar a versao do app que usa check-in.
+-- Respostas vazias (null) sao permitidas: toda pergunta pode ser pulada.
+
+create table if not exists public.check_ins (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  day date not null,
+  sleep smallint check (sleep between 1 and 4),
+  energy smallint check (energy between 1 and 3),
+  soreness smallint check (soreness between 0 and 2),
+  mood smallint check (mood between 1 and 3),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint,
+  unique (user_id, day)
+);
+
+drop trigger if exists a_lww on public.check_ins;
+create trigger a_lww before update on public.check_ins
+  for each row execute function public.sync_lww();
+
+drop trigger if exists b_seq on public.check_ins;
+create trigger b_seq before insert or update on public.check_ins
+  for each row execute function public.sync_seq_stamp();
+
+alter table public.check_ins enable row level security;
+
+drop policy if exists own_rows on public.check_ins;
+create policy own_rows on public.check_ins for all to authenticated
+  using (user_id = auth.uid() and public.is_active())
+  with check (user_id = auth.uid() and public.is_active());
+
+-- acesso explicito pela API so para quem esta logado (a RLS acima limita as proprias linhas)
+grant select, insert, update on public.check_ins to authenticated;
+notify pgrst, 'reload schema';
+
+-- ===================== 0004_body_measurements.sql =====================
+-- AFTERSTEP: medidas corporais. Pode ser executado mais de uma vez sem erro.
+
+create table if not exists public.body_measurements (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  measured_on date not null,
+  weight_kg numeric(5,1) not null check (weight_kg between 20 and 500),
+  source text not null check (source in ('Manual', 'BIA')),
+  body_fat_pct numeric(5,1) check (body_fat_pct between 0 and 70),
+  waist_cm numeric(5,1) check (waist_cm between 0 and 300),
+  arm_cm numeric(5,1) check (arm_cm between 0 and 300),
+  thigh_cm numeric(5,1) check (thigh_cm between 0 and 300),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+drop trigger if exists a_lww on public.body_measurements;
+create trigger a_lww before update on public.body_measurements
+  for each row execute function public.sync_lww();
+
+drop trigger if exists b_seq on public.body_measurements;
+create trigger b_seq before insert or update on public.body_measurements
+  for each row execute function public.sync_seq_stamp();
+
+alter table public.body_measurements enable row level security;
+
+drop policy if exists own_rows on public.body_measurements;
+create policy own_rows on public.body_measurements for all to authenticated
+  using (user_id = auth.uid() and public.is_active())
+  with check (user_id = auth.uid() and public.is_active());
+
+grant select, insert, update on public.body_measurements to authenticated;
+notify pgrst, 'reload schema';
 
 -- ===================== 0005_nutrition.sql =====================
 -- AFTERSTEP: nutrição. Pode ser executado mais de uma vez sem erro.
@@ -626,3 +1051,100 @@ grant execute on function public.my_gym(), public.my_gym_role(), public.my_gym_i
   to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ===================== 0010_grants.sql =====================
+-- AFTERSTEP: acesso explícito do app às tabelas que vieram da 0001 e da 0002.
+-- O Supabase costuma dar esse acesso sozinho a toda tabela nova; aqui ele fica escrito,
+-- para não depender da configuração do projeto. A RLS continua limitando cada pessoa às próprias linhas.
+-- Pode ser executado mais de uma vez sem erro.
+
+grant select, insert, update on public.routines, public.routine_exercises, public.workout_sessions, public.set_logs, public.water_logs
+  to authenticated;
+grant select on public.profiles, public.exercises to authenticated;
+notify pgrst, 'reload schema';
+
+-- ===================== CONFERÊNCIA =====================
+-- O resultado desta consulta aparece embaixo do editor. Tudo deve dizer "ok".
+-- Se algum item disser "FALTA", copie a linha e me mande.
+select item, case when ok then 'ok' else 'FALTA' end as status
+from (values
+  ('tabela body_measurements', to_regclass('public.body_measurements') is not null),
+  ('tabela check_ins', to_regclass('public.check_ins') is not null),
+  ('tabela exercises', to_regclass('public.exercises') is not null),
+  ('tabela foods', to_regclass('public.foods') is not null),
+  ('tabela gym_checkins', to_regclass('public.gym_checkins') is not null),
+  ('tabela gym_members', to_regclass('public.gym_members') is not null),
+  ('tabela gyms', to_regclass('public.gyms') is not null),
+  ('tabela invites', to_regclass('public.invites') is not null),
+  ('tabela meal_entries', to_regclass('public.meal_entries') is not null),
+  ('tabela profiles', to_regclass('public.profiles') is not null),
+  ('tabela routine_exercises', to_regclass('public.routine_exercises') is not null),
+  ('tabela routines', to_regclass('public.routines') is not null),
+  ('tabela set_logs', to_regclass('public.set_logs') is not null),
+  ('tabela water_logs', to_regclass('public.water_logs') is not null),
+  ('tabela workout_sessions', to_regclass('public.workout_sessions') is not null),
+  ('RLS ligada em body_measurements', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.body_measurements')), false)),
+  ('RLS ligada em check_ins', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.check_ins')), false)),
+  ('RLS ligada em exercises', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.exercises')), false)),
+  ('RLS ligada em foods', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.foods')), false)),
+  ('RLS ligada em gym_checkins', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.gym_checkins')), false)),
+  ('RLS ligada em gym_members', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.gym_members')), false)),
+  ('RLS ligada em gyms', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.gyms')), false)),
+  ('RLS ligada em invites', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.invites')), false)),
+  ('RLS ligada em meal_entries', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.meal_entries')), false)),
+  ('RLS ligada em profiles', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.profiles')), false)),
+  ('RLS ligada em routine_exercises', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.routine_exercises')), false)),
+  ('RLS ligada em routines', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.routines')), false)),
+  ('RLS ligada em set_logs', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.set_logs')), false)),
+  ('RLS ligada em water_logs', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.water_logs')), false)),
+  ('RLS ligada em workout_sessions', coalesce((select relrowsecurity from pg_class where oid = to_regclass('public.workout_sessions')), false)),
+  ('app lê profiles', to_regclass('public.profiles') is not null and has_table_privilege('authenticated', 'public.profiles', 'select')),
+  ('app lê exercises', to_regclass('public.exercises') is not null and has_table_privilege('authenticated', 'public.exercises', 'select')),
+  ('app lê foods', to_regclass('public.foods') is not null and has_table_privilege('authenticated', 'public.foods', 'select')),
+  ('app lê e grava routines', to_regclass('public.routines') is not null and has_table_privilege('authenticated', 'public.routines', 'select, insert, update')),
+  ('app lê e grava routine_exercises', to_regclass('public.routine_exercises') is not null and has_table_privilege('authenticated', 'public.routine_exercises', 'select, insert, update')),
+  ('app lê e grava workout_sessions', to_regclass('public.workout_sessions') is not null and has_table_privilege('authenticated', 'public.workout_sessions', 'select, insert, update')),
+  ('app lê e grava set_logs', to_regclass('public.set_logs') is not null and has_table_privilege('authenticated', 'public.set_logs', 'select, insert, update')),
+  ('app lê e grava water_logs', to_regclass('public.water_logs') is not null and has_table_privilege('authenticated', 'public.water_logs', 'select, insert, update')),
+  ('app lê e grava check_ins', to_regclass('public.check_ins') is not null and has_table_privilege('authenticated', 'public.check_ins', 'select, insert, update')),
+  ('app lê e grava body_measurements', to_regclass('public.body_measurements') is not null and has_table_privilege('authenticated', 'public.body_measurements', 'select, insert, update')),
+  ('app lê e grava meal_entries', to_regclass('public.meal_entries') is not null and has_table_privilege('authenticated', 'public.meal_entries', 'select, insert, update')),
+  ('função admin_create_gym', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_create_gym')),
+  ('função admin_create_invite', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_create_invite')),
+  ('função admin_delete_user', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_delete_user')),
+  ('função admin_list_gyms', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_list_gyms')),
+  ('função admin_list_invites', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_list_invites')),
+  ('função admin_list_users', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_list_users')),
+  ('função admin_revoke_invite', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_revoke_invite')),
+  ('função admin_set_disabled', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_set_disabled')),
+  ('função admin_update_gym_plan', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_update_gym_plan')),
+  ('função check_invite', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'check_invite')),
+  ('função coach_send_routine', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'coach_send_routine')),
+  ('função coach_student_workouts', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'coach_student_workouts')),
+  ('função coach_students', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'coach_students')),
+  ('função delete_my_account', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'delete_my_account')),
+  ('função enforce_invite', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'enforce_invite')),
+  ('função gym_checkin', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_checkin')),
+  ('função gym_has_seat', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_has_seat')),
+  ('função gym_members_list', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_members_list')),
+  ('função gym_overview', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_overview')),
+  ('função gym_remove_member', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_remove_member')),
+  ('função gym_rotate_code', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_rotate_code')),
+  ('função gym_set_role', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_set_role')),
+  ('função gym_set_sharing', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_set_sharing')),
+  ('função gym_update_brand', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'gym_update_brand')),
+  ('função handle_new_user', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'handle_new_user')),
+  ('função is_active', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'is_active')),
+  ('função is_admin', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'is_admin')),
+  ('função join_gym', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'join_gym')),
+  ('função leave_gym', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'leave_gym')),
+  ('função my_gym', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'my_gym')),
+  ('função my_gym_info', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'my_gym_info')),
+  ('função my_gym_role', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'my_gym_role')),
+  ('função sync_lww', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'sync_lww')),
+  ('função sync_seq_stamp', exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'sync_seq_stamp')),
+  ('gatilho enforce_invite no cadastro', exists (select 1 from pg_trigger where tgrelid = 'auth.users'::regclass and tgname = 'enforce_invite')),
+  ('gatilho handle_new_user no cadastro', exists (select 1 from pg_trigger where tgrelid = 'auth.users'::regclass and tgname = 'handle_new_user')),
+  ('alimentos da tabela TACO carregados', to_regclass('public.foods') is not null and (select count(*) from public.foods) > 0)
+) as conferencia(item, ok)
+order by ok, item;
