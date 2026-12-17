@@ -25,7 +25,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 4. [x] **Versão mais fácil ou mais difícil do exercício.** Um mapa simples em `src/coach/variations.ts` só com exercícios que já existem na biblioteca (ex.: Barra fixa ↔ Puxada frontal; Flexão ↔ Supino na máquina; Agachamento livre ↔ Leg press; Agachamento búlgaro ↔ Afundo). Na sessão, quando a sugestão for `reduce` duas vezes seguidas, mostrar "Trocar por uma versão mais fácil" que troca o exercício só naquela ficha, com confirmação.
 5. [x] **Reavaliar a cada 4 semanas.** Na HOME, quando as fichas de origem `regras` tiverem 28 dias ou mais, mostrar um cartão "4 semanas de plano: quer refazer Montar meu treino?" que leva a `/treino/montar`. Some ao montar de novo ou ao dispensar.
 6. [x] **Acabamento visual.** Evolução, Água e Nutrição com a mesma linguagem da HOME nova (números grandes na fonte de cartaz, uma entrada animada só, respeitando movimento reduzido). Conferir no navegador em 375 px e 1440 px.
-7. [ ] **Força como segundo objetivo.** Em `src/coach/plan.ts`, quando `preferences.secondary_goal` for `forca` e o objetivo principal não for, o primeiro exercício de cada ficha fica em 5 a 8 repetições com descanso de 150 s; linha em Por que assim: "Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições." `buildPlan` passa a receber as preferências (PlanBuilder já as carrega). Teste em plan.test.ts.
+7. [x] **Força como segundo objetivo.** Em `src/coach/plan.ts`, quando `preferences.secondary_goal` for `forca` e o objetivo principal não for, o primeiro exercício de cada ficha fica em 5 a 8 repetições com descanso de 150 s; linha em Por que assim: "Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições." `buildPlan` passa a receber as preferências (PlanBuilder já as carrega). Teste em plan.test.ts.
 8. [ ] **Som no fim do descanso (opcional).** Chave no Perfil "Som no fim do descanso", guardada só no aparelho (`setMeta`), desligada por padrão. Quando ligada, no mesmo ponto em que hoje vibra (`haptic('warn')` em SessionScreen), tocar um bipe curto gerado com Web Audio (OscillatorNode, sem arquivo novo). Teste com AudioContext falso.
 9. [ ] **Passada de acessibilidade nas telas novas.** Cadastro em dois passos, preferências no Perfil, Aeróbico da semana, Quando parar: foco visível no teclado, ordem de tab, nomes acessíveis, contraste do texto cinza sobre os fundos ciano e laranja (mínimo 4,5:1). Corrigir o que faltar, com teste quando for comportamento.
 10. [ ] **Conferir no desktop (1440 px).** Cadastro, Perfil, Montar meu treino e HOME com as partes novas. Ajustar só o que quebrar ou ficar estranho; anotar no Registro o que viu.
@@ -60,6 +60,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Regra do físico continua como estava** (gordura acumulada ou IMC 30+ mexe em repetições e descanso). Seu texto diz que peso e biotipo não devem ser regra; antes você tinha pedido o plano conforme o físico. Fica para você decidir: posso tirar e deixar só o objetivo mandar.
 - **Aeróbico do dia na HOME e em Treino:** no dia de descanso aparece "Bicicleta, 40 min" com o ritmo (dá para conversar, mas não para cantar); quando não sobra dia livre, aparece no cartão do treino como "depois do treino". Usa os dias que já têm ficha, não os do modelo.
 - **Aviso fixo "Quando parar":** no fim de Montar meu treino e, fechado, embaixo de Concluir série. Dor no peito, tontura, falta de ar fora do normal, coração muito acelerado ou irregular: parar e, se não passar, procurar atendimento. Não pergunta nem guarda nada. O texto é meu; vale passar pela revisão jurídica junto com o resto.
+- **Força como segundo objetivo:** o primeiro exercício de cada ficha fica em 5 a 8 repetições com 150 s de descanso; o resto segue o objetivo principal. Os outros segundos objetivos só mexem no aeróbico.
 
 ## Registro
 
@@ -81,3 +82,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 06h: objetivos e preferências no cadastro e no Perfil, objetivo Reduzir gordura, aeróbico da semana (migração 0008).
 - 17/12/2026 07h: aeróbico do dia nos cartões de HOME e Treino.
 - 17/12/2026 07h: aviso Quando parar no plano e na sessão.
+- 17/12/2026 07h: item 7, força como segundo objetivo.

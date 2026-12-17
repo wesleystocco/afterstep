@@ -16,6 +16,8 @@ export interface PlanInput {
   bodyType: BodyType | null;
   heightCm: number | null;
   weightKg: number | null;
+  /** Segundo objetivo (preferências do perfil). Hoje só Força muda o plano de musculação. */
+  secondary?: Goal | null;
 }
 
 export interface PlanResult {
@@ -94,6 +96,8 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
   const { min, max } = repRangeFor(input.goal);
   const repsMin = min + (physique ? 2 : 0);
   const repsMax = max + (physique ? 2 : 0);
+  // Força como segundo objetivo: o primeiro exercício (multiarticular) de cada ficha fica pesado.
+  const heavyFirst = input.secondary === 'forca' && input.goal !== 'forca';
 
   const seenKind = new Map<Kind, number>();
   const routines: TemplateRoutine[] = split.sessions.map(([name, kind], s) => {
@@ -121,11 +125,9 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
       exercises: picks.map((e, i) => {
         const small = ISOLATION.has(e.slug) || SMALL_GROUPS.has(e.muscle_group);
         const rest = (small ? 60 : 90) - (metabolic ? 15 : 0);
-        return {
-          slug: e.slug,
-          sets: (i === 0 && !small ? 4 : 3) + (extraSets && i < 2 ? 1 : 0),
-          repsMin, repsMax, restSeconds: Math.max(45, rest),
-        };
+        const sets = (i === 0 && !small ? 4 : 3) + (extraSets && i < 2 ? 1 : 0);
+        if (heavyFirst && i === 0 && !small) return { slug: e.slug, sets, repsMin: 5, repsMax: 8, restSeconds: 150 };
+        return { slug: e.slug, sets, repsMin, repsMax, restSeconds: Math.max(45, rest) };
       }),
     };
   });
@@ -138,6 +140,7 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
       ? `${GOAL_TEXT[input.goal]}: ${min} a ${max} repetições, descanso 15 s mais curto e abdominal no fim.`
       : `${GOAL_TEXT[input.goal]}: ${min} a ${max} repetições por série.`,
   ];
+  if (heavyFirst) reasons.push('Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições.');
   if (physique && input.bodyType === 'gordura') reasons.push('Físico com gordura acumulada: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
   else if (physique) reasons.push('Pela altura e peso: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
   if (extraSets) reasons.push(`Físico ${input.bodyType === 'atletico' ? 'atlético' : 'definido'}: uma série a mais nos dois primeiros exercícios.`);

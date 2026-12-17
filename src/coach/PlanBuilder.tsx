@@ -96,7 +96,7 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
   const nameOf = (slug: string) => library.find((e) => e.slug === slug)?.name ?? slug;
 
   function build() {
-    const r = buildPlan(input, library);
+    const r = buildPlan({ ...input, secondary: prefs?.secondary_goal ?? null }, library);
     setResult(r);
     setCardio(cardioPlan({ goal: input.goal, days: input.days, preferences: prefs }));
     const ms = reducedMotion() ? 0 : animationMs;

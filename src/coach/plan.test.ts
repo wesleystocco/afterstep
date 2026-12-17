@@ -126,3 +126,20 @@ describe('applyPlan: build date', () => {
     expect(await getMeta<string>('plan_built_at')).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 });
+
+describe('secondary goal', () => {
+  it('strength as second goal makes the first exercise of each routine heavy, and says so', () => {
+    const result = plan({ goal: 'hipertrofia', secondary: 'forca' });
+    for (const r of result.routines) {
+      const [first, second] = r.exercises;
+      expect([first.repsMin, first.repsMax, first.restSeconds]).toEqual([5, 8, 150]);
+      expect([second.repsMin, second.repsMax]).toEqual([8, 10]);
+    }
+    expect(result.reasons).toContain('Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições.');
+  });
+
+  it('changes nothing when strength is already the main goal or there is no second goal', () => {
+    expect(plan({ goal: 'forca', secondary: 'forca' }).routines).toEqual(plan({ goal: 'forca' }).routines);
+    expect(plan({ goal: 'hipertrofia', secondary: 'saude' }).routines).toEqual(plan({ goal: 'hipertrofia' }).routines);
+  });
+});

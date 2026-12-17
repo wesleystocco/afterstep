@@ -67,7 +67,7 @@ describe('Montar meu treino', () => {
 
 describe('Montar meu treino: aeróbico', () => {
   it('adds the week of cardio from the goal and what the person likes', async () => {
-    await saveProfile({ goal: 'emagrecimento', days_per_week: 3, preferences: { likes: ['corrida', 'bicicleta'], avoid_impact: true } });
+    await saveProfile({ goal: 'emagrecimento', days_per_week: 3, preferences: { likes: ['corrida', 'bicicleta'], avoid_impact: true, secondary_goal: 'forca' } });
     at();
     const goals = await screen.findByRole('radiogroup', { name: 'Objetivo' });
     expect(within(goals).getByRole('radio', { name: /Reduzir gordura/ }).getAttribute('aria-checked')).toBe('true');
@@ -78,5 +78,6 @@ describe('Montar meu treino: aeróbico', () => {
     const why = screen.getByRole('region', { name: 'Por que assim' });
     expect(why.textContent).toContain('Corrida fica de fora porque você prefere evitar impacto.');
     expect(screen.getByRole('group', { name: 'Quando parar' }).textContent).toContain('tontura');
+    expect(why.textContent).toContain('Força como segundo objetivo');
   });
 });
