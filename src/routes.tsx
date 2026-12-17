@@ -48,6 +48,7 @@ const load = {
   Train: () => import('./train/Train'),
   AdminPanel: () => import('./admin/AdminPanel'),
   GymScreen: () => import('./gym/GymScreen'),
+  OwnerPanel: () => import('./gym/OwnerPanel'),
   ProfileScreen: () => import('./profile/ProfileScreen'),
   Water: () => import('./water/WaterScreen'),
   CheckInScreen: () => import('./checkin/CheckInScreen'),
@@ -72,6 +73,7 @@ const PlanBuilder = lazy(() => load.PlanBuilder().then((m) => ({ default: m.Plan
 const Train = lazy(() => load.Train().then((m) => ({ default: m.Train })));
 const AdminPanel = lazy(() => load.AdminPanel().then((m) => ({ default: m.AdminPanel })));
 const GymScreen = lazy(() => load.GymScreen().then((m) => ({ default: m.GymScreen })));
+const OwnerPanel = lazy(() => load.OwnerPanel().then((m) => ({ default: m.OwnerPanel })));
 const GymCheckin = lazy(() => load.GymScreen().then((m) => ({ default: m.GymCheckin })));
 const ProfileScreen = lazy(() => load.ProfileScreen().then((m) => ({ default: m.ProfileScreen })));
 const Water = lazy(() => load.Water().then((m) => ({ default: m.Water })));
@@ -138,6 +140,7 @@ export const routes: RouteObject[] = [
                   { path: '/privacidade', element: page(<PrivacyScreen />) },
                   { path: '/academia', element: page(<GymScreen />) },
                   { path: '/academia/checkin/:code?', element: page(<GymCheckin />) },
+                  { path: '/academia/painel', element: page(<OwnerPanel />) },
                   { element: <RequireAdmin />, children: [{ path: '/admin', element: page(<AdminPanel />) }] },
                 ],
               },
