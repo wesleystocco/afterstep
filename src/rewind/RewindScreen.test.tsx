@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Rewind } from './rewind';
 import { RewindScreen } from './RewindScreen';
 
-const picture = new File(['png'], 'afterstep-rewind-dezembro.png', { type: 'image/png' });
-vi.mock('./shareImage', () => ({ rewindImage: async () => picture }));
+const pic = (format: string) => new File(['png'], `afterstep-rewind-dezembro-${format === 'post' ? 'quadrado' : format}.png`, { type: 'image/png' });
+const img = vi.hoisted(() => ({ rewindImage: vi.fn() }));
+vi.mock('./shareImage', async (orig) => ({ ...(await orig<typeof import('./shareImage')>()), rewindImage: img.rewindImage }));
+beforeEach(() => { img.rewindImage.mockReset().mockImplementation(async (_d: unknown, _n: string, format: string) => pic(format)); });
 
 const data: Rewind & { closed: boolean } = {
   year: 2026, month: 11, closed: false, workouts: 12, previousWorkouts: 9, minutes: 640, reps: 2480, volumeKg: 48250,
@@ -36,47 +38,57 @@ describe('Rewind', () => {
     expect(screen.getByRole('heading', { name: 'Seu dia é quinta' })).toBeTruthy();
     next();
     expect(screen.getByRole('heading', { name: 'Seu dezembro' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Baixar story' })).toBeTruthy();
   });
 
-  it('shares the month with its records as text', async () => {
-    const share = vi.fn(async () => {});
-    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+  it('ends on one screen that joins everything important of the month', async () => {
     at();
     await screen.findByRole('heading', { name: 'Dezembro até agora' });
     for (let k = 0; k < 7; k++) next();
-    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }));
-    await waitFor(() => expect(share).toHaveBeenCalledWith({ text: expect.stringContaining('5 recordes de carga') }));
-    Reflect.deleteProperty(navigator, 'share');
+    const recap = screen.getByRole('region', { name: 'Resumo de dezembro' });
+    const nums = within(recap).getByRole('list', { name: 'Números do mês' });
+    for (const v of ['12', '640', '2.480', '48.250']) expect(within(nums).getByText(v)).toBeTruthy();
+    expect(within(recap).getByText('3 a mais que novembro')).toBeTruthy();
+    const hl = within(recap).getByRole('list', { name: 'Destaques do mês' });
+    expect(within(hl).getByText('Supino reto, 60 → 70 kg')).toBeTruthy();
+    expect(within(hl).getByText('Membros superiores')).toBeTruthy();
+    expect(within(hl).getByText('Quinta')).toBeTruthy();
+    expect(within(recap).getByText('5')).toBeTruthy();
   });
 
-  it('shares the picture of the month when the phone can share files', async () => {
+  it('never shares text: only the picture, as a story or a square PNG', async () => {
+    const url = vi.fn(() => 'blob:rewind');
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: url });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => {} });
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download); });
+    at();
+    await screen.findByRole('heading', { name: 'Dezembro até agora' });
+    for (let k = 0; k < 7; k++) next();
+    expect(screen.queryByRole('button', { name: 'Compartilhar' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Baixar story' }));
+    await waitFor(() => expect(names).toEqual(['afterstep-rewind-dezembro-story.png']));
+    expect(img.rewindImage).toHaveBeenLastCalledWith(expect.objectContaining({ workouts: 12 }), 'dezembro', 'story');
+    fireEvent.click(screen.getByRole('button', { name: 'Baixar PNG' }));
+    await waitFor(() => expect(names).toEqual(['afterstep-rewind-dezembro-story.png', 'afterstep-rewind-dezembro-quadrado.png']));
+    expect(img.rewindImage).toHaveBeenLastCalledWith(expect.anything(), 'dezembro', 'post');
+    click.mockRestore();
+  });
+
+  it('on a phone that shares files, sends the story picture with no text', async () => {
     const share = vi.fn(async () => {});
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
     at();
     await screen.findByRole('heading', { name: 'Dezembro até agora' });
     for (let k = 0; k < 7; k++) next();
-    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }));
-    await waitFor(() => expect(share).toHaveBeenCalledWith({ files: [picture], text: expect.stringContaining('Meu dezembro') }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Postar nos stories' }));
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    const arg = (share.mock.calls[0] as unknown as [ShareData])[0];
+    expect(arg.files?.[0].name).toBe('afterstep-rewind-dezembro-story.png');
+    expect(arg).not.toHaveProperty('text');
     Reflect.deleteProperty(navigator, 'share');
     Reflect.deleteProperty(navigator, 'canShare');
-  });
-
-  it('saves the picture of the month as a file', async () => {
-    const url = vi.fn(() => 'blob:rewind');
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: url });
-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => {} });
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      expect(this.download).toBe('afterstep-rewind-dezembro.png');
-    });
-    at();
-    await screen.findByRole('heading', { name: 'Dezembro até agora' });
-    for (let k = 0; k < 7; k++) next();
-    fireEvent.click(screen.getByRole('button', { name: 'Baixar imagem' }));
-    await waitFor(() => expect(click).toHaveBeenCalled());
-    expect(url).toHaveBeenCalledWith(picture);
-    click.mockRestore();
   });
 
   it('goes back and shows where it is', async () => {

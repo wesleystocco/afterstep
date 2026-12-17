@@ -88,3 +88,21 @@
 /* O ano ganha o violeta: fica claro que não é o card do mês. */
 .rewind-card--year { background: linear-gradient(120deg, rgba(155, 123, 255, 0.22), rgba(72, 201, 222, 0.1) 55%, rgba(var(--lime-rgb), 0.12));
   border-color: rgba(155, 123, 255, 0.4); }
+
+/* Último slide: o resumo que junta tudo (o mesmo desenho da imagem baixada). */
+.rewind__recap { display: grid; gap: 12px; }
+.rewind__grid-main { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: end; gap: 0 14px; }
+.rewind__grid .rewind__grid-main strong { font-size: 88px; line-height: 0.85; }
+.rewind__grid-main span { display: grid; gap: 2px; font-size: 18px; color: var(--chalk); padding-bottom: 6px; }
+.rewind__grid-main small { font-size: 13px; color: var(--muted); }
+.rewind__highlights { list-style: none; margin: 0; padding: 0; display: grid; }
+.rewind__highlights li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.rewind__highlights li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.rewind__highlights span { font-size: 12px; color: var(--muted); }
+.rewind__highlights strong { font-size: 17px; color: var(--chalk); }
+@media (min-width: 560px) {
+  .rewind__highlights { grid-template-columns: 1fr 1fr; column-gap: 18px; }
+}
+.rewind__actions button:disabled { opacity: 0.6; cursor: progress; }
+/* Número sobrando sozinho na linha ocupa a largura toda, sem buraco ao lado. */
+.rewind__grid li:last-child:nth-child(even) { grid-column: 1 / -1; }

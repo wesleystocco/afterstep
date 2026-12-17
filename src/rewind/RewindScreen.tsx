@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { DAY_LONG } from '../train/days';
 import { Icon } from '../ui/icons';
 import { loadRewind, type Focus, type Rewind } from './rewind';
-import { rewindImage } from './shareImage';
+import { comparison, gridStats, recapHighlights, rewindImage, type ImageFormat } from './shareImage';
 import { formatKg } from '../lib/format';
 
 type Data = Rewind & { closed: boolean };
@@ -26,21 +26,12 @@ const FOCUS_LABEL: Record<Focus, string> = { upper: 'Superiores', lower: 'inferi
 
 interface Slide { key: string; tone: string; body: ReactNode }
 
-function compare(d: Data, prevName: string): string {
-  const diff = d.workouts - d.previousWorkouts;
-  if (d.previousWorkouts === 0) return 'O começo de tudo.';
-  if (diff > 0) return `${diff} a mais que ${prevName}`;
-  if (diff < 0) return `${-diff} a menos que ${prevName}`;
-  return `O mesmo que ${prevName}`;
-}
-
 /** "70 kg" sem deixar o kg sozinho na linha de baixo. */
 const kgTight = (n: number) => formatKg(n).replace(' ', '\u00a0');
 
 function slidesFor(d: Data): Slide[] {
   const isYear = d.period === 'year';
   const name = periodName(d);
-  const prevName = isYear ? String(d.year - 1) : monthName(d.year, d.month - 1);
   const total = d.split.upper + d.split.lower + d.split.core || 1;
   const pct = (n: number) => Math.round((n / total) * 100);
   const cars = Math.floor(d.volumeKg / CAR_KG);
@@ -62,7 +53,7 @@ function slidesFor(d: Data): Slide[] {
           <span className="rewind__kicker">Você apareceu</span>
           <h2 className="rewind__big"><span>{d.workouts}</span> {d.workouts === 1 ? 'treino' : 'treinos'}</h2>
           <p className="rewind__sub">{int.format(d.minutes)} minutos de treino</p>
-          <p className="rewind__pill">{compare(d, prevName)}</p>
+          <p className="rewind__pill">{comparison(d)}</p>
         </>
       ),
     },
@@ -151,59 +142,74 @@ function slidesFor(d: Data): Slide[] {
   return out;
 }
 
+/** O telefone consegue mandar a imagem direto para outro app (stories)? */
+const canShareFiles = () => {
+  try {
+    return !!navigator.share && !!navigator.canShare?.({ files: [new File([''], 'x.png', { type: 'image/png' })] });
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Último slide: junta tudo o que importou no período, no mesmo desenho da imagem.
+ * Sai só como imagem (story ou PNG quadrado), nunca como texto.
+ */
 function Summary({ d, name }: { d: Data; name: string }) {
   const [status, setStatus] = useState<string | null>(null);
-  const text = [
-    `Meu ${name} no AFTERSTEP:`,
-    `${d.workouts} treinos, ${int.format(d.minutes)} minutos`,
-    `${int.format(d.reps)} repetições, ${int.format(d.volumeKg)} kg`,
-    d.favorite ? `Exercício do ${unit(d)}: ${d.favorite.name}` : '',
-    d.records > 0 ? `${d.records} ${d.records === 1 ? 'recorde' : 'recordes'} de carga` : '',
-  ].filter(Boolean).join('\n');
+  const [busy, setBusy] = useState<ImageFormat | 'share' | null>(null);
+  const highlights = recapHighlights(d);
+  const u = unit(d);
 
-  async function share() {
-    try {
-      // Com suporte a arquivos (celular), vai a imagem do mês junto com o texto.
-      const file = await rewindImage(d, name).catch(() => null);
-      if (file && navigator.share && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
-      if (navigator.share) { await navigator.share({ text }); return; }
-      await navigator.clipboard.writeText(text);
-      setStatus('Copiado. Cole onde quiser.');
-    } catch {
-      setStatus(null);
-    }
-  }
-
-  async function save() {
-    const file = await rewindImage(d, name).catch(() => null);
-    if (!file) { setStatus('Este navegador não gera a imagem. Use Compartilhar.'); return; }
+  async function save(format: ImageFormat) {
+    setBusy(format);
+    const file = await rewindImage(d, name, format).catch(() => null);
+    setBusy(null);
+    if (!file) { setStatus('Este navegador não gera a imagem. Tente pelo Chrome ou Safari.'); return; }
     const href = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = href;
     a.download = file.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
-    setStatus('Imagem salva.');
+    setStatus(format === 'story' ? 'Story salvo (1080 × 1920).' : 'PNG salvo (1080 × 1080).');
+  }
+
+  async function post() {
+    setBusy('share');
+    try {
+      const file = await rewindImage(d, name, 'story');
+      if (file) await navigator.share({ files: [file] });
+    } catch {
+      // A pessoa fechou a janela de compartilhar: nada a avisar.
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (
-    <>
-      <span className="rewind__kicker">Resumo</span>
+    <section className="rewind__recap" aria-label={`Resumo de ${name}`}>
+      <span className="rewind__kicker">Resumo do {u}</span>
       <h2 className="rewind__title">Seu {name}</h2>
-      <ul className="rewind__grid">
-        <li><strong>{d.workouts}</strong><span>treinos</span></li>
-        <li><strong>{int.format(d.minutes)}</strong><span>minutos</span></li>
-        <li><strong>{int.format(d.reps)}</strong><span>repetições</span></li>
-        <li><strong>{int.format(d.volumeKg)}</strong><span>kg</span></li>
+      <ul className="rewind__grid" aria-label={`Números do ${u}`}>
+        <li className="rewind__grid-main"><strong>{int.format(d.workouts)}</strong><span>{d.workouts === 1 ? 'treino' : 'treinos'}<small>{comparison(d)}</small></span></li>
+        {gridStats(d).map((s) => <li key={s.label}><strong>{s.value}</strong><span>{s.label}</span></li>)}
       </ul>
-      {d.favorite && <p className="rewind__sub">Exercício do {unit(d)}: <strong>{d.favorite.name}</strong></p>}
+      {highlights.length > 0 && (
+        <ul className="rewind__highlights" aria-label={`Destaques do ${u}`}>
+          {highlights.map((h) => <li key={h.label}><span>{h.label}</span><strong>{h.value}</strong></li>)}
+        </ul>
+      )}
       <div className="rewind__actions">
-        <button type="button" className="rewind__share" onClick={share}><Icon name="arrow-right" size={18} />Compartilhar</button>
-        <button type="button" className="rewind__more" onClick={save}>Baixar imagem</button>
+        <button type="button" className="rewind__share" onClick={() => void save('story')} disabled={busy !== null}>
+          <Icon name="arrow-right" size={18} />{busy === 'story' ? 'Gerando…' : 'Baixar story'}
+        </button>
+        <button type="button" className="rewind__more" onClick={() => void save('post')} disabled={busy !== null}>{busy === 'post' ? 'Gerando…' : 'Baixar PNG'}</button>
+        {canShareFiles() && <button type="button" className="rewind__more" onClick={() => void post()} disabled={busy !== null}>Postar nos stories</button>}
         <Link to="/evolucao" className="rewind__more">Ver Evolução</Link>
       </div>
       {status && <p className="rewind__sub" role="status">{status}</p>}
-    </>
+    </section>
   );
 }
 
