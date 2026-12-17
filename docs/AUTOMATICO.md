@@ -38,6 +38,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 - Semana leve (deload) a cada tantas semanas: o texto base cita, mas muda o plano de todo mundo; decidir antes.
 - Marcar o aeróbico como feito precisa de tabela nova no Supabase; decidir se vale.
 - Fotos novas e revogar o convite de teste depois de publicar.
+- **Vercel (grátis):** a conexão com a Vercel funciona (time "wes"), mas ela não tem acesso ao repositório no GitHub. Em vercel.com/new, escolha Import Git Repository, autorize o app da Vercel no repositório `wesleystocco/afterstep` e importe com as opções padrão (Vite, `npm run build`, pasta `dist`). O build já sabe servir na raiz quando roda na Vercel (commit cb46475). Cada push no ramo `etapa-4-progressao` vira uma prévia; a `main` vira o site principal. Rode antes os SQL 0005 a 0008, porque a prévia usa o mesmo banco do site.
 
 ## Para você revisar
 
