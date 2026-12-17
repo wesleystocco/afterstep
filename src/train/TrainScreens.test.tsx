@@ -94,3 +94,20 @@ describe('Ficha: easier version', () => {
     expect((await db.routine_exercises.get('re0'))!.exercise_id).toBe('e0');
   });
 });
+
+describe('Ficha: últimas vezes', () => {
+  it('opens the last sessions of an exercise with the date and the best set', async () => {
+    for (const [day, load] of [['2026-01-01', '60'], ['2026-01-05', '62,5']] as const) {
+      const id = await startSession('r1');
+      await logSet({ sessionId: id, exerciseId: 'e0', setIndex: 0, loadText: load, repsText: '8', rir: 2 });
+      await logSet({ sessionId: id, exerciseId: 'e0', setIndex: 1, loadText: '50', repsText: '10', rir: 2 });
+      await finishSession(id, null);
+      await db.workout_sessions.update(id, { started_at: `${day}T12:00:00.000Z` });
+    }
+    at('/treino/ficha/r1');
+    const list = await screen.findByRole('list', { name: 'Últimas vezes: Remada curvada' });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual(['5 de jan62,5 kg × 82 séries', '1 de jan60 kg × 82 séries']);
+    expect(screen.queryByRole('list', { name: 'Últimas vezes: Supino reto' })).toBeNull();
+  });
+});

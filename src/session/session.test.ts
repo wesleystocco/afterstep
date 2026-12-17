@@ -1,7 +1,7 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import { createRoutine } from '../train/routines';
 import {
-  discardSession, finishSession, getActiveSession, isNewRecord, lastPerformance, logSet, nextSlot, recentPerformances, startSession,
+  discardSession, exerciseHistory, finishSession, getActiveSession, isNewRecord, lastPerformance, logSet, nextSlot, recentPerformances, startSession,
 } from './session';
 
 const exercise = (id: string) => ({
@@ -192,5 +192,24 @@ describe('isNewRecord', () => {
     const now = await startSession(routineId);
     expect(await isNewRecord(await saved(now, 0, '62,5', '8'))).toBe(true);
     expect(await isNewRecord(await saved(now, 1, '62,5', '8'))).toBe(false);
+  });
+});
+
+describe('exerciseHistory', () => {
+  it('lists finished sessions newest first with the best set and the set count', async () => {
+    for (const [day, sets] of [['2026-01-01', [['50', '10'], ['55', '8']]], ['2026-01-05', [['57,5', '8'], ['57,5', '7']]]] as const) {
+      const id = await startSession(routineId);
+      for (const [k, [load, reps]] of sets.entries()) await log(id, 'x1', k, load, reps);
+      await finishSession(id, null);
+      await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
+    }
+    const open = await startSession(routineId);
+    await log(open, 'x1', 0, '99', '9');
+    expect(await exerciseHistory('x1', 5)).toEqual([
+      { date: '2026-01-05T10:00:00.000Z', best: { load: 57.5, reps: 8 }, sets: 2 },
+      { date: '2026-01-01T10:00:00.000Z', best: { load: 55, reps: 8 }, sets: 2 },
+    ]);
+    expect(await exerciseHistory('x1', 1)).toHaveLength(1);
+    expect(await exerciseHistory('x2', 5)).toEqual([]);
   });
 });

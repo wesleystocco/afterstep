@@ -89,8 +89,8 @@ export async function discardSession(id: string): Promise<void> {
   await saveRow('workout_sessions', { ...fields(s), status: 'discarded' });
 }
 
-/** As últimas sessões terminadas com este exercício, da mais recente para a mais antiga. */
-export async function recentPerformances(exerciseId: string, count: number): Promise<PerfSet[][]> {
+/** Treinos encerrados com este exercício, do mais novo para o mais antigo, com as séries em ordem. */
+async function finishedWith(exerciseId: string): Promise<Array<{ startedAt: string; sets: SetLog[] }>> {
   const sets = await db.set_logs.where('exercise_id').equals(exerciseId).filter((s) => s.deleted_at === null).toArray();
   const bySession = new Map<string, SetLog[]>();
   for (const s of sets) bySession.set(s.session_id, [...(bySession.get(s.session_id) ?? []), s]);
@@ -98,12 +98,25 @@ export async function recentPerformances(exerciseId: string, count: number): Pro
   for (const [sessionId, rows] of bySession) {
     const session = await db.workout_sessions.get(sessionId);
     if (!session || session.status !== 'finished' || session.deleted_at !== null) continue;
-    done.push({ startedAt: session.started_at, sets: rows });
+    done.push({ startedAt: session.started_at, sets: rows.sort((a, b) => a.set_index - b.set_index) });
   }
-  return done
-    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
-    .slice(0, count)
-    .map((d) => d.sets.sort((a, b) => a.set_index - b.set_index).map((s) => ({ load: s.load_kg, reps: s.reps, rir: s.rir })));
+  return done.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+}
+
+/** As últimas sessões terminadas com este exercício, da mais recente para a mais antiga. */
+export async function recentPerformances(exerciseId: string, count: number): Promise<PerfSet[][]> {
+  return (await finishedWith(exerciseId)).slice(0, count)
+    .map((d) => d.sets.map((s) => ({ load: s.load_kg, reps: s.reps, rir: s.rir })));
+}
+
+export interface HistoryEntry { date: string; best: { load: number; reps: number }; sets: number }
+
+/** As últimas vezes do exercício (para a ficha): data, melhor série e quantas séries. */
+export async function exerciseHistory(exerciseId: string, count: number): Promise<HistoryEntry[]> {
+  return (await finishedWith(exerciseId)).slice(0, count).map((d) => {
+    const top = d.sets.reduce((a, b) => (better(b, a) ? b : a));
+    return { date: d.startedAt, best: { load: top.load_kg, reps: top.reps }, sets: d.sets.length };
+  });
 }
 
 export async function lastPerformance(exerciseId: string): Promise<PerfSet[] | null> {

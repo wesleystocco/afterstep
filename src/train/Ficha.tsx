@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { formatSuggestion } from '../coach/rules';
 import { suggestionFor, type SwapOffer } from '../coach/suggest';
-import { getActiveSession, startSession } from '../session/session';
+import { exerciseHistory, getActiveSession, startSession, type HistoryEntry } from '../session/session';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
@@ -14,7 +14,11 @@ import './train.css';
 
 const HINT_LABEL: Partial<Record<string, string>> = { readiness: 'manter ', reduce: 'baixar para ', harder: 'já faz ' };
 
-interface Coach { hints: Record<string, string>; offers: Record<string, SwapOffer> }
+interface Coach { hints: Record<string, string>; offers: Record<string, SwapOffer>; history: Record<string, HistoryEntry[]> }
+
+const DAY = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' });
+const day = (iso: string) => DAY.format(new Date(iso)).replace('.', '');
+const kg = (n: number) => String(n).replace('.', ',');
 
 export function Ficha() {
   const { id = '' } = useParams();
@@ -23,16 +27,18 @@ export function Ficha() {
   const [confirming, setConfirming] = useState(false);
   const [swapping, setSwapping] = useState<string | null>(null);
   const active = useLiveQuery(async () => (await getActiveSession()) ?? null, []);
-  const { hints, offers } = useLiveQuery(async () => {
-    const coach: Coach = { hints: {}, offers: {} };
+  const { hints, offers, history } = useLiveQuery(async () => {
+    const coach: Coach = { hints: {}, offers: {}, history: {} };
     const flags = readinessFlags(await activeCheckIn());
     for (const i of data?.items ?? []) {
       const { suggestion: sug, offer } = await suggestionFor(i, flags);
       if (sug) coach.hints[i.id] = `${HINT_LABEL[sug.reason] ?? 'sugestão '}${formatSuggestion(sug)}`;
       if (offer) coach.offers[i.id] = offer;
+      const past = await exerciseHistory(i.exercise_id, 5);
+      if (past.length) coach.history[i.id] = past;
     }
     return coach;
-  }, [data], { hints: {}, offers: {} } as Coach);
+  }, [data], { hints: {}, offers: {}, history: {} } as Coach);
 
   if (data === undefined) return <Screen><p className="form-note">Carregando…</p></Screen>;
   if (data === null) {
@@ -70,6 +76,20 @@ export function Ficha() {
               <strong>{i.sets} × {i.reps_min === i.reps_max ? i.reps_min : `${i.reps_min}–${i.reps_max}`}</strong>
               {hints[i.id] && <span className="ficha__hint">{hints[i.id]}</span>}
             </span>
+            {history[i.id] && (
+              <details className="ficha__history">
+                <summary><Icon name="chart" size={14} />Últimas vezes</summary>
+                <ul aria-label={`Últimas vezes: ${i.exercise.name}`}>
+                  {history[i.id].map((h) => (
+                    <li key={h.date}>
+                      <span>{day(h.date)}</span>
+                      <strong>{h.best.load > 0 ? `${kg(h.best.load)} kg × ${h.best.reps}` : `${h.best.reps} repetições`}</strong>
+                      <small>{h.sets} {h.sets === 1 ? 'série' : 'séries'}</small>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             {offers[i.id] && (
               <div className="ficha__swap">
                 {swapping === i.id ? (

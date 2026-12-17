@@ -122,3 +122,17 @@
 .ficha__swap-text { display: grid; gap: 1px; line-height: 1.25; }
 .ficha__swap-btn small { color: var(--muted); font-weight: 500; font-size: 12px; }
 .ficha__swap-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* Últimas vezes do exercício: fecha por padrão, abre numa tabelinha (data, melhor série, séries). */
+.ficha__list > li:has(.ficha__history) { flex-wrap: wrap; }
+.ficha__history { flex-basis: 100%; padding-left: 40px; }
+.ficha__history summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; color: var(--muted); cursor: pointer; list-style: none; }
+.ficha__history summary::-webkit-details-marker { display: none; }
+.ficha__history summary:hover, .ficha__history[open] summary { color: var(--lime); }
+.ficha__history summary:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 8px; }
+.ficha__history ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.ficha__history li { display: grid; grid-template-columns: 64px 1fr auto; align-items: baseline; gap: 8px; padding: 6px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04); font-size: 13px; color: var(--soft); }
+.ficha__history li:first-child strong { color: var(--lime); }
+.ficha__history strong { font-family: var(--font-display); color: var(--chalk); font-variant-numeric: tabular-nums; }
+.ficha__history small { color: var(--muted); }
