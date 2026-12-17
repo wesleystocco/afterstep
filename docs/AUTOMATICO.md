@@ -41,7 +41,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 16. [x] **Rewind do ano.** Em dezembro (a partir do dia 15) e na primeira semana de janeiro, um card "Seu 2026" leva a `#/rewind/ano` com as mesmas telas somando o ano: treinos, repetições, kg, exercício do ano, mês mais forte e recordes. Reusar `buildRewind` com um intervalo de datas em vez de um mês.
 17. [x] **Conquistas em Evolução.** Selos simples calculados no aparelho: primeiro treino, 10/50/100 treinos, 4 semanas seguidas (`weekStreak`), primeiro recorde, 1× o peso do corpo em algum exercício (`relativeText`). Grade de selos com os ainda bloqueados em cinza. Nada novo coletado.
 18. [x] **Academias (white label).** Aluno entra por código ou QR, faz check-in, escolhe compartilhar treinos; professor vê quem compartilha e envia ficha; dono tem painel com números agregados, marca própria e QR da recepção; admin cria academia com plano. SQL 0009. Ver docs/COMERCIAL.md.
-19. [ ] **Resumo do mês para o dono.** Card "Dezembro na Academia X" na HOME de quem é dono, com engajamento e horário de pico do mês (reusa `gymOverview(30)`, nada novo no servidor). Só aparece online e só para o dono.
+19. [x] **Resumo do mês para o dono.** Card "Dezembro na Academia X" na HOME de quem é dono, com engajamento e horário de pico do mês (reusa `gymOverview(30)`, nada novo no servidor). Só aparece online e só para o dono.
 
 ## Precisa do dono (não fazer sozinho)
 
@@ -134,3 +134,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 13h35: sequência de semanas na HOME.
 - 17/12/2026 13h10: base de alimentos no app, sincronização tolerante a SQL pendente, volta depois de pausa.
 - 17/12/2026 13h25: academias (tela do aluno, painel do dono, área do professor, aba Academias no admin), SQL pendente num arquivo só, documento comercial.
+- 17/12/2026 13h45: card do dono na HOME, Rewind do ano, área do professor fechada para o dono, revisão do SQL 0009.
