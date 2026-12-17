@@ -12,9 +12,10 @@ import {
   createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
   type AdminInvite, type AdminUser, type ExerciseInput,
 } from './admin';
+import { AdminGyms } from '../gym/AdminGyms';
 import './admin.css';
 
-type Tab = 'users' | 'invites' | 'exercises';
+type Tab = 'users' | 'invites' | 'gyms' | 'exercises';
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 
 export function confirmMatches(typed: string, email: string): boolean {
@@ -50,12 +51,13 @@ export function AdminPanel() {
         <p className="admin__warn" role="status"><Icon name="alert" size={16} /> O banco ainda não tem tudo o que o app usa. Rode no SQL Editor do Supabase, nesta ordem: {missing.join(', ')}. Até lá, esses dados ficam guardados nos aparelhos.</p>
       )}
       <div className="seg" role="tablist" aria-label="Seções">
-        {([['users', 'Usuários'], ['invites', 'Convites'], ['exercises', 'Exercícios']] as const).map(([k, label]) => (
+        {([['users', 'Usuários'], ['invites', 'Convites'], ['gyms', 'Academias'], ['exercises', 'Exercícios']] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>{label}</button>
         ))}
       </div>
       {tab === 'users' && <UsersTab />}
       {tab === 'invites' && <InvitesTab />}
+      {tab === 'gyms' && <AdminGyms />}
       {tab === 'exercises' && <ExercisesTab />}
     </Screen>
   );
