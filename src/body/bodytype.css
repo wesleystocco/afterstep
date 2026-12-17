@@ -6,13 +6,13 @@
 .bodytype__card:active { transform: scale(0.97); }
 .bodytype__card strong { font-size: 14px; line-height: 18px; }
 .bodytype__card span { font-size: 11px; line-height: 15px; color: var(--muted); }
-.bodytype__card--on { border-color: var(--lime); background: rgba(183, 243, 77, 0.1); box-shadow: 0 0 0 1px var(--lime), 0 10px 30px rgba(183, 243, 77, 0.18); }
+.bodytype__card--on { border-color: var(--lime); background: rgba(var(--lime-rgb), 0.1); box-shadow: 0 0 0 1px var(--lime), 0 10px 30px rgba(var(--lime-rgb), 0.18); }
 .silhouette { width: 46px; height: 76px; margin-bottom: 4px; overflow: visible; }
 .silhouette circle, .silhouette path:not(.silhouette__lines path) { fill: rgba(243, 244, 245, 0.3); }
 .silhouette line { stroke: rgba(243, 244, 245, 0.3); stroke-linecap: round; }
 .silhouette__lines path { fill: none; stroke: rgba(10, 12, 14, 0.55); stroke-width: 1.2; stroke-linecap: round; }
 .bodytype__card--on .silhouette circle, .bodytype__card--on .silhouette path:not(.silhouette__lines path) { fill: var(--lime); }
 .bodytype__card--on .silhouette line { stroke: var(--lime); }
-.bodytype__card--on .silhouette { filter: drop-shadow(0 0 10px rgba(183, 243, 77, 0.5)); animation: sil-pop 420ms var(--ease-out); }
+.bodytype__card--on .silhouette { filter: drop-shadow(0 0 10px rgba(var(--lime-rgb), 0.5)); animation: sil-pop 420ms var(--ease-out); }
 @keyframes sil-pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .bodytype__card--on .silhouette { animation: none; } }

@@ -73,8 +73,8 @@
 
 /* Convite na HOME e em Evolução: barras de equalizador, como quem vai dar play. */
 .rewind-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--radius-card); margin-bottom: 16px; color: var(--chalk);
-  background: linear-gradient(120deg, rgba(183, 243, 77, 0.16), rgba(72, 201, 222, 0.12) 55%, rgba(255, 156, 85, 0.14));
-  border: 1px solid rgba(183, 243, 77, 0.3); }
+  background: linear-gradient(120deg, rgba(var(--lime-rgb), 0.16), rgba(72, 201, 222, 0.12) 55%, rgba(255, 156, 85, 0.14));
+  border: 1px solid rgba(var(--lime-rgb), 0.3); }
 .rewind-card__text { flex: 1; display: grid; gap: 2px; }
 .rewind-card__text strong { font-family: var(--font-poster); font-size: 24px; line-height: 1; text-transform: uppercase; }
 .rewind-card__text span { font-size: 13px; color: var(--muted); }

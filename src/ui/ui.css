@@ -10,15 +10,15 @@
 }
 .glass--hero {
   border-radius: 28px;
-  background: radial-gradient(70% 90% at 100% 0%, rgba(183, 243, 77, 0.28), transparent 70%), linear-gradient(160deg, #1b1e23, #101216);
+  background: radial-gradient(70% 90% at 100% 0%, rgba(var(--lime-rgb), 0.28), transparent 70%), linear-gradient(160deg, #1b1e23, #101216);
 }
 .glass--cyan {
   border-color: rgba(72, 201, 222, 0.3);
   background: radial-gradient(120% 100% at 100% 100%, rgba(72, 201, 222, 0.5), transparent 62%), linear-gradient(160deg, #1b1e23, #14161a);
 }
 .glass--live {
-  border-color: rgba(183, 243, 77, 0.45);
-  box-shadow: var(--shadow-card), 0 0 22px rgba(183, 243, 77, 0.12);
+  border-color: rgba(var(--lime-rgb), 0.45);
+  box-shadow: var(--shadow-card), 0 0 22px rgba(var(--lime-rgb), 0.12);
 }
 .btn {
   min-height: 52px;

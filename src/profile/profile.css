@@ -8,7 +8,7 @@
   display: grid; gap: 4px; text-align: left; padding: 16px 20px; border-radius: 20px;
   background: var(--graphite); border: 1px solid rgba(243, 244, 245, 0.1);
 }
-.goal--on { border-color: var(--lime); background: rgba(183, 243, 77, 0.08); }
+.goal--on { border-color: var(--lime); background: rgba(var(--lime-rgb), 0.08); }
 .profile__privacy { display: flex; align-items: center; gap: 14px; transition: transform var(--dur) var(--ease-out); }
 .plain-link:hover .profile__privacy { transform: translateY(-2px); }
 .profile__privacy-icon { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; color: var(--violet-light); background: rgba(155, 123, 255, 0.16); }
@@ -19,12 +19,12 @@
 .profile__hero .form-note { margin: 0; }
 .profile__avatar { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 30px; font-weight: 700;
   color: var(--void); background: linear-gradient(140deg, var(--lime), #7fd8a0 55%, var(--violet-light));
-  box-shadow: 0 0 0 6px rgba(183, 243, 77, 0.12), 0 12px 34px rgba(183, 243, 77, 0.35); animation: float 6s ease-in-out infinite; }
+  box-shadow: 0 0 0 6px rgba(var(--lime-rgb), 0.12), 0 12px 34px rgba(var(--lime-rgb), 0.35); animation: float 6s ease-in-out infinite; }
 .profile__stats { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .profile__stats li { display: grid; justify-items: center; gap: 2px; padding: 14px 6px; border-radius: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
 .profile__stats strong { font-family: var(--font-display); font-size: 20px; white-space: nowrap; }
 .profile__stats span { font-size: 11px; color: var(--muted); }
-.profile__admin-icon { color: var(--lime); background: rgba(183, 243, 77, 0.12); }
+.profile__admin-icon { color: var(--lime); background: rgba(var(--lime-rgb), 0.12); }
 .profile__legal { font-size: 14px; }
 .profile .plain-link + .plain-link .glass, .profile > .plain-link { margin-bottom: 12px; }
 .profile__credits { margin: 4px 0 8px; text-align: center; color: var(--muted); font-size: 13px; }

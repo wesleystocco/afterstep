@@ -14,16 +14,16 @@
 .floating-nav__label { display: none; }
 .floating-nav__item[aria-current='page'] { color: var(--lime); }
 .floating-nav__item[aria-current='page'] .floating-nav__label { display: inline; }
-.floating-nav__item[aria-current='page'] .floating-nav__icon { animation: icon-pop 420ms var(--ease-out); filter: drop-shadow(0 0 8px rgba(183, 243, 77, 0.6)); }
+.floating-nav__item[aria-current='page'] .floating-nav__icon { animation: icon-pop 420ms var(--ease-out); filter: drop-shadow(0 0 8px rgba(var(--lime-rgb), 0.6)); }
 @keyframes icon-pop { 0% { transform: scale(0.7) rotate(-8deg); } 60% { transform: scale(1.18); } 100% { transform: none; } }
-.floating-nav__pill { position: absolute; inset: 0; border-radius: 24px; background: rgba(183, 243, 77, 0.14);
-  border: 1px solid rgba(183, 243, 77, 0.5); box-shadow: 0 0 18px rgba(183, 243, 77, 0.3), inset 0 0 12px rgba(183, 243, 77, 0.12); }
+.floating-nav__pill { position: absolute; inset: 0; border-radius: 24px; background: rgba(var(--lime-rgb), 0.14);
+  border: 1px solid rgba(var(--lime-rgb), 0.5); box-shadow: 0 0 18px rgba(var(--lime-rgb), 0.3), inset 0 0 12px rgba(var(--lime-rgb), 0.12); }
 .floating-nav__icon, .floating-nav__label { position: relative; }
 .floating-nav__icon { display: grid; place-items: center; }
 
 .floating-nav__add {
   position: relative; width: 54px; height: 54px; margin-top: -24px; padding: 0; border-radius: 50%; border: 0;
-  background: var(--void); color: var(--lime); display: grid; place-items: center; box-shadow: 0 0 26px rgba(183, 243, 77, 0.55);
+  background: var(--void); color: var(--lime); display: grid; place-items: center; box-shadow: 0 0 26px rgba(var(--lime-rgb), 0.55);
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .floating-nav__add > svg { position: relative; transition: transform var(--dur) var(--ease-out); }
@@ -31,7 +31,7 @@
 .floating-nav__add:active { transform: scale(0.92); }
 /* anel de luz girando em volta do + */
 .floating-nav__add-ring { position: absolute; inset: 0; border-radius: 50%; padding: 4px;
-  background: conic-gradient(from var(--spin, 0deg), var(--lime), #e8ffb8, var(--lime), rgba(183, 243, 77, 0.35), var(--lime));
+  background: conic-gradient(from var(--spin, 0deg), var(--lime), #e8ffb8, var(--lime), rgba(var(--lime-rgb), 0.35), var(--lime));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   animation: spin-ring 4s linear infinite; }
 @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }

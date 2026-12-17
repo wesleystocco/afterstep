@@ -15,7 +15,7 @@
   padding: 0; transition: color var(--dur) var(--ease-out), background var(--dur); }
 .seg__opt:hover:not(.is-on) { background: rgba(255, 255, 255, 0.06); }
 .seg__opt.is-on { color: var(--void); font-weight: 700; }
-.seg__pill { position: absolute; inset: 0; border-radius: 22px; background: var(--lime); box-shadow: 0 0 16px rgba(183, 243, 77, 0.5); }
+.seg__pill { position: absolute; inset: 0; border-radius: 22px; background: var(--lime); box-shadow: 0 0 16px rgba(var(--lime-rgb), 0.5); }
 .seg__text { position: relative; }
 .seg__opt.is-on .seg__text { animation: seg-pop 320ms var(--ease-out); }
 @keyframes seg-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.08); } 100% { transform: none; } }

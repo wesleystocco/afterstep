@@ -338,6 +338,20 @@ d('RLS e funcoes do banco', () => {
     expect(mine.data?.body_type).toBe('definido');
   });
 
+  it('academias (0009): quem não é dono nem professor não vê nada da academia de ninguém', async () => {
+    expect((await A.client.rpc('my_gym_info')).data).toEqual([]);
+    for (const fn of ['gym_overview', 'gym_members_list', 'gym_rotate_code', 'coach_students', 'admin_list_gyms']) {
+      expect((await A.client.rpc(fn)).error?.message, fn).toMatch(/forbidden/);
+    }
+    expect((await A.client.rpc('gym_update_brand', { p_name: 'X', p_color: '#ffffff', p_logo_url: null })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('coach_student_workouts', { p_student: B.id })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('admin_create_gym', { p_name: 'X', p_plan: 'pro', p_seats: 10, p_owner: A.id })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('join_gym', { p_code: 'NAOEXISTE' })).error?.message).toMatch(/gym_code_invalid/);
+    expect((await A.client.rpc('gym_checkin')).error?.message).toMatch(/not_in_gym/);
+    expect((await A.client.from('gyms').select('id')).data).toEqual([]);
+    expect((await A.client.from('gym_members').insert({ gym_id: randomUUID(), user_id: A.id, role: 'owner' })).error).not.toBeNull();
+  });
+
   it('delete_my_account remove a conta', async () => {
     const C = await signup('c');
     const del = await C.client.rpc('delete_my_account');

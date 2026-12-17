@@ -6,7 +6,7 @@
 .privacy__row.is-off .privacy__text { opacity: 0.55; }
 .privacy__icon { width: 40px; height: 40px; flex: none; border-radius: 14px; display: grid; place-items: center; color: var(--muted);
   background: rgba(255, 255, 255, 0.05); transition: color var(--dur), background var(--dur), box-shadow var(--dur); }
-.privacy__icon.is-on { color: var(--lime); background: rgba(183, 243, 77, 0.12); box-shadow: 0 0 18px rgba(183, 243, 77, 0.25); }
+.privacy__icon.is-on { color: var(--lime); background: rgba(var(--lime-rgb), 0.12); box-shadow: 0 0 18px rgba(var(--lime-rgb), 0.25); }
 .privacy__text { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .privacy__text strong { font-size: 14px; line-height: 20px; }
 .privacy__text .form-note { font-size: 12px; line-height: 16px; }

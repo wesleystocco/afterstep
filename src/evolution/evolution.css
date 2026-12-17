@@ -3,7 +3,7 @@
 .evo__period { position: relative; flex: 1; border: 0; border-radius: 20px; background: transparent; color: var(--chalk); font-size: 13px; font-weight: 600; }
 .evo__period.is-on { color: var(--void); font-weight: 700; }
 .evo__period > span:last-child { position: relative; }
-.evo__period-pill { position: absolute; inset: 0; border-radius: 20px; background: var(--lime); box-shadow: 0 0 16px rgba(183, 243, 77, 0.5); }
+.evo__period-pill { position: absolute; inset: 0; border-radius: 20px; background: var(--lime); box-shadow: 0 0 16px rgba(var(--lime-rgb), 0.5); }
 
 .evo__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .evo__grid > .glass { margin-bottom: 0; }
@@ -12,7 +12,7 @@
 .evo__load-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .evo__pick { position: relative; display: inline-flex; align-items: center; height: 36px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.06); transition: border-color var(--dur); }
-.evo__pick:hover { border-color: rgba(183, 243, 77, 0.5); }
+.evo__pick:hover { border-color: rgba(var(--lime-rgb), 0.5); }
 .evo__pick select { appearance: none; border: 0; background: transparent; color: var(--chalk); font: 600 13px/1 Inter, system-ui, sans-serif;
   padding: 0 34px 0 14px; height: 100%; cursor: pointer; max-width: 200px; text-overflow: ellipsis; }
 .evo__pick select option { background: var(--graphite); }
@@ -36,7 +36,7 @@
 .evo__cons-text span { color: var(--muted); font-size: 12px; }
 .evo__dots { display: grid; grid-template-columns: repeat(14, 8px); gap: 4px; }
 .evo__dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); animation: fade-in 500ms var(--ease-out) both; }
-.evo__dot.is-on { background: var(--lime); box-shadow: 0 0 8px rgba(183, 243, 77, 0.7); }
+.evo__dot.is-on { background: var(--lime); box-shadow: 0 0 8px rgba(var(--lime-rgb), 0.7); }
 .empty .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 
 @media (min-width: 960px) {

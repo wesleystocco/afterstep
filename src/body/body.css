@@ -85,4 +85,4 @@
 .body__physique-text strong { font-family: var(--font-display); font-size: 18px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .body__physique-h { font-size: 14px; color: var(--muted); font-family: var(--font-body, inherit); font-weight: 500; }
 .body__physique-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.pill-link--lime { color: var(--lime); border-color: rgba(183, 243, 77, 0.4); }
+.pill-link--lime { color: var(--lime); border-color: rgba(var(--lime-rgb), 0.4); }

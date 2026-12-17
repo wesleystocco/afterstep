@@ -2,7 +2,7 @@
 .week__day { display: grid; gap: 4px; padding: 10px 2px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center; font-size: 11px; color: var(--muted); transition: transform var(--dur) var(--ease-out), border-color var(--dur); }
 .week__day strong { color: var(--chalk); font-size: 11px; font-weight: 600; }
-.week__day--today { border-color: var(--lime); background: rgba(183, 243, 77, 0.12); box-shadow: 0 0 18px rgba(183, 243, 77, 0.3); color: var(--lime); }
+.week__day--today { border-color: var(--lime); background: rgba(var(--lime-rgb), 0.12); box-shadow: 0 0 18px rgba(var(--lime-rgb), 0.3); color: var(--lime); }
 .week--pick { display: flex; flex-wrap: wrap; gap: 8px; }
 .plain-link { text-decoration: none; display: block; }
 .today-card { margin-bottom: 20px; display: grid; gap: 4px; }
@@ -12,7 +12,7 @@
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; }
 .section-head h2, .section-title { font-family: var(--font-display); font-size: 20px; margin: 16px 0 12px; }
 .row-card { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; transition: transform var(--dur) var(--ease-out), border-color var(--dur); }
-.plain-link:hover .row-card { transform: translateY(-2px); border-color: rgba(183, 243, 77, 0.35); }
+.plain-link:hover .row-card { transform: translateY(-2px); border-color: rgba(var(--lime-rgb), 0.35); }
 .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--steel); color: var(--violet-light); }
 .note-card { font-size: 14px; color: var(--muted); margin: 12px 0; }
 .exercise-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
@@ -27,7 +27,7 @@
 /* Acabamento: semana em pílulas, números grandes, linhas de ficha e lista numerada. */
 .week__day { min-height: 58px; align-content: center; }
 .week__day strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.week__day--planned:not(.week__day--today) { border-color: rgba(183, 243, 77, 0.25); }
+.week__day--planned:not(.week__day--today) { border-color: rgba(var(--lime-rgb), 0.25); }
 .week__day--planned:not(.week__day--today) strong { color: var(--lime); }
 .week__day:not(.week__day--planned) strong { color: var(--disabled); font-weight: 500; }
 .today-card { gap: 10px; padding: 20px; }
@@ -43,11 +43,11 @@
 .big-nums strong { font-family: var(--font-poster); font-size: 44px; line-height: 0.95; font-weight: 800; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
 .big-nums span { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .pill-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
-  color: var(--lime); background: rgba(183, 243, 77, 0.1); border: 1px solid rgba(183, 243, 77, 0.3); text-decoration: none; transition: box-shadow var(--dur), background var(--dur); }
-.pill-link:hover { background: rgba(183, 243, 77, 0.16); box-shadow: 0 0 18px rgba(183, 243, 77, 0.3); }
+  color: var(--lime); background: rgba(var(--lime-rgb), 0.1); border: 1px solid rgba(var(--lime-rgb), 0.3); text-decoration: none; transition: box-shadow var(--dur), background var(--dur); }
+.pill-link:hover { background: rgba(var(--lime-rgb), 0.16); box-shadow: 0 0 18px rgba(var(--lime-rgb), 0.3); }
 .ficha-row { gap: 14px; padding: 14px 16px; justify-content: flex-start; }
 .ficha-row__day { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 12px; font-weight: 700;
-  color: var(--lime); background: rgba(183, 243, 77, 0.1); }
+  color: var(--lime); background: rgba(var(--lime-rgb), 0.1); }
 .ficha-row__main { flex: 1; min-width: 0; }
 .ficha-row > svg { color: var(--muted); transition: transform var(--dur) var(--ease-out); }
 .plain-link:hover .ficha-row > svg { transform: translateX(3px); color: var(--chalk); }
@@ -77,7 +77,7 @@
 .week__pick { min-height: 44px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05);
   color: var(--muted); font-size: 12px; font-weight: 600; transition: background var(--dur), color var(--dur), box-shadow var(--dur), transform var(--dur) var(--ease-out); }
 .week__pick:active { transform: scale(0.95); }
-.week__pick--on { background: var(--lime); border-color: var(--lime); color: var(--void); box-shadow: 0 0 18px rgba(183, 243, 77, 0.35); }
+.week__pick--on { background: var(--lime); border-color: var(--lime); color: var(--void); box-shadow: 0 0 18px rgba(var(--lime-rgb), 0.35); }
 .ficha-edit__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .edit-ex { padding: 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: rise 360ms var(--ease-out) both; }
@@ -85,22 +85,22 @@
 .edit-ex__head .ficha__ex strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .edit-ex__remove:hover { color: var(--coral); }
 .edit-ex__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.ficha-edit__add { width: 100%; min-height: 56px; margin-top: 10px; border-radius: 20px; border: 1.5px dashed rgba(183, 243, 77, 0.45); background: rgba(183, 243, 77, 0.06);
+.ficha-edit__add { width: 100%; min-height: 56px; margin-top: 10px; border-radius: 20px; border: 1.5px dashed rgba(var(--lime-rgb), 0.45); background: rgba(var(--lime-rgb), 0.06);
   color: var(--lime); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   transition: background var(--dur), border-color var(--dur), transform var(--dur) var(--ease-out); }
-.ficha-edit__add:hover { background: rgba(183, 243, 77, 0.12); border-color: var(--lime); }
+.ficha-edit__add:hover { background: rgba(var(--lime-rgb), 0.12); border-color: var(--lime); }
 .ficha-edit__add:active { transform: scale(0.98); }
 .ficha-edit__actions { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); display: grid; gap: 8px; margin-top: 20px; z-index: 2; }
 .ficha-edit__actions .btn--cta { width: 100%; box-shadow: var(--glow-lime); }
 
 /* Chamada para Montar meu treino: um pedaço da rede, em verde-limão. */
-.plan-cta { display: flex; align-items: center; gap: 14px; padding: 16px; margin-bottom: 8px; border-color: rgba(183, 243, 77, 0.3);
-  background: linear-gradient(120deg, rgba(183, 243, 77, 0.14), rgba(183, 243, 77, 0.02) 60%); transition: transform var(--dur) var(--ease-out), border-color var(--dur); }
+.plan-cta { display: flex; align-items: center; gap: 14px; padding: 16px; margin-bottom: 8px; border-color: rgba(var(--lime-rgb), 0.3);
+  background: linear-gradient(120deg, rgba(var(--lime-rgb), 0.14), rgba(var(--lime-rgb), 0.02) 60%); transition: transform var(--dur) var(--ease-out), border-color var(--dur); }
 .plain-link:hover .plan-cta { transform: translateY(-2px); border-color: var(--lime); }
 .plan-cta__art { width: 64px; flex: none; }
 .plan-cta__art svg { width: 64px; height: 40px; overflow: visible; }
-.plan-cta__art circle { fill: var(--lime); filter: drop-shadow(0 0 4px rgba(183, 243, 77, 0.8)); }
-.plan-cta__art path { stroke: rgba(183, 243, 77, 0.45); stroke-width: 1; fill: none; stroke-dasharray: 3 3; animation: plan-flow 1.6s linear infinite; }
+.plan-cta__art circle { fill: var(--lime); filter: drop-shadow(0 0 4px rgba(var(--lime-rgb), 0.8)); }
+.plan-cta__art path { stroke: rgba(var(--lime-rgb), 0.45); stroke-width: 1; fill: none; stroke-dasharray: 3 3; animation: plan-flow 1.6s linear infinite; }
 @keyframes plan-flow { to { stroke-dashoffset: -12; } }
 .plan-cta__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .plan-cta__text strong { font-family: var(--font-display); font-size: 17px; }
@@ -116,7 +116,7 @@
 .ficha__swap-actions > * { flex: 1; }
 .ficha__swap-btn {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px;
-  border: 1px dashed rgba(183, 243, 77, 0.45); border-radius: 12px; background: rgba(183, 243, 77, 0.07);
+  border: 1px dashed rgba(var(--lime-rgb), 0.45); border-radius: 12px; background: rgba(var(--lime-rgb), 0.07);
   color: var(--lime); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
 }
 .ficha__swap-text { display: grid; gap: 1px; line-height: 1.25; }

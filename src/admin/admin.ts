@@ -23,7 +23,7 @@ export interface AdminInvite {
   created_at: string;
 }
 
-async function guard<T>(run: () => PromiseLike<{ data?: T | null; error: { message: string } | null }>): Promise<Result<T>> {
+export async function guard<T>(run: () => PromiseLike<{ data?: T | null; error: { message: string } | null }>): Promise<Result<T>> {
   try {
     const { data, error } = await run();
     if (error) return { ok: false, error: error.message };
@@ -33,7 +33,7 @@ async function guard<T>(run: () => PromiseLike<{ data?: T | null; error: { messa
   }
 }
 
-async function guardVoid(run: Parameters<typeof guard<unknown>>[0]): Promise<Result<void>> {
+export async function guardVoid(run: Parameters<typeof guard<unknown>>[0]): Promise<Result<void>> {
   const res = await guard<unknown>(run);
   return res.ok ? { ok: true, data: undefined } : res;
 }
