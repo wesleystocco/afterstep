@@ -133,7 +133,7 @@ export function Evolution() {
         <GlassCard className="glass--orange evo__tile">
           <span className="evo__tile-title"><Icon name="trophy" size={18} weight="duotone" />Recordes</span>
           <span className="evo__tile-big">{rec.count}<small> esta semana</small></span>
-          <span className="evo__tile-note">{rec.count ? listText(rec.names) : 'Bata sua melhor carga para aparecer aqui'}</span>
+          <span className="evo__tile-note">{rec.count ? listText(rec.names, 3) : 'Bata sua melhor carga para aparecer aqui'}</span>
         </GlassCard>
 
         <GlassCard className="evo__cons">

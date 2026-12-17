@@ -91,7 +91,11 @@ export function weightDeltaText(points: WeightPoint[]): string {
 }
 
 const LIST = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' });
-export const listText = (items: string[]): string => LIST.format(items);
+/** Junta nomes em português. Com max, mostra só os primeiros e conta o resto ("A, B, C e mais 2"). */
+export function listText(items: string[], max = Infinity): string {
+  if (items.length <= max) return LIST.format(items);
+  return `${items.slice(0, max).join(', ')} e mais ${items.length - max}`;
+}
 
 /** Séries por semana (segunda a domingo), da mais antiga até esta semana. */
 export function weeklySets(sessions: SessionData[], now: Date, weeks = 6): number[] {

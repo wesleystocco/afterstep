@@ -70,6 +70,12 @@ describe('listText', () => {
     expect(listText(['A', 'B'])).toBe('A e B');
     expect(listText(['A', 'B', 'C'])).toBe('A, B e C');
   });
+
+  it('shows at most three names and counts the rest, so a big week fits the tile', () => {
+    expect(listText(['A', 'B', 'C', 'D'], 3)).toBe('A, B, C e mais 1');
+    expect(listText(['A', 'B', 'C', 'D', 'E'], 3)).toBe('A, B, C e mais 2');
+    expect(listText(['A', 'B', 'C'], 3)).toBe('A, B e C');
+  });
 });
 
 describe('weeklySets', () => {
