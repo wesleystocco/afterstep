@@ -260,11 +260,12 @@ begin
 end $$;
 
 -- ---------- professor ----------
+-- Só o papel professor: o dono nunca vê treino nem carga de aluno, nem de quem compartilha.
 create or replace function public.coach_students() returns table (
   user_id uuid, name text, last_workout_at timestamptz, workouts_30d bigint
 ) language plpgsql security definer stable set search_path = public as $$
 begin
-  if coalesce(public.my_gym_role(), '') not in ('coach', 'owner') then raise exception 'forbidden'; end if;
+  if coalesce(public.my_gym_role(), '') <> 'coach' then raise exception 'forbidden'; end if;
   return query
     select m.user_id, coalesce(p.display_name, 'Sem nome'),
            (select max(s.started_at) from public.workout_sessions s where s.user_id = m.user_id and s.status = 'finished' and s.deleted_at is null),
@@ -279,7 +280,7 @@ create or replace function public.coach_student_workouts(p_student uuid, p_limit
   started_at timestamptz, routine_name text, sets bigint, best_load numeric
 ) language plpgsql security definer stable set search_path = public as $$
 begin
-  if coalesce(public.my_gym_role(), '') not in ('coach', 'owner') then raise exception 'forbidden'; end if;
+  if coalesce(public.my_gym_role(), '') <> 'coach' then raise exception 'forbidden'; end if;
   if not exists (select 1 from public.gym_members where gym_id = public.my_gym() and user_id = p_student and share_training) then
     raise exception 'not_shared';
   end if;
@@ -297,7 +298,7 @@ create or replace function public.coach_send_routine(p_routine uuid, p_student u
 language plpgsql security definer set search_path = public as $$
 declare v_new uuid := gen_random_uuid(); v_src public.routines;
 begin
-  if coalesce(public.my_gym_role(), '') not in ('coach', 'owner') then raise exception 'forbidden'; end if;
+  if coalesce(public.my_gym_role(), '') <> 'coach' then raise exception 'forbidden'; end if;
   if not exists (select 1 from public.gym_members where gym_id = public.my_gym() and user_id = p_student and share_training) then
     raise exception 'not_shared';
   end if;
@@ -339,7 +340,8 @@ language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'forbidden'; end if;
   update public.gyms set plan = p_plan, seat_limit = p_seats where id = p_gym;
-  update public.invites set max_uses = greatest(uses, p_seats) where gym_id = p_gym and not revoked;
+  -- No código da academia o que limita é a vaga (gym_has_seat); max_uses só respeita o limite da tabela.
+  update public.invites set max_uses = least(1000, greatest(1, p_seats)) where gym_id = p_gym and not revoked;
 end $$;
 
 revoke execute on function public.my_gym(), public.my_gym_role(), public.my_gym_info(), public.join_gym(text),

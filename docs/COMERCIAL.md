@@ -14,6 +14,8 @@ Este documento separa o que **já funciona** do que **ainda não existe**. Só v
 
 O administrador da plataforma (você) cria cada academia no Admin → Academias, escolhe o plano e a conta do dono.
 
+Se o dono também dá aula, ele usa uma segunda conta como professor: a conta de dono nunca abre os treinos dos alunos.
+
 ## O que o dono nunca vê
 
 Cargas, medidas, peso, alimentação, check-in de bem-estar e qualquer dado de saúde. O banco recusa, não é só a tela que esconde: as funções do painel devolvem apenas contagens, nomes, datas e papéis. O professor vê treinos só de quem ligou o compartilhamento, e o aluno pode desligar a qualquer hora.

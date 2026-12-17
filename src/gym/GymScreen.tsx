@@ -93,7 +93,7 @@ function MemberView({ gym }: { gym: MyGym }) {
           {gym.role === 'owner' && (
             <Link to="/academia/painel" className="gym-link"><Icon name="chart" size={22} weight="duotone" /><span><strong>Painel da academia</strong><small>Alunos, frequência, marca e QR da recepção</small></span><Icon name="chevron-right" size={18} /></Link>
           )}
-          <Link to="/academia/professor" className="gym-link"><Icon name="teacher" size={22} weight="duotone" /><span><strong>Área do professor</strong><small>Alunos que compartilham treinos e envio de fichas</small></span><Icon name="chevron-right" size={18} /></Link>
+          {gym.role === 'coach' && <Link to="/academia/professor" className="gym-link"><Icon name="teacher" size={22} weight="duotone" /><span><strong>Área do professor</strong><small>Alunos que compartilham treinos e envio de fichas</small></span><Icon name="chevron-right" size={18} /></Link>}
         </nav>
       )}
 

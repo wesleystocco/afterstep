@@ -70,11 +70,11 @@ describe('GymScreen as a student', () => {
 });
 
 describe('GymScreen as the owner', () => {
-  it('links to the panel and the coach area, and cannot leave', async () => {
+  it('links to the panel only (never to students\' loads), and cannot leave', async () => {
     await setMeta('gym', { ...gym, role: 'owner', join_code: 'AB12CD34', plan: 'pro', seat_limit: 300 });
     at('/academia');
     expect(await screen.findByRole('link', { name: /Painel da academia/ })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Área do professor/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Área do professor/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sair da academia' })).toBeNull();
   });
 });

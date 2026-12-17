@@ -58,7 +58,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está num commit separado e dá para desfazer.
 
-- **Academias, privacidade** (8dc3272, b2e047b): o dono nunca vê carga, medida, nutrição nem saúde, só contagens, nomes e datas. O professor vê treinos só de quem ligou "Compartilhar meus treinos com professores" (começa desligado) e, desses, data, ficha, séries e a maior carga.
+- **Academias, privacidade** (8dc3272, b2e047b): o dono nunca vê carga, medida, nutrição nem saúde, só contagens, nomes e datas. O professor vê treinos só de quem ligou "Compartilhar meus treinos com professores" (começa desligado) e, desses, data, ficha, séries e a maior carga. O dono não abre a área do professor; se ele também dá aula, usa uma segunda conta como professor.
 - **Uma academia por pessoa** (8dc3272): entrar em outra exige sair da atual. O dono não pode sair da própria academia.
 - **Vagas** (9c5f9c4): só alunos ocupam vaga; o código da academia vale enquanto houver vaga, e quem sai libera a dele. Os limites 100/300/500/1000 e os preços estão em docs/COMERCIAL.md.
 - **Marca** (8dc3272, b4a74b6): a cor da academia troca o limão em todo o app; cores com contraste menor que 7 contra o fundo são recusadas. Sem academia, continua o limão.

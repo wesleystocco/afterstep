@@ -71,7 +71,8 @@ export function CoachArea() {
   const [students, setStudents] = useState<CoachStudent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  const allowed = gym && (gym.role === 'coach' || gym.role === 'owner');
+  // Só professor: o dono nunca vê cargas dos alunos, nem de quem compartilha com os professores.
+  const allowed = gym?.role === 'coach';
   useEffect(() => {
     if (!allowed) return;
     void coachStudents().then((r) => (r.ok ? setStudents(r.data) : setError(r.error)));

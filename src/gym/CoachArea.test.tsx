@@ -31,10 +31,17 @@ beforeEach(async () => {
 });
 
 describe('CoachArea', () => {
-  it('is only for coaches and owners', async () => {
+  it('is only for coaches', async () => {
     await setMeta('gym', { ...coach, role: 'student' });
     at();
     expect(await screen.findByText('tela da academia')).toBeTruthy();
+  });
+
+  it('is closed to the owner, who never sees students\' loads', async () => {
+    await setMeta('gym', { ...coach, role: 'owner' });
+    at();
+    expect(await screen.findByText('tela da academia')).toBeTruthy();
+    expect(api.coachStudents).not.toHaveBeenCalled();
   });
 
   it('opens a student, shows the latest workouts and sends a synced sheet', async () => {
