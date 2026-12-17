@@ -1,0 +1,100 @@
+import { db } from '../db/local';
+import type { Exercise, SetLog, WorkoutSession } from '../db/types';
+
+/**
+ * Rewind do mês: os números do mês contados a partir dos treinos finalizados.
+ * Tudo é calculado no aparelho, a partir do que já está guardado. Nada novo é coletado.
+ */
+export type Focus = 'upper' | 'lower' | 'core';
+
+export interface Rewind {
+  year: number;
+  /** 0 = janeiro. */
+  month: number;
+  workouts: number;
+  previousWorkouts: number;
+  minutes: number;
+  reps: number;
+  volumeKg: number;
+  favorite: { name: string; sets: number } | null;
+  split: Record<Focus, number>;
+  focus: Focus | null;
+  topMuscle: { name: string; sets: number } | null;
+  /** Dia da semana mais treinado (0 = domingo), ou null. */
+  bestDay: number | null;
+}
+
+const UPPER = new Set(['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Antebraço', 'Trapézio']);
+const LOWER = new Set(['Pernas', 'Posterior', 'Glúteos', 'Panturrilha', 'Quadríceps', 'Adutores', 'Abdutores']);
+const regionOf = (muscle: string): Focus => (UPPER.has(muscle) ? 'upper' : LOWER.has(muscle) ? 'lower' : 'core');
+
+const inMonth = (iso: string, year: number, month: number) => {
+  const d = new Date(iso);
+  return d.getFullYear() === year && d.getMonth() === month;
+};
+
+/** Maior valor de um mapa, com o primeiro a chegar ganhando o empate. */
+function top<K>(counts: Map<K, number>): [K, number] | null {
+  let best: [K, number] | null = null;
+  for (const entry of counts) if (!best || entry[1] > best[1]) best = entry;
+  return best;
+}
+const bump = <K,>(m: Map<K, number>, k: K, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
+
+export function buildRewind(input: {
+  sessions: WorkoutSession[]; sets: SetLog[]; exercises: Exercise[]; year: number; month: number;
+}): Rewind {
+  const { year, month } = input;
+  const finished = input.sessions.filter((s) => s.status === 'finished' && s.deleted_at === null);
+  const mine = finished.filter((s) => inMonth(s.started_at, year, month));
+  const prev = new Date(year, month - 1, 1);
+  const ids = new Set(mine.map((s) => s.id));
+  const sets = input.sets.filter((l) => l.deleted_at === null && ids.has(l.session_id));
+  const byId = new Map(input.exercises.map((e) => [e.id, e]));
+
+  const perExercise = new Map<string, number>();
+  const perMuscle = new Map<string, number>();
+  const split: Record<Focus, number> = { upper: 0, lower: 0, core: 0 };
+  for (const l of sets) {
+    const e = byId.get(l.exercise_id);
+    bump(perExercise, l.exercise_id);
+    if (!e) continue;
+    bump(perMuscle, e.muscle_group);
+    split[regionOf(e.muscle_group)] += 1;
+  }
+  const perDay = new Map<number, number>();
+  for (const s of mine) bump(perDay, new Date(s.started_at).getDay());
+
+  const fav = top(perExercise);
+  const muscle = top(perMuscle);
+  const focus = top(new Map(Object.entries(split).filter(([, v]) => v > 0)) as Map<Focus, number>);
+  const day = top(perDay);
+  return {
+    year, month,
+    workouts: mine.length,
+    previousWorkouts: finished.filter((s) => inMonth(s.started_at, prev.getFullYear(), prev.getMonth())).length,
+    minutes: mine.reduce((m, s) => m + (s.ended_at ? Math.round((Date.parse(s.ended_at) - Date.parse(s.started_at)) / 60000) : 0), 0),
+    reps: sets.reduce((r, l) => r + l.reps, 0),
+    volumeKg: sets.reduce((v, l) => v + l.load_kg * l.reps, 0),
+    favorite: fav ? { name: byId.get(fav[0])?.name ?? 'Exercício', sets: fav[1] } : null,
+    split,
+    focus: focus?.[0] ?? null,
+    topMuscle: muscle ? { name: muscle[0], sets: muscle[1] } : null,
+    bestDay: day?.[0] ?? null,
+  };
+}
+
+/** Na primeira semana do mês mostra o mês que fechou; depois, o mês até agora. */
+export function rewindMonth(now: Date): { year: number; month: number; closed: boolean } {
+  if (now.getDate() <= 7) {
+    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return { year: prev.getFullYear(), month: prev.getMonth(), closed: true };
+  }
+  return { year: now.getFullYear(), month: now.getMonth(), closed: false };
+}
+
+export async function loadRewind(now = new Date()): Promise<Rewind & { closed: boolean }> {
+  const { year, month, closed } = rewindMonth(now);
+  const [sessions, sets, exercises] = await Promise.all([db.workout_sessions.toArray(), db.set_logs.toArray(), db.exercises.toArray()]);
+  return { ...buildRewind({ sessions, sets, exercises, year, month }), closed };
+}
