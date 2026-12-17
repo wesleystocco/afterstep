@@ -196,7 +196,7 @@ describe('Sessão: vibração', () => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(Date.now() + 91_000);
       await waitFor(() => expect(screen.queryByRole('timer', { name: 'Descanso' })).toBeNull(), { timeout: 2500 });
-      expect(audio.started).toHaveLength(1);
+      await waitFor(() => expect(audio.started).toHaveLength(1), { timeout: 2500 });
     } finally {
       vi.useRealTimers();
       audio.restore();
@@ -214,7 +214,8 @@ describe('Sessão: vibração', () => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(Date.now() + 91_000);
       await waitFor(() => expect(screen.queryByRole('timer', { name: 'Descanso' })).toBeNull(), { timeout: 2500 });
-      expect(vibrate).toHaveBeenLastCalledWith([30, 30, 30]);
+      // A vibração do fim do descanso pode chegar um tique depois de o cronômetro sumir.
+      await waitFor(() => expect(vibrate).toHaveBeenLastCalledWith([30, 30, 30]), { timeout: 2500 });
       expect(vibrate).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
