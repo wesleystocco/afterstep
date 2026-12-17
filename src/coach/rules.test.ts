@@ -138,3 +138,12 @@ describe('formatSuggestion', () => {
     expect(formatSuggestion({ load: 0, reps: 11, reason: 'progress' })).toBe('11 repetições');
   });
 });
+
+describe('suggestNext: reduce gives the new load two tries', () => {
+  it('keeps the lowered load after one bad session at it', () => {
+    expect(suggestNext([s(55, 6, 0)], target, { previous: [s(60, 6, 0)] })?.reason).toBe('keep');
+  });
+  it('lowers again after two bad sessions at the same load', () => {
+    expect(suggestNext([s(55, 6, 0)], target, { previous: [s(55, 6, 0)] })).toEqual({ load: 50, reps: 8, reason: 'reduce' });
+  });
+});

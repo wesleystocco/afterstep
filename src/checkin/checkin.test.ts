@@ -96,3 +96,12 @@ describe('applyReadiness with a reduce suggestion', () => {
     expect(applyReadiness(s, [{ load: 60, reps: 6, rir: 0 }], ['sono ruim'])).toBe(s);
   });
 });
+
+describe('starting values: stale acceptance', () => {
+  it('ignores an old acceptance when the suggestion has changed since', async () => {
+    const { startValues } = await import('../coach/rules');
+    const old = { load: 62.5, reps: 8 };
+    expect(startValues(old, { load: 55, reps: 8, reason: 'reduce' })).toEqual({ load: 55, reps: 8 });
+    expect(startValues(old, { load: 65, reps: 8, reason: 'progress' })).toEqual({ load: 65, reps: 8 });
+  });
+});

@@ -51,7 +51,9 @@ export function suggestNext(last: PerfSet[] | null, target: Target, ctx: Suggest
     if (minReps >= target.repsMin && last.every(hasReserve)) return { load, reps: Math.min(minReps + 1, cap), reason: 'progress' };
     return { load, reps: clamp(minReps + 1, target.repsMin, cap), reason: 'keep' };
   }
-  if (load > 0 && struggled(last, target) && struggled(ctx.previous, target)) {
+  // As duas vezes ruins precisam ter sido com esta carga (ou mais leve): depois de baixar, a carga nova ganha duas chances.
+  const previousLoad = ctx.previous?.length ? ctx.previous[ctx.previous.length - 1].load : null;
+  if (load > 0 && previousLoad !== null && previousLoad <= load && struggled(last, target) && struggled(ctx.previous, target)) {
     return { load: reducedLoad(load, step), reps: target.repsMin, reason: 'reduce' };
   }
   const ready = last.length >= target.sets && last.every((s) => s.reps >= target.repsMax && hasReserve(s));
@@ -92,11 +94,14 @@ export function applyReadiness(s: Suggestion | null, last: PerfSet[] | null, fla
   return { load, reps, reason: 'readiness', flags };
 }
 
-/** Valores iniciais da série: o que a pessoa aceitou na HOME, a não ser que o check-in de hoje peça manter a carga. */
+/**
+ * Valores iniciais da série: o que a pessoa aceitou na HOME, a não ser que o check-in de hoje peça manter a carga
+ * ou que a sugestão tenha mudado desde o aceite (treinos novos, por exemplo uma sugestão de baixar).
+ */
 export function startValues(
   accepted: { load: number; reps: number } | undefined, s: Suggestion | null,
 ): { load: number; reps: number } | undefined {
   if (s?.reason === 'readiness') return { load: s.load, reps: s.reps };
-  if (accepted) return accepted;
+  if (accepted && (!s || (accepted.load === s.load && accepted.reps === s.reps))) return accepted;
   return s ? { load: s.load, reps: s.reps } : undefined;
 }
