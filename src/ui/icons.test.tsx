@@ -32,6 +32,7 @@ describe('Icon', () => {
       'home', 'dumbbell', 'user', 'plus', 'droplet', 'check', 'close', 'chevron-left', 'chevron-right', 'alert', 'wifi-off', 'trash', 'arrow-right',
       'food', 'chart', 'heart', 'ruler', 'bolt', 'sparkle', 'run', 'timer', 'fire', 'moon', 'target', 'cloud-check', 'cloud-off', 'sync',
       'eye', 'shield', 'swap', 'play', 'pause', 'gear', 'logout', 'camera', 'scan', 'calendar', 'list', 'more', 'edit', 'clock', 'trophy', 'star', 'chevron-up', 'chevron-down',
+      'lock', 'gym', 'teacher', 'palette', 'qr', 'users',
     ];
     expect([...ICON_NAMES].sort()).toEqual([...expected].sort());
     for (const name of ICON_NAMES) {
