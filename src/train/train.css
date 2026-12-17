@@ -22,7 +22,6 @@
 .edit-item__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 .edit-item__grid label { display: grid; gap: 4px; font-size: 11px; color: var(--muted); }
 .edit-item__grid input { min-height: 44px; border-radius: 12px; border: 1px solid rgba(243,244,245,.12); background: var(--void); padding: 0 8px; width: 100%; }
-.link-btn { background: none; border: 0; color: var(--coral); font-size: 22px; line-height: 1; min-width: 44px; min-height: 44px; }
 
 /* Acabamento: semana em pílulas, números grandes, linhas de ficha e lista numerada. */
 .week__day { min-height: 58px; align-content: center; }
@@ -137,3 +136,4 @@
 .ficha__history strong { font-family: var(--font-display); color: var(--chalk); font-variant-numeric: tabular-nums; }
 .ficha__history small { color: var(--muted); }
 .badge--coach { color: var(--void); background: var(--lime); }
+.ficha-row__main .form-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

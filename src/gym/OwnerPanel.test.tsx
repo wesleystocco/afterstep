@@ -81,7 +81,21 @@ describe('OwnerPanel', () => {
     await setMeta('gym', owner);
     at();
     fireEvent.click(await screen.findByRole('tab', { name: 'Recepção' }));
-    expect(await screen.findByText('AB12CD34')).toBeTruthy();
-    expect(screen.getByRole('img', { name: /academia\/checkin\/AB12CD34/ })).toBeTruthy();
+    const desk = await screen.findByRole('img', { name: /academia\/checkin\/AB12CD34/ });
+    expect(within(desk.closest('.owner__desk') as HTMLElement).getByText('AB12CD34')).toBeTruthy();
+  });
+
+  it('has an A4 sheet for printing: gym name, big QR, three steps and the code, hidden from screen readers', async () => {
+    await setMeta('gym', owner);
+    const { container } = at();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Recepção' }));
+    await screen.findByRole('img', { name: /AB12CD34/ });
+    const sheet = container.querySelector('.owner__print') as HTMLElement;
+    expect(sheet).toBeTruthy();
+    expect(sheet.getAttribute('aria-hidden')).toBe('true');
+    expect(sheet.textContent).toContain('Academia Forte');
+    expect(sheet.querySelectorAll('ol li')).toHaveLength(3);
+    expect(sheet.textContent).toContain('AB12CD34');
+    await waitFor(() => expect(sheet.querySelector('svg')).toBeTruthy());
   });
 });

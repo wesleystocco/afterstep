@@ -179,8 +179,8 @@ function ExercisesTab() {
         <GlassCard key={e.id} className="row-card">
           <div><strong>{e.name}</strong><div className="form-note">{e.muscle_group} · {e.equipment ?? 'sem equipamento'}</div></div>
           <div>
-            <button className="link-btn" style={{ color: 'var(--chalk)', fontSize: 14 }} onClick={() => setDraft({ id: e.id, slug: e.slug, name: e.name, muscle_group: e.muscle_group, equipment: e.equipment })}>Editar</button>
-            <button className="link-btn" style={{ fontSize: 14 }} onClick={async () => { const res = await removeExercise(e.id); setMessage(res.ok ? 'Removido no servidor' : res.error); }}>Remover</button>
+            <button className="text-btn" onClick={() => setDraft({ id: e.id, slug: e.slug, name: e.name, muscle_group: e.muscle_group, equipment: e.equipment })}>Editar</button>
+            <button className="text-btn text-btn--danger" onClick={async () => { const res = await removeExercise(e.id); setMessage(res.ok ? 'Removido no servidor' : res.error); }}>Remover</button>
           </div>
         </GlassCard>
       ))}

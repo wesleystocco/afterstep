@@ -69,3 +69,15 @@
 .icon-btn:active { transform: scale(0.94); }
 .icon-btn--sm { width: 36px; height: 36px; border: 0; background: transparent; color: var(--muted); }
 .icon-btn:disabled { opacity: 0.3; cursor: default; }
+/* Estado vazio: texto e botões na mesma coluna estreita, em qualquer largura de tela. */
+.empty > :not(.empty__icon) { max-width: 400px; width: 100%; }
+.empty > .empty__icon { width: 64px; }
+.empty > svg { width: auto; }
+/* Botão de texto: ações secundárias numa linha (trocar papel, cancelar, sair). Discreto, mas com área de toque de 44 px. */
+.text-btn { background: none; border: 0; padding: 0 4px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600;
+  color: rgba(243, 244, 245, 0.8); cursor: pointer; text-underline-offset: 3px; border-radius: 8px; }
+.text-btn:hover { color: var(--chalk); text-decoration: underline; }
+.text-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.text-btn--muted { color: var(--muted); font-weight: 500; }
+.text-btn--danger { color: var(--coral); }
+.text-btn--danger:hover { color: var(--coral); }

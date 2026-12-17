@@ -43,7 +43,6 @@
 .owner__member-main { display: grid; gap: 2px; }
 .owner__member-main small { font-size: 13px; color: var(--muted); }
 .owner__member-actions { display: flex; gap: 14px; font-size: 14px; }
-.owner__danger { color: var(--orange); }
 
 .owner__brand-preview { display: flex; align-items: center; gap: 14px; padding: 16px; }
 .owner__brand-preview span { display: grid; gap: 2px; }
@@ -62,13 +61,25 @@
 .owner__code strong { font-family: var(--font-poster); font-size: 26px; letter-spacing: 0.08em; color: var(--chalk); }
 .owner__desk-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-/* Impressão: só o QR, o nome e o código. */
+/* Impressão: uma folha A4 só com a folha do balcão (.owner__print). Na tela ela não existe. */
+.owner__print { display: none; }
 @media print {
+  @page { size: A4 portrait; margin: 16mm; }
+  html, body { background: #fff !important; }
   body * { visibility: hidden; }
-  .owner__desk, .owner__desk * { visibility: visible; }
-  .owner__desk { position: absolute; inset: 0; background: #fff; color: #000; }
-  .owner__desk-actions, .owner__desk .form-note { display: none; }
-  .owner__code, .owner__code strong, .owner__h2 { color: #000; }
+  /* Transform, filtro e animação nos ancestrais mudam a referência do position: fixed: no papel, nada disso. */
+  *, *::before, *::after { animation: none !important; transition: none !important; transform: none !important;
+    filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .owner__print, .owner__print * { visibility: visible; }
+  .owner__print { display: grid; position: fixed; inset: 0; align-content: center; justify-items: center; gap: 8mm;
+    color: #000; background: #fff; text-align: center; font-family: var(--font-display, sans-serif); }
+  .owner__print-gym { margin: 0; font-family: var(--font-poster, sans-serif); font-size: 34pt; line-height: 1; letter-spacing: 0.01em; }
+  .owner__print-title { margin: 0; font-size: 18pt; font-weight: 600; }
+  .owner__print-qr { width: 120mm; height: 120mm; padding: 4mm; border: 0.6mm solid #000; border-radius: 6mm; }
+  .owner__print-qr svg { display: block; width: 100%; height: 100%; }
+  .owner__print-steps { display: grid; gap: 2.5mm; margin: 0; padding-left: 7mm; max-width: 150mm; font-size: 14pt; text-align: left; }
+  .owner__print-code { margin: 0; font-size: 12pt; }
+  .owner__print-code strong { font-family: var(--font-poster, monospace); font-size: 20pt; letter-spacing: 0.12em; }
 }
 
 .owner__tabs { display: grid; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); }
@@ -88,3 +99,44 @@
 .coach__workouts strong { min-width: 52px; color: var(--lime); }
 .coach__workouts span { color: var(--muted); }
 .coach__send { display: grid; gap: 10px; }
+
+/* Computador: o painel deixa de ser uma coluna de celular esticada.
+   Resumo: o número grande à esquerda e os quatro números num 2×2 da mesma altura à direita; os dois gráficos lado a lado.
+   Alunos: as ações viram uma coluna fixa à direita, alinhadas de linha a linha. Recepção: QR e explicações lado a lado. */
+@media (min-width: 960px) {
+  .app-shell .owner__stack:has(> .owner__poster) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  .app-shell .owner__stack:has(> .owner__poster) > :is(.owner__periods, .owner__tip) { grid-column: 1 / -1; }
+  .app-shell .owner__stack > .owner__kpis { grid-auto-rows: 1fr; gap: 20px; }
+  .app-shell .owner__kpis li { align-content: end; padding: 18px 20px; }
+  .app-shell .owner__kpis strong { font-size: 40px; }
+  .app-shell .owner__poster { align-content: end; padding: 28px 30px; }
+  .app-shell .owner__poster-big { font-size: 140px; }
+  .app-shell .owner__chart { padding: 22px 24px; }
+  .app-shell .owner__bars { height: 150px; }
+  .app-shell .owner__members { gap: 6px; }
+  .app-shell .owner__member { display: grid; grid-template-columns: minmax(0, 1fr) 280px; padding: 10px 18px; }
+  .app-shell .owner__member-actions { justify-content: flex-end; }
+  .app-shell .owner__stack:has(> .owner__desk) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .app-shell .owner__stack:has(> .owner__desk) > .owner__desk { grid-row: span 3; }
+}
+/* Trocar de aba remonta o conteúdo: sem o atraso da entrada da tela, ele aparece na hora. */
+.screen > .owner__stack { animation-delay: 0s; animation-duration: 0.24s; }
+/* No computador, a folha A4 aparece ao lado do QR como prévia em papel (a mesma que sai na impressora). */
+@media screen and (min-width: 960px) {
+  .app-shell .owner__print { display: grid; position: relative; width: 100%; max-width: 360px; aspect-ratio: 210 / 297; justify-self: center;
+    align-content: center; justify-items: center; gap: 14px; padding: 30px 28px; border-radius: 6px; background: #fff; color: #090a0c;
+    text-align: center; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1); transform: rotate(-1.2deg); }
+  .app-shell .owner__print::before { content: 'Prévia da folha A4'; position: absolute; top: -30px; left: 0; right: 0; transform: rotate(1.2deg);
+    font-size: 13px; font-weight: 600; color: var(--muted); }
+  .app-shell .owner__print-gym { margin: 0; font-family: var(--font-poster); font-size: 26px; line-height: 1; }
+  .app-shell .owner__print-title { margin: 0; font-size: 13px; font-weight: 600; }
+  .app-shell .owner__print-qr { width: 62%; aspect-ratio: 1; padding: 6px; border: 2px solid #090a0c; border-radius: 10px; }
+  .app-shell .owner__print-qr svg { display: block; width: 100%; height: 100%; }
+  .app-shell .owner__print-steps { display: grid; gap: 4px; margin: 0; padding-left: 16px; font-size: 11px; line-height: 1.35; text-align: left; }
+  .app-shell .owner__print-code { margin: 0; font-size: 10px; }
+  .app-shell .owner__print-code strong { font-family: var(--font-poster); font-size: 15px; letter-spacing: 0.1em; }
+  .app-shell .owner__stack:has(> .owner__desk) { padding-top: 0; }
+  .app-shell .owner__stack:has(> .owner__desk) > .owner__print { margin-top: 34px; }
+  .app-shell .owner__stack:has(> .owner__desk) > .gym-leave__open { justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .app-shell .owner__print, .app-shell .owner__print::before { transform: none; } }

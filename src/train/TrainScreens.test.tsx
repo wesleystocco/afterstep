@@ -46,6 +46,14 @@ describe('Treino', () => {
     const link = await screen.findByRole('link', { name: /Montar meu treino/ });
     expect(link.getAttribute('href')).toBe('/treino/montar');
   });
+
+  it('tags a routine only when it came from the coach or the rules, never as "manual"', async () => {
+    await saveRow('routines', { id: 'r2', name: 'Do prof', day_of_week: null, origin: 'professor', position: 1 });
+    at('/treino');
+    await screen.findByText('Do prof');
+    expect(screen.queryByText('manual')).toBeNull();
+    expect(screen.getByText('do professor')).toBeTruthy();
+  });
 });
 
 describe('Ficha', () => {

@@ -120,7 +120,7 @@ function MemberView({ gym }: { gym: MyGym }) {
             <Button variant="ghost" onClick={() => setConfirmLeave(false)}>Cancelar</Button>
           </div>
         ) : (
-          <button type="button" className="link-btn gym-leave__open" onClick={() => setConfirmLeave(true)}>Sair da academia</button>
+          <button type="button" className="text-btn text-btn--muted gym-leave__open" onClick={() => setConfirmLeave(true)}>Sair da academia</button>
         )
       )}
     </>

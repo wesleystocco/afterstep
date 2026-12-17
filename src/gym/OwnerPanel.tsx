@@ -145,15 +145,15 @@ function Members() {
             {m.role !== 'owner' && (
               confirm === m.user_id ? (
                 <span className="owner__member-actions">
-                  <button type="button" className="link-btn owner__danger" onClick={() => act(removeMember(m.user_id))}>Confirmar remoção</button>
-                  <button type="button" className="link-btn" onClick={() => setConfirm(null)}>Cancelar</button>
+                  <button type="button" className="text-btn text-btn--danger" onClick={() => act(removeMember(m.user_id))}>Confirmar remoção</button>
+                  <button type="button" className="text-btn text-btn--muted" onClick={() => setConfirm(null)}>Cancelar</button>
                 </span>
               ) : (
                 <span className="owner__member-actions">
-                  <button type="button" className="link-btn" onClick={() => act(setMemberRole(m.user_id, m.role === 'coach' ? 'student' : 'coach'))}>
+                  <button type="button" className="text-btn" onClick={() => act(setMemberRole(m.user_id, m.role === 'coach' ? 'student' : 'coach'))}>
                     {m.role === 'coach' ? 'Tornar aluno' : 'Tornar professor'}
                   </button>
-                  <button type="button" className="link-btn owner__danger" onClick={() => setConfirm(m.user_id)} aria-label={`Remover ${m.name}`}>Remover</button>
+                  <button type="button" className="text-btn text-btn--danger" onClick={() => setConfirm(m.user_id)} aria-label={`Remover ${m.name}`}>Remover</button>
                 </span>
               )
             )}
@@ -235,6 +235,18 @@ function Desk({ gym }: { gym: MyGym }) {
           <Button variant="ghost" onClick={() => window.print()}>Imprimir QR</Button>
         </div>
       </GlassCard>
+      {/* Folha A4 para o balcão: só aparece na impressão (owner.css, @media print). */}
+      <section className="owner__print" aria-hidden="true">
+        <p className="owner__print-gym">{gym.name}</p>
+        <h2 className="owner__print-title">Check-in pelo celular</h2>
+        {svg && <div className="owner__print-qr" dangerouslySetInnerHTML={{ __html: svg }} />}
+        <ol className="owner__print-steps">
+          <li>Abra a câmera do celular.</li>
+          <li>Aponte para o código acima.</li>
+          <li>Toque no link. Sem conta ainda? O cadastro já vem com a academia.</li>
+        </ol>
+        <p className="owner__print-code">Código da academia: <strong>{code}</strong></p>
+      </section>
       {confirm ? (
         <div className="gym-leave">
           <p className="form-note">O código atual deixa de valer: QR impresso e links antigos param de funcionar. Quem já é aluno continua.</p>
@@ -242,7 +254,7 @@ function Desk({ gym }: { gym: MyGym }) {
           <Button variant="ghost" onClick={() => setConfirm(false)}>Cancelar</Button>
         </div>
       ) : (
-        <button type="button" className="link-btn gym-leave__open" onClick={() => setConfirm(true)}>Trocar o código (se ele vazou)</button>
+        <button type="button" className="text-btn text-btn--muted gym-leave__open" onClick={() => setConfirm(true)}>Trocar o código (se ele vazou)</button>
       )}
       {error && <p className="form-error" role="alert">{error}</p>}
     </div>

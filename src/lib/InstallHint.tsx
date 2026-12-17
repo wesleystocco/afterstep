@@ -43,7 +43,7 @@ export function InstallHint() {
       ) : (
         <Button onClick={async () => { await prompt?.prompt(); await dismiss(); }}>Instalar app</Button>
       )}
-      <button type="button" className="link-btn install-hint__close" onClick={dismiss}>Agora não</button>
+      <button type="button" className="text-btn text-btn--muted install-hint__close" onClick={dismiss}>Agora não</button>
     </GlassCard>
   );
 }

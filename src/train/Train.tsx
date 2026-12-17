@@ -89,7 +89,9 @@ export function Train() {
                 <strong>{s.routine.name}</strong>
                 <div className="form-note">{s.exercises} ex · {s.sets} séries · {s.minutes} min</div>
               </div>
-              <span className={`badge${s.routine.origin === 'professor' ? ' badge--coach' : ''}`}>{s.routine.origin === 'professor' ? 'do professor' : s.routine.origin === 'regras' ? 'regras' : 'manual'}</span>
+              {/* Só marca o que não foi a pessoa que montou: "manual" em toda ficha era ruído. */}
+              {s.routine.origin === 'professor' && <span className="badge badge--coach">do professor</span>}
+              {s.routine.origin === 'regras' && <span className="badge">regras</span>}
               <Icon name="chevron-right" size={18} />
             </GlassCard>
           </Link>
