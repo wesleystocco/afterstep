@@ -94,3 +94,23 @@ describe('Rewind', () => {
     expect(screen.getByRole('link', { name: 'Ir para Treino' }).getAttribute('href')).toBe('/treino');
   });
 });
+
+describe('Rewind do ano', () => {
+  const year = { ...data, month: 0, period: 'year' as const, bestMonth: { month: 9, workouts: 18 }, previousWorkouts: 100, workouts: 140 };
+  it('counts the whole year, names its strongest month and ends on the year summary', async () => {
+    at(year);
+    expect(await screen.findByRole('heading', { name: '2026 até agora' })).toBeTruthy();
+    next();
+    expect(screen.getByRole('heading', { name: '140 treinos' })).toBeTruthy();
+    expect(screen.getByText('40 a mais que 2025')).toBeTruthy();
+    next(); next();
+    expect(screen.getByText('Seu exercício do ano')).toBeTruthy();
+    next(); next();
+    expect(screen.getByRole('heading', { name: 'Ano de membros superiores' })).toBeTruthy();
+    next();
+    expect(screen.getByRole('heading', { name: 'Outubro' })).toBeTruthy();
+    expect(screen.getByText('18 treinos no seu mês mais forte.')).toBeTruthy();
+    next(); next();
+    expect(screen.getByRole('heading', { name: 'Seu 2026' })).toBeTruthy();
+  });
+});

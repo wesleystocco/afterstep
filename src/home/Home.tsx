@@ -23,6 +23,7 @@ import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
 import { CardioToday } from '../coach/CardioToday';
 import { RewindCard } from '../rewind/RewindCard';
+import { openYearRewind } from '../rewind/rewind';
 import { recentSessions, weekOverview, weekStreak } from './week';
 import { cachedGym } from '../gym/gym';
 import { GymMark } from '../gym/GymMark';
@@ -189,6 +190,7 @@ export function Home() {
       <WeekCard days={week} streak={data.streak} />
 
       {gym && <OwnerMonthCard gym={gym} />}
+      <RewindCard load={openYearRewind} />
       <RewindCard minWorkouts={4} />
       {data.planAsked && data.planReview && <PlanReviewCard />}
 

@@ -85,3 +85,6 @@
 .rewind-card__eq i:nth-child(4) { animation-delay: -0.2s; }
 @keyframes rewind-eq { from { height: 25%; } to { height: 100%; } }
 @media (prefers-reduced-motion: reduce) { .rewind-card__eq i { animation: none; height: 60%; } }
+/* O ano ganha o violeta: fica claro que não é o card do mês. */
+.rewind-card--year { background: linear-gradient(120deg, rgba(155, 123, 255, 0.22), rgba(72, 201, 222, 0.1) 55%, rgba(var(--lime-rgb), 0.12));
+  border-color: rgba(155, 123, 255, 0.4); }

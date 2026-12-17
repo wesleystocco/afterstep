@@ -18,6 +18,10 @@ const CAR_KG = 1000;
 const FOCUS_TITLE: Record<Focus | 'balanced', string> = {
   upper: 'Mês de membros superiores', lower: 'Mês de pernas', core: 'Mês de abdômen', balanced: 'Mês equilibrado',
 };
+const focusTitle = (f: Focus | 'balanced', year: boolean) => (year ? FOCUS_TITLE[f].replace('Mês', 'Ano') : FOCUS_TITLE[f]);
+/** Nome do período: "dezembro" no mês, "2026" no ano. */
+const periodName = (d: Rewind) => (d.period === 'year' ? String(d.year) : monthName(d.year, d.month));
+const unit = (d: Rewind) => (d.period === 'year' ? 'ano' : 'mês');
 const FOCUS_LABEL: Record<Focus, string> = { upper: 'Superiores', lower: 'inferiores', core: 'abdômen' };
 
 interface Slide { key: string; tone: string; body: ReactNode }
@@ -34,8 +38,9 @@ function compare(d: Data, prevName: string): string {
 const kgTight = (n: number) => formatKg(n).replace(' ', '\u00a0');
 
 function slidesFor(d: Data): Slide[] {
-  const name = monthName(d.year, d.month);
-  const prevName = monthName(d.year, d.month - 1);
+  const isYear = d.period === 'year';
+  const name = periodName(d);
+  const prevName = isYear ? String(d.year - 1) : monthName(d.year, d.month - 1);
   const total = d.split.upper + d.split.lower + d.split.core || 1;
   const pct = (n: number) => Math.round((n / total) * 100);
   const cars = Math.floor(d.volumeKg / CAR_KG);
@@ -46,7 +51,7 @@ function slidesFor(d: Data): Slide[] {
         <>
           <span className="rewind__kicker">Rewind</span>
           <h1 className="rewind__title">{cap(name)} {d.closed ? 'fechou' : 'até agora'}</h1>
-          <p className="rewind__sub">Seus treinos do mês, um número de cada vez. Toque para seguir.</p>
+          <p className="rewind__sub">Seus treinos do {unit(d)}, um número de cada vez. Toque para seguir.</p>
         </>
       ),
     },
@@ -80,7 +85,7 @@ function slidesFor(d: Data): Slide[] {
     key: 'favorite', tone: 'violet',
     body: (
       <>
-        <span className="rewind__kicker">Seu exercício do mês</span>
+        <span className="rewind__kicker">Seu exercício do {unit(d)}</span>
         <h2 className="rewind__title">{d.favorite.name}</h2>
         <p className="rewind__sub">{d.favorite.sets} séries. Nenhum outro apareceu tanto.</p>
       </>
@@ -106,7 +111,7 @@ function slidesFor(d: Data): Slide[] {
       body: (
         <>
           <span className="rewind__kicker">Onde o treino foi</span>
-          <h2 className="rewind__title">{FOCUS_TITLE[d.focus]}</h2>
+          <h2 className="rewind__title">{focusTitle(d.focus, isYear)}</h2>
           <div className="rewind__split" role="img" aria-label={label}>
             {(['upper', 'lower', 'core'] as const).map((k) => (
               <span key={k} className={`rewind__seg rewind__seg--${k}`} style={{ flexGrow: Math.max(d.split[k], 0.0001) }}>
@@ -122,13 +127,23 @@ function slidesFor(d: Data): Slide[] {
       ),
     });
   }
+  if (d.bestMonth) out.push({
+    key: 'month', tone: 'violet',
+    body: (
+      <>
+        <span className="rewind__kicker">Seu mês mais forte</span>
+        <h2 className="rewind__title">{cap(monthName(d.year, d.bestMonth.month))}</h2>
+        <p className="rewind__sub">{d.bestMonth.workouts} {d.bestMonth.workouts === 1 ? 'treino' : 'treinos'} no seu mês mais forte.</p>
+      </>
+    ),
+  });
   if (d.bestDay !== null) out.push({
     key: 'day', tone: 'cyan',
     body: (
       <>
         <span className="rewind__kicker">Seu ritmo</span>
         <h2 className="rewind__title">Seu dia é {DAY_LONG[d.bestDay].toLowerCase()}</h2>
-        <p className="rewind__sub">Foi o dia em que você mais treinou neste mês.</p>
+        <p className="rewind__sub">Foi o dia em que você mais treinou neste {unit(d)}.</p>
       </>
     ),
   });
@@ -142,7 +157,7 @@ function Summary({ d, name }: { d: Data; name: string }) {
     `Meu ${name} no AFTERSTEP:`,
     `${d.workouts} treinos, ${int.format(d.minutes)} minutos`,
     `${int.format(d.reps)} repetições, ${int.format(d.volumeKg)} kg`,
-    d.favorite ? `Exercício do mês: ${d.favorite.name}` : '',
+    d.favorite ? `Exercício do ${unit(d)}: ${d.favorite.name}` : '',
     d.records > 0 ? `${d.records} ${d.records === 1 ? 'recorde' : 'recordes'} de carga` : '',
   ].filter(Boolean).join('\n');
 
@@ -181,7 +196,7 @@ function Summary({ d, name }: { d: Data; name: string }) {
         <li><strong>{int.format(d.reps)}</strong><span>repetições</span></li>
         <li><strong>{int.format(d.volumeKg)}</strong><span>kg</span></li>
       </ul>
-      {d.favorite && <p className="rewind__sub">Exercício do mês: <strong>{d.favorite.name}</strong></p>}
+      {d.favorite && <p className="rewind__sub">Exercício do {unit(d)}: <strong>{d.favorite.name}</strong></p>}
       <div className="rewind__actions">
         <button type="button" className="rewind__share" onClick={share}><Icon name="arrow-right" size={18} />Compartilhar</button>
         <button type="button" className="rewind__more" onClick={save}>Baixar imagem</button>
@@ -219,7 +234,7 @@ export function RewindScreen({ load = loadRewind }: { load?: () => Promise<Data>
         <section className="rewind__slide">
           <span className="rewind__kicker">Rewind</span>
           <h1 className="rewind__title">Seu Rewind começa no primeiro treino</h1>
-          <p className="rewind__sub">Cada treino finalizado neste mês entra na conta: repetições, quilos, exercício favorito.</p>
+          <p className="rewind__sub">Cada treino finalizado neste {unit(data)} entra na conta: repetições, quilos, exercício favorito.</p>
           <Link to="/treino" className="rewind__share">Ir para Treino</Link>
         </section>
       </main>

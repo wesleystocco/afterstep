@@ -1,5 +1,5 @@
 import type { Exercise, SetLog, WorkoutSession } from '../db/types';
-import { buildRewind, rewindMonth } from './rewind';
+import { buildRewind, rewindMonth, rewindYear } from './rewind';
 
 const ex = (id: string, name: string, muscle_group: string): Exercise =>
   ({ id, slug: id, name, muscle_group, equipment: null, updated_at: '', deleted_at: null, server_seq: 1 });
@@ -79,5 +79,26 @@ describe('rewindMonth', () => {
     expect(rewindMonth(new Date(2026, 11, 3))).toEqual({ year: 2026, month: 10, closed: true });
     expect(rewindMonth(new Date(2027, 0, 5))).toEqual({ year: 2026, month: 11, closed: true });
     expect(rewindMonth(new Date(2026, 11, 17))).toEqual({ year: 2026, month: 11, closed: false });
+  });
+});
+
+describe('Rewind do ano', () => {
+  const y = buildRewind({ sessions, sets, exercises: EX, year: 2026 });
+  it('adds up every finished workout of the year and names the strongest month', () => {
+    expect(y.period).toBe('year');
+    expect(y.workouts).toBe(4);
+    expect(y.minutes).toBe(195);
+    expect(y.previousWorkouts).toBe(0);
+    expect(y.bestMonth).toEqual({ month: 11, workouts: 3 });
+    expect(y.favorite?.name).toBe('Supino reto');
+  });
+  it('counts records across the year, after the first time of each exercise', () => {
+    expect(y.records).toBe(4);
+  });
+  it('opens from 15 December through the first week of January', () => {
+    expect(rewindYear(new Date(2026, 11, 14))).toBeNull();
+    expect(rewindYear(new Date(2026, 11, 15))).toEqual({ year: 2026, closed: false });
+    expect(rewindYear(new Date(2027, 0, 3))).toEqual({ year: 2026, closed: true });
+    expect(rewindYear(new Date(2027, 0, 8))).toBeNull();
   });
 });

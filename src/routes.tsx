@@ -29,6 +29,7 @@ import './body/body.css';
 import './privacy/privacy.css';
 import './nutrition/nutrition.css';
 import './rewind/rewind.css';
+import { loadYearRewind } from './rewind/rewind';
 import { RequireAdmin, RequireAuth } from './auth/AuthProvider';
 import { Login } from './auth/screens/Login';
 import { Signup } from './auth/screens/Signup';
@@ -118,6 +119,7 @@ export const routes: RouteObject[] = [
           { path: '/sessao/:id/encerrar', element: page(<Finish />) },
           { path: '/sessao/:id/resumo', element: page(<SummaryScreen />) },
           { path: '/rewind', element: page(<RewindScreen />) },
+          { path: '/rewind/ano', element: page(<RewindScreen load={loadYearRewind} />) },
           {
             element: <OnboardingGate />,
             children: [

@@ -29,3 +29,10 @@ it('waits for enough workouts when asked, except for a month that already closed
   render(<MemoryRouter><RewindCard minWorkouts={4} load={async () => ({ ...base, workouts: 2, closed: true })} /></MemoryRouter>);
   expect(await screen.findByRole('link', { name: /Rewind de dezembro/ })).toBeTruthy();
 });
+
+it('invites to the Rewind of the year, on its own page', async () => {
+  render(<MemoryRouter><RewindCard load={async () => ({ ...base, period: 'year', month: 0 })} /></MemoryRouter>);
+  const link = await screen.findByRole('link', { name: /Rewind de 2026/ });
+  expect(link.getAttribute('href')).toBe('/rewind/ano');
+  expect(link.textContent).toContain('900 repetições até agora');
+});

@@ -28,15 +28,19 @@ export interface Rewind {
   records: number;
   /** Maior subida de carga: da melhor antes do mês (ou da primeira do mês) até a maior do mês. */
   biggestJump: { name: string; from: number; to: number } | null;
+  /** 'year' soma o ano inteiro (month fica 0); sem o campo, é o mês. */
+  period?: 'month' | 'year';
+  /** Só no ano: o mês com mais treinos. */
+  bestMonth?: { month: number; workouts: number } | null;
 }
 
 const UPPER = new Set(['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Antebraço', 'Trapézio']);
 const LOWER = new Set(['Pernas', 'Posterior', 'Glúteos', 'Panturrilha', 'Quadríceps', 'Adutores', 'Abdutores']);
 const regionOf = (muscle: string): Focus => (UPPER.has(muscle) ? 'upper' : LOWER.has(muscle) ? 'lower' : 'core');
 
-const inMonth = (iso: string, year: number, month: number) => {
+const inMonth = (iso: string, year: number, month?: number) => {
   const d = new Date(iso);
-  return d.getFullYear() === year && d.getMonth() === month;
+  return d.getFullYear() === year && (month === undefined || d.getMonth() === month);
 };
 
 /** Maior valor de um mapa, com o primeiro a chegar ganhando o empate. */
@@ -48,14 +52,17 @@ function top<K>(counts: Map<K, number>): [K, number] | null {
 const bump = <K,>(m: Map<K, number>, k: K, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
 
 export function buildRewind(input: {
-  sessions: WorkoutSession[]; sets: SetLog[]; exercises: Exercise[]; year: number; month: number;
+  sessions: WorkoutSession[]; sets: SetLog[]; exercises: Exercise[]; year: number;
+  /** 0 = janeiro. Sem o mês, soma o ano inteiro. */
+  month?: number;
   /** Peso do corpo, para flexão e barra fixa contarem nos quilos (só com a permissão de medidas). */
   bodyKg?: number | null;
 }): Rewind {
   const { year, month } = input;
   const finished = input.sessions.filter((s) => s.status === 'finished' && s.deleted_at === null);
   const mine = finished.filter((s) => inMonth(s.started_at, year, month));
-  const prev = new Date(year, month - 1, 1);
+  const isYear = month === undefined;
+  const prev = isYear ? null : new Date(year, month - 1, 1);
   const ids = new Set(mine.map((s) => s.id));
   const sets = input.sets.filter((l) => l.deleted_at === null && ids.has(l.session_id));
   const byId = new Map(input.exercises.map((e) => [e.id, e]));
@@ -79,11 +86,15 @@ export function buildRewind(input: {
   const ranked = (Object.entries(split) as Array<[Focus, number]>).sort((a, b) => b[1] - a[1]);
   const focus = total === 0 ? null : (ranked[0][1] - ranked[1][1]) / total >= 0.1 ? ranked[0][0] : 'balanced' as const;
   const day = top(perDay);
+  const perMonth = new Map<number, number>();
+  if (isYear) for (const s of mine) bump(perMonth, new Date(s.started_at).getMonth());
+  const strongest = top(perMonth);
   const { records, biggestJump } = loadRecords(finished, input.sets, byId, year, month);
   return {
-    year, month,
+    year, month: month ?? 0,
+    period: isYear ? 'year' : 'month',
     workouts: mine.length,
-    previousWorkouts: finished.filter((s) => inMonth(s.started_at, prev.getFullYear(), prev.getMonth())).length,
+    previousWorkouts: finished.filter((s) => (prev ? inMonth(s.started_at, prev.getFullYear(), prev.getMonth()) : inMonth(s.started_at, year - 1))).length,
     minutes: mine.reduce((m, s) => m + (s.ended_at ? Math.round((Date.parse(s.ended_at) - Date.parse(s.started_at)) / 60000) : 0), 0),
     reps: sets.reduce((r, l) => r + l.reps, 0),
     volumeKg: Math.round(volumeKg(sets, (id) => byId.get(id)?.slug, input.bodyKg ?? null)),
@@ -94,12 +105,13 @@ export function buildRewind(input: {
     bestDay: day?.[0] ?? null,
     records,
     biggestJump,
+    ...(isYear ? { bestMonth: strongest ? { month: strongest[0], workouts: strongest[1] } : null } : {}),
   };
 }
 
 /** Percorre os treinos em ordem e compara a maior carga de cada exercício com a melhor até ali. */
 function loadRecords(
-  finished: WorkoutSession[], allSets: SetLog[], byId: Map<string, Exercise>, year: number, month: number,
+  finished: WorkoutSession[], allSets: SetLog[], byId: Map<string, Exercise>, year: number, month?: number,
 ): Pick<Rewind, 'records' | 'biggestJump'> {
   const bySession = new Map<string, Map<string, number>>();
   for (const l of allSets) {
@@ -148,3 +160,19 @@ export async function loadRewind(now = new Date()): Promise<Rewind & { closed: b
   const [sessions, sets, exercises, ctx] = await Promise.all([db.workout_sessions.toArray(), db.set_logs.toArray(), db.exercises.toArray(), volumeContext()]);
   return { ...buildRewind({ sessions, sets, exercises, year, month, bodyKg: ctx.bodyKg }), closed };
 }
+
+/** Rewind do ano: de 15 de dezembro (o ano até agora) até a primeira semana de janeiro (o ano que fechou). */
+export function rewindYear(now: Date): { year: number; closed: boolean } | null {
+  if (now.getMonth() === 11 && now.getDate() >= 15) return { year: now.getFullYear(), closed: false };
+  if (now.getMonth() === 0 && now.getDate() <= 7) return { year: now.getFullYear() - 1, closed: true };
+  return null;
+}
+
+export async function loadYearRewind(now = new Date()): Promise<Rewind & { closed: boolean }> {
+  const { year, closed } = rewindYear(now) ?? { year: now.getFullYear(), closed: false };
+  const [sessions, sets, exercises, ctx] = await Promise.all([db.workout_sessions.toArray(), db.set_logs.toArray(), db.exercises.toArray(), volumeContext()]);
+  return { ...buildRewind({ sessions, sets, exercises, year, bodyKg: ctx.bodyKg }), closed };
+}
+
+/** Para o card da HOME: o ano só aparece na janela de 15/12 a 7/1. */
+export const openYearRewind = async (now = new Date()) => (rewindYear(now) ? loadYearRewind(now) : null);
