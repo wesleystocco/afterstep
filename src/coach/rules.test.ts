@@ -1,4 +1,4 @@
-import { explain, INCREMENT_KG, suggestNext, type PerfSet, type Target } from './rules';
+import { explain, formatSuggestion, INCREMENT_KG, stepFor, suggestNext, type PerfSet, type Target } from './rules';
 
 const target: Target = { sets: 4, repsMin: 8, repsMax: 10 };
 const s = (load: number, reps: number, rir: number | null): PerfSet => ({ load, reps, rir });
@@ -84,5 +84,57 @@ describe('suggestNext: reduce', () => {
   it('explains why and asks for technique', () => {
     const sug = suggestNext(short, target, { previous: short })!;
     expect(explain(sug, short)).toBe('Nas duas últimas vezes ficou abaixo de 8 repetições. Baixe para 55 kg e capriche na técnica.');
+  });
+});
+
+describe('stepFor', () => {
+  it('uses 2.5 kg for bars, machines, cables and unknown equipment', () => {
+    for (const e of ['Barra', 'Máquina', 'Cabo', null, 'Outro']) expect(stepFor(e)).toBe(2.5);
+  });
+  it('uses 1 kg for dumbbells and no load for bodyweight', () => {
+    expect(stepFor('Halteres')).toBe(1);
+    expect(stepFor('Halter')).toBe(1);
+    expect(stepFor('Peso do corpo')).toBe(0);
+  });
+});
+
+describe('suggestNext by equipment', () => {
+  const top = [s(12, 10, 2), s(12, 10, 2), s(12, 10, 2), s(12, 10, 2)];
+  it('adds 1 kg on dumbbells', () => {
+    expect(suggestNext(top, target, { equipment: 'Halteres' })).toEqual({ load: 13, reps: 8, reason: 'progress' });
+  });
+  it('lowers dumbbells by about 10% in 1 kg steps', () => {
+    const short = [s(20, 6, 0)];
+    expect(suggestNext(short, target, { previous: short, equipment: 'Halteres' })?.load).toBe(18);
+  });
+
+  describe('bodyweight', () => {
+    const bw = { equipment: 'Peso do corpo' };
+    it('adds one rep when every set reached the minimum with reserve', () => {
+      expect(suggestNext([s(0, 10, 2), s(0, 9, 3)], target, bw)).toEqual({ load: 0, reps: 10, reason: 'progress' });
+    });
+    it('stops adding reps at the top plus 4 and asks for a harder version', () => {
+      expect(suggestNext([s(0, 13, 2), s(0, 13, 2)], target, bw)).toEqual({ load: 0, reps: 14, reason: 'progress' });
+      expect(suggestNext([s(0, 14, 2), s(0, 15, 2)], target, bw)).toEqual({ load: 0, reps: 14, reason: 'harder' });
+    });
+    it('keeps the reps when there was no reserve', () => {
+      expect(suggestNext([s(0, 9, 0), s(0, 8, 1)], target, bw)).toEqual({ load: 0, reps: 9, reason: 'keep' });
+    });
+  });
+});
+
+describe('explain without load', () => {
+  it('talks about reps only', () => {
+    const last = [s(0, 10, 2), s(0, 9, 3)];
+    expect(explain(suggestNext(last, target, { equipment: 'Peso do corpo' })!, last)).toBe('Você fez 9 repetições com 2 de sobra. Que tal 10 na próxima?');
+    expect(explain({ load: 0, reps: 9, reason: 'keep' }, last)).toBe('Busque 9 repetições.');
+    expect(explain({ load: 0, reps: 14, reason: 'harder' }, [s(0, 15, 2)])).toBe('Você já faz 15 repetições com folga. Hora de uma versão mais difícil.');
+  });
+});
+
+describe('formatSuggestion', () => {
+  it('shows load and reps, or only reps without load', () => {
+    expect(formatSuggestion({ load: 62.5, reps: 8, reason: 'progress' })).toBe('62,5 kg × 8');
+    expect(formatSuggestion({ load: 0, reps: 11, reason: 'progress' })).toBe('11 repetições');
   });
 });

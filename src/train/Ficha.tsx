@@ -2,8 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
+import { formatSuggestion } from '../coach/rules';
 import { suggestionFor } from '../coach/suggest';
-import { formatKg } from '../lib/format';
 import { getActiveSession, startSession } from '../session/session';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
@@ -12,7 +12,7 @@ import { Screen } from '../ui/Screen';
 import { deleteRoutine, estimateMinutes, getRoutineWithExercises, totalSets } from './routines';
 import './train.css';
 
-const HINT_LABEL: Partial<Record<string, string>> = { readiness: ' · manter ', reduce: ' · baixar para ' };
+const HINT_LABEL: Partial<Record<string, string>> = { readiness: ' · manter ', reduce: ' · baixar para ', harder: ' · versão mais difícil, já faz ' };
 
 export function Ficha() {
   const { id = '' } = useParams();
@@ -25,7 +25,7 @@ export function Ficha() {
     const flags = readinessFlags(await activeCheckIn());
     for (const i of data?.items ?? []) {
       const { suggestion: sug } = await suggestionFor(i, flags);
-      if (sug) map[i.id] = `${HINT_LABEL[sug.reason] ?? ' · sugestão '}${formatKg(sug.load)}`;
+      if (sug) map[i.id] = `${HINT_LABEL[sug.reason] ?? ' · sugestão '}${formatSuggestion(sug)}`;
     }
     return map;
   }, [data], {} as Record<string, string>);

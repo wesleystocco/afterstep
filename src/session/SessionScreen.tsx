@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
-import { startValues } from '../coach/rules';
+import { formatSuggestion, startValues, type Suggestion } from '../coach/rules';
 import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
 import { formatDuration } from '../lib/format';
@@ -15,6 +15,13 @@ import { useSessionView } from './useSessionView';
 import './session.css';
 
 const RIR = [0, 1, 2, 3, 4];
+
+function suggestionLabel(s: Suggestion): string {
+  if (s.reason === 'readiness') return `Check-in de hoje: manter ${formatSuggestion(s)}`;
+  if (s.reason === 'reduce') return `Baixar para ${formatSuggestion(s)}`;
+  if (s.reason === 'harder') return `${formatSuggestion(s)} com folga: hora de uma versão mais difícil`;
+  return `Sugestão ${formatSuggestion(s)}`;
+}
 
 export function SessionScreen() {
   const { id = '' } = useParams();
@@ -58,7 +65,7 @@ export function SessionScreen() {
       const reps = last?.reps ?? start?.reps ?? item.reps_min;
       setLoadText(load === undefined ? '' : String(load).replace('.', ','));
       setRepsText(String(reps));
-      setSuggestion(sug ? (sug.reason === 'readiness' ? `Check-in de hoje: manter ${String(sug.load).replace('.', ',')} × ${sug.reps}` : `${sug.reason === 'reduce' ? 'Baixar para' : 'Sugestão'} ${String(sug.load).replace('.', ',')} × ${sug.reps}`) : null);
+      setSuggestion(sug ? suggestionLabel(sug) : null);
       setRir(null);
       setProblem(null);
     })();

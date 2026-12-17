@@ -38,3 +38,12 @@ describe('suggestionFor', () => {
     expect((await suggestionFor(item, ['sono ruim'])).suggestion?.reason).toBe('readiness');
   });
 });
+
+describe('suggestionFor by equipment', () => {
+  it('uses the exercise equipment for the step', async () => {
+    await db.exercises.update('x1', { equipment: 'Halteres' });
+    item = (await getRoutineWithExercises(routineId))!.items[0];
+    await session('2026-01-01', [['20', '10', 2], ['20', '10', 2]]);
+    expect((await suggestionFor(item, [])).suggestion).toEqual({ load: 21, reps: 8, reason: 'progress' });
+  });
+});

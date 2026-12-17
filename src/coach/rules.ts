@@ -2,7 +2,7 @@ import { formatKg } from '../lib/format';
 
 export interface PerfSet { load: number; reps: number; rir: number | null }
 export interface Target { sets: number; repsMin: number; repsMax: number }
-export interface Suggestion { load: number; reps: number; reason: 'progress' | 'keep' | 'readiness' | 'reduce'; flags?: string[] }
+export interface Suggestion { load: number; reps: number; reason: 'progress' | 'keep' | 'readiness' | 'reduce' | 'harder'; flags?: string[] }
 
 /** Provisional value, not reviewed by a fitness professional yet. */
 export const INCREMENT_KG = 2.5;
@@ -12,6 +12,8 @@ const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.m
 export interface SuggestContext {
   /** A vez anterior à última, para saber se a dificuldade se repetiu. */
   previous?: PerfSet[] | null;
+  /** Equipamento do exercício, para o tamanho do passo (ver `stepFor`). */
+  equipment?: string | null;
 }
 
 /** Alguma série ficou abaixo do mínimo sem nada de sobra (RIR 0 ou não anotado). */
@@ -25,18 +27,41 @@ export function reducedLoad(load: number, step = INCREMENT_KG): number {
   return Math.max(0, near < load ? near : load - step);
 }
 
+/** Quanto a carga sobe ou desce de uma vez. Peso do corpo devolve 0: lá se progride em repetições. Valores provisórios. */
+export function stepFor(equipment: string | null | undefined): number {
+  const e = (equipment ?? '').toLowerCase();
+  if (e.startsWith('peso do corpo')) return 0;
+  if (e.startsWith('halter')) return 1;
+  return INCREMENT_KG;
+}
+
+/** Até quantas repetições acima do topo da faixa o peso do corpo vai antes de pedir uma versão mais difícil. */
+export const BODYWEIGHT_EXTRA_REPS = 4;
+
+const hasReserve = (s: PerfSet): boolean => s.rir === null || s.rir >= 2;
+
 export function suggestNext(last: PerfSet[] | null, target: Target, ctx: SuggestContext = {}): Suggestion | null {
   if (!last || last.length === 0) return null;
   const load = last[last.length - 1].load;
-  if (load > 0 && struggled(last, target) && struggled(ctx.previous, target)) {
-    return { load: reducedLoad(load), reps: target.repsMin, reason: 'reduce' };
-  }
-  const ready =
-    last.length >= target.sets &&
-    last.every((s) => s.reps >= target.repsMax && (s.rir === null || s.rir >= 2));
-  if (ready) return { load: load + INCREMENT_KG, reps: target.repsMin, reason: 'progress' };
+  const step = stepFor(ctx.equipment);
   const minReps = Math.min(...last.map((s) => s.reps));
+  if (step === 0) {
+    const cap = target.repsMax + BODYWEIGHT_EXTRA_REPS;
+    if (minReps >= cap && last.every(hasReserve)) return { load, reps: cap, reason: 'harder' };
+    if (minReps >= target.repsMin && last.every(hasReserve)) return { load, reps: Math.min(minReps + 1, cap), reason: 'progress' };
+    return { load, reps: clamp(minReps + 1, target.repsMin, cap), reason: 'keep' };
+  }
+  if (load > 0 && struggled(last, target) && struggled(ctx.previous, target)) {
+    return { load: reducedLoad(load, step), reps: target.repsMin, reason: 'reduce' };
+  }
+  const ready = last.length >= target.sets && last.every((s) => s.reps >= target.repsMax && hasReserve(s));
+  if (ready) return { load: load + step, reps: target.repsMin, reason: 'progress' };
   return { load, reps: clamp(minReps + 1, target.repsMin, target.repsMax), reason: 'keep' };
+}
+
+/** "62,5 kg × 8", ou só "11 repetições" quando não há carga. */
+export function formatSuggestion(s: Suggestion): string {
+  return s.load > 0 ? `${formatKg(s.load)} × ${s.reps}` : `${s.reps} repetições`;
 }
 
 export function explain(s: Suggestion, last: PerfSet[]): string {
@@ -46,10 +71,13 @@ export function explain(s: Suggestion, last: PerfSet[]): string {
   if (s.reason === 'reduce') {
     return `Nas duas últimas vezes ficou abaixo de ${s.reps} repetições. Baixe para ${formatKg(s.load)} e capriche na técnica.`;
   }
-  if (s.reason === 'keep') return `Mantenha ${formatKg(s.load)} e busque ${s.reps} repetições.`;
+  if (s.reason === 'keep') return s.load > 0 ? `Mantenha ${formatKg(s.load)} e busque ${s.reps} repetições.` : `Busque ${s.reps} repetições.`;
+  const minReps = Math.min(...last.map((x) => x.reps));
+  if (s.reason === 'harder') return `Você já faz ${minReps} repetições com folga. Hora de uma versão mais difícil.`;
   const final = last[last.length - 1];
   const known = last.map((x) => x.rir).filter((r): r is number => r !== null);
   const reserve = known.length > 0 ? ` com ${Math.min(...known)} de sobra` : '';
+  if (s.load === final.load) return `Você fez ${minReps} repetições${reserve}. Que tal ${s.reps} na próxima?`;
   return `Você fez ${formatKg(final.load)} × ${final.reps}${reserve}. Que tal subir para ${formatKg(s.load)} × ${s.reps}?`;
 }
 

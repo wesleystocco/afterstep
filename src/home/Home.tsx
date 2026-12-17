@@ -169,7 +169,9 @@ export function Home() {
             <span className="badge">regras</span>
           </div>
           <span className="home__coach-ex">{coach.exerciseName}</span>
-          <h2 className="home__coach-load">{String(coach.suggestion.load).replace('.', ',')} <small>kg</small> × {coach.suggestion.reps}</h2>
+          <h2 className="home__coach-load">{coach.suggestion.load > 0
+            ? <>{String(coach.suggestion.load).replace('.', ',')} <small>kg</small> × {coach.suggestion.reps}</>
+            : <>{coach.suggestion.reps} <small>repetições</small></>}</h2>
           <p className="form-note">{coach.text}</p>
           <div className="home__row">
             <Button disabled={accepted} onClick={async () => {
