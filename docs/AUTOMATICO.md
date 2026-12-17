@@ -48,6 +48,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Vibração no treino (só Android; iPhone não tem):** vibra curto ao salvar a série e de novo quando o descanso acaba, para avisar com o celular no bolso. Pular o descanso não vibra.
 - **Tela acesa durante o treino:** a tela de treino pede ao navegador para não apagar a tela (gasta um pouco mais de bateria só enquanto ela está aberta). Se preferir que apague normalmente, é só vetar.
 - **Recorde na hora:** quando a série bate o melhor que você já fez no exercício (mais carga, ou mais repetições com a mesma carga), aparece uma faixa laranja "Novo recorde: 70 kg × 9" com faíscas, que some em 4,5 s. Comemora uma vez por treino; na primeira vez no exercício não conta (mesma regra do resumo).
+- **Dica que acompanha a série:** depois de uma série que chega na meta do dia, a dica do Coach troca "Sugestão 67,5 kg × 9" por "Meta de hoje batida: 67,5 kg × 9" (com um visto). Antes ela repetia o alvo mesmo depois de você passar dele.
 
 ## Registro
 
@@ -64,3 +65,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 06h: vibração ao salvar série e no fim do descanso.
 - 17/12/2026 06h: tela acesa durante o treino.
 - 17/12/2026 06h: recorde comemorado na hora da série.
+- 17/12/2026 06h: dica do Coach reconhece meta batida dentro do treino.

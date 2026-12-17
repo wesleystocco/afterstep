@@ -215,3 +215,22 @@ describe('Sessão: recorde na hora', () => {
     expect(screen.queryByText(/Novo recorde/)).toBeNull();
   });
 });
+
+describe('Sessão: dica acompanha a série', () => {
+  it('says the target is met once a set reaches it', async () => {
+    let id = await plan();
+    for (const day of ['2026-01-01', '2026-01-03']) {
+      for (let k = 0; k < 2; k++) await logSet({ sessionId: id, exerciseId: 'e1', setIndex: k, loadText: '60', repsText: '6', rir: 0 });
+      await finishSession(id, null);
+      await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
+      id = await startSession('r1');
+    }
+    at(`/sessao/${id}`);
+    await screen.findByText(/Baixar para 55 kg × 8/);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Carga (kg)' }), { target: { value: '55' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Repetições' }), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir série' }));
+    const tip = await screen.findByText(/Meta de hoje batida: 55 kg × 8/);
+    expect(tip.closest('.session__tip')!.getAttribute('data-reason')).toBe('met');
+  });
+});

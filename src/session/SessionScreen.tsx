@@ -39,7 +39,7 @@ export function SessionScreen() {
   const [problem, setProblem] = useState<'load' | 'reps' | 'save' | null>(null);
   const [record, setRecord] = useState<string | null>(null);
   const recordRef = useRef<HTMLParagraphElement>(null);
-  const [suggestion, setSuggestion] = useState<{ text: string; reason: Suggestion['reason'] } | null>(null);
+  const [suggestion, setSuggestion] = useState<{ text: string; reason: Suggestion['reason'] | 'met' } | null>(null);
 
   useWakeLock();
 
@@ -88,7 +88,9 @@ export function SessionScreen() {
       const reps = last?.reps ?? start?.reps ?? item.reps_min;
       setLoadText(load === undefined ? '' : String(load).replace('.', ','));
       setRepsText(String(reps));
-      setSuggestion(sug ? { text: suggestionLabel(sug), reason: sug.reason } : null);
+      // A dica acompanha o treino: se a última série já chegou na meta, diz que foi batida em vez de repetir o alvo.
+      const met = sug && last && last.load_kg >= sug.load && last.reps >= sug.reps;
+      setSuggestion(sug ? (met ? { text: `Meta de hoje batida: ${formatSuggestion(sug)}`, reason: 'met' } : { text: suggestionLabel(sug), reason: sug.reason }) : null);
       setRir(null);
       setProblem(null);
     })();
@@ -185,7 +187,7 @@ export function SessionScreen() {
                 onClick={() => setRir(rir === n ? null : n)}>{n === 4 ? '4+' : n}</button>
             ))}
           </div>
-          {suggestion && <p className="session__tip" data-reason={suggestion.reason}><Icon name="sparkle" size={16} />{suggestion.text} <span className="badge">regras</span></p>}
+          {suggestion && <p className="session__tip" data-reason={suggestion.reason}><Icon name={suggestion.reason === 'met' ? 'check' : 'sparkle'} size={16} />{suggestion.text} <span className="badge">regras</span></p>}
           {problem === 'load' && <p className="form-error" role="alert">Informe a carga em kg (use 0 para peso do corpo).</p>}
           {problem === 'reps' && <p className="form-error" role="alert">Informe as repetições (número inteiro, no mínimo 1).</p>}
 
