@@ -1,11 +1,11 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { resetLocalData, setMeta } from '../db/local';
 import type { MyGym } from './gym';
 import { GymScreen, GymCheckin } from './GymScreen';
 
 const api = vi.hoisted(() => ({
-  joinGym: vi.fn(), leaveGym: vi.fn(), setSharing: vi.fn(), checkIn: vi.fn(),
+  joinGym: vi.fn(), leaveGym: vi.fn(), setSharing: vi.fn(), checkIn: vi.fn(), gymCoaches: vi.fn(), myCoachToday: vi.fn(),
 }));
 vi.mock('./api', () => api);
 
@@ -25,6 +25,8 @@ const at = (path: string) => render(
 beforeEach(async () => {
   await resetLocalData();
   Object.values(api).forEach((f) => f.mockReset());
+  api.gymCoaches.mockResolvedValue({ ok: true, data: [] });
+  api.myCoachToday.mockResolvedValue({ ok: true, data: null });
 });
 
 describe('GymScreen without a gym', () => {
@@ -86,5 +88,41 @@ describe('GymCheckin (QR da recepção)', () => {
     at('/academia/checkin/AB12CD34');
     await waitFor(() => expect(api.checkIn).toHaveBeenCalledWith('AB12CD34'));
     expect(await screen.findByText(/Check-in feito às/)).toBeTruthy();
+  });
+});
+
+describe('GymScreen: professores', () => {
+  const ana = { user_id: 'c1', name: 'Ana Prado', avatar: 'data:image/webp;base64,AAAA', bio: 'Hipertrofia e mobilidade', cref: '012345-G/SP' };
+  const beto = { user_id: 'c2', name: 'Beto Reis', avatar: null, bio: null, cref: null };
+
+  it('shows the student who attends them today, with photo, introduction and CREF', async () => {
+    await setMeta('gym', gym);
+    api.myCoachToday.mockResolvedValue({ ok: true, data: ana });
+    api.gymCoaches.mockResolvedValue({ ok: true, data: [ana, beto] });
+    at('/academia');
+    const today = await screen.findByRole('region', { name: 'Seu professor hoje' });
+    expect(within(today).getByText('Ana Prado')).toBeTruthy();
+    expect(within(today).getByText('Hipertrofia e mobilidade')).toBeTruthy();
+    expect(within(today).getByText('CREF 012345-G/SP')).toBeTruthy();
+    expect(within(today).getByRole('img', { name: 'Foto de Ana Prado' })).toBeTruthy();
+    const team = screen.getByRole('list', { name: 'Professores da academia' });
+    expect(within(team).getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('says when nobody attends the student yet today', async () => {
+    await setMeta('gym', gym);
+    api.gymCoaches.mockResolvedValue({ ok: true, data: [beto] });
+    at('/academia');
+    const today = await screen.findByRole('region', { name: 'Seu professor hoje' });
+    expect(within(today).getByText(/Nenhum professor te atendeu hoje ainda/)).toBeTruthy();
+  });
+
+  it('a coach does not see the "your coach today" card, only the team', async () => {
+    await setMeta('gym', { ...gym, role: 'coach' });
+    api.gymCoaches.mockResolvedValue({ ok: true, data: [ana, beto] });
+    at('/academia');
+    expect(await screen.findByRole('list', { name: 'Professores da academia' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Seu professor hoje' })).toBeNull();
+    expect(api.myCoachToday).not.toHaveBeenCalled();
   });
 });

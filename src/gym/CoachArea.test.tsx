@@ -1,10 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { db, resetLocalData, setMeta } from '../db/local';
 import type { MyGym } from './gym';
 import { CoachArea } from './CoachArea';
 
-const api = vi.hoisted(() => ({ coachStudents: vi.fn(), studentWorkouts: vi.fn(), sendRoutine: vi.fn() }));
+const api = vi.hoisted(() => ({
+  coachStudents: vi.fn(), studentWorkouts: vi.fn(), sendRoutine: vi.fn(), claimStudent: vi.fn(), releaseStudent: vi.fn(),
+  gymInvites: vi.fn(), createInvite: vi.fn(), revokeInvite: vi.fn(),
+}));
 vi.mock('./api', () => api);
 
 const coach: MyGym = {
@@ -49,7 +52,7 @@ describe('CoachArea', () => {
     await db.routines.bulkPut([routine('r1', 'Superior A', 0), routine('r2', 'Rascunho', 1)]);
     api.sendRoutine.mockResolvedValue({ ok: true, data: 'new' });
     at();
-    fireEvent.click(await screen.findByRole('button', { name: /Bia/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Bia/ }));
     expect(await screen.findByText(/Treino A/)).toBeTruthy();
     expect(screen.getByText(/15 séries/)).toBeTruthy();
     const pick = (await screen.findByLabelText('Ficha para enviar')) as HTMLSelectElement;
@@ -64,5 +67,62 @@ describe('CoachArea', () => {
     api.coachStudents.mockResolvedValue({ ok: true, data: [] });
     at();
     expect(await screen.findByText(/Compartilhar meus treinos com professores/)).toBeTruthy();
+  });
+
+  it('claims a free student for today, shows who has the others, and releases', async () => {
+    await setMeta('gym', coach);
+    api.coachStudents.mockResolvedValue({ ok: true, data: [
+      { user_id: 's1', name: 'Bia', last_workout_at: null, workouts_30d: 2, avatar: null, coach_today: null, mine_today: false },
+      { user_id: 's2', name: 'Caio', last_workout_at: null, workouts_30d: 4, avatar: null, coach_today: 'Ana', mine_today: false },
+    ] });
+    api.claimStudent.mockResolvedValue({ ok: true, data: undefined });
+    at();
+    const list = await screen.findByRole('list', { name: 'Alunos' });
+    const caio = within(list).getByText('Caio').closest('li')!;
+    expect(within(caio).getByText('Com Ana hoje')).toBeTruthy();
+    expect(within(caio).queryByRole('button', { name: /Atender/ })).toBeNull();
+    fireEvent.click(within(list).getByRole('button', { name: 'Atender Bia hoje' }));
+    await waitFor(() => expect(api.claimStudent).toHaveBeenCalledWith('s1'));
+    await waitFor(() => expect(api.coachStudents).toHaveBeenCalledTimes(2));
+  });
+
+  it('puts the students it already attends today at the top, with a release button', async () => {
+    await setMeta('gym', coach);
+    api.coachStudents.mockResolvedValue({ ok: true, data: [
+      { user_id: 's1', name: 'Bia', last_workout_at: null, workouts_30d: 2, avatar: null, coach_today: null, mine_today: false },
+      { user_id: 's3', name: 'Duda', last_workout_at: null, workouts_30d: 1, avatar: 'data:image/webp;base64,AAAA', coach_today: 'Você', mine_today: true },
+    ] });
+    api.releaseStudent.mockResolvedValue({ ok: true, data: undefined });
+    at();
+    const today = await screen.findByRole('list', { name: 'Atendendo hoje' });
+    expect(within(today).getByText('Duda')).toBeTruthy();
+    expect(within(today).getByRole('img', { name: 'Foto de Duda' })).toBeTruthy();
+    fireEvent.click(within(today).getByRole('button', { name: 'Liberar Duda' }));
+    await waitFor(() => expect(api.releaseStudent).toHaveBeenCalledWith('s3'));
+  });
+
+  it('does not offer to send a sheet to a student another coach attends today', async () => {
+    await setMeta('gym', coach);
+    await db.routines.bulkPut([routine('r1', 'Superior A', 0)]);
+    api.coachStudents.mockResolvedValue({ ok: true, data: [
+      { user_id: 's2', name: 'Caio', last_workout_at: null, workouts_30d: 4, avatar: null, coach_today: 'Ana', mine_today: false },
+    ] });
+    at();
+    fireEvent.click(await screen.findByRole('button', { name: /Caio/ }));
+    expect(await screen.findByText(/Ana está atendendo Caio hoje/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Enviar ficha para Caio' })).toBeNull();
+  });
+
+  it('invites students only (never coaches)', async () => {
+    await setMeta('gym', coach);
+    api.gymInvites.mockResolvedValue({ ok: true, data: [] });
+    api.createInvite.mockResolvedValue({ ok: true, data: 'ALUNO777' });
+    at();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Convidar alunos' }));
+    expect(await screen.findByRole('button', { name: 'Criar convite' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Professor' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: '10 pessoas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Criar convite' }));
+    await waitFor(() => expect(api.createInvite).toHaveBeenCalledWith('student', 10));
   });
 });

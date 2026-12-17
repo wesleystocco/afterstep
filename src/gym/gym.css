@@ -34,3 +34,19 @@
 .gym-privacy p { margin: 0; }
 .gym-privacy svg { vertical-align: -3px; color: var(--lime); }
 .gym-privacy strong { color: var(--chalk); }
+
+/* Professores: quem atende hoje e a equipe */
+.gym-section__title { margin: 4px 0 10px; font-family: var(--font-display); font-size: 17px; color: var(--chalk); }
+.coach-today__card { display: flex; align-items: center; gap: 16px; padding: 16px;
+  background: radial-gradient(120% 120% at 0% 0%, rgba(var(--lime-rgb), 0.16), transparent 60%), var(--surface-glass); }
+.coach-today__card .avatar { box-shadow: 0 0 0 3px rgba(var(--lime-rgb), 0.5); }
+.coach-today__text { display: grid; gap: 4px; min-width: 0; }
+.coach-today__text strong { font-family: var(--font-display); font-size: 18px; color: var(--chalk); }
+.coach-today__cref { font-size: 12px; color: var(--lime); letter-spacing: 0.02em; }
+.coach-today__none { margin: 0; padding: 14px 16px; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, 0.14); }
+.coach-team__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.coach-team__item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.07); }
+.coach-team__text { display: grid; gap: 2px; min-width: 0; }
+.coach-team__text strong { font-size: 15px; color: var(--chalk); }
+.coach-team__text small { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

@@ -10,6 +10,7 @@ import { Icon } from '../ui/icons';
 import { checkIn, joinGym, leaveGym, setSharing } from './api';
 import { cachedGym, ROLE_LABEL, type MyGym } from './gym';
 import { GymMark } from './GymMark';
+import { CoachTeam } from './CoachTeam';
 import './gym.css';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -33,9 +34,10 @@ function JoinForm({ initialCode = '' }: { initialCode?: string }) {
       <GlassCard className="gym-join__card">
         <span className="gym-join__icon" aria-hidden="true"><Icon name="gym" size={26} weight="duotone" /></span>
         <h2>Treina em uma academia parceira?</h2>
-        <p className="form-note">Peça o código na recepção. Com ele, o app ganha a cor e o nome da sua academia, você faz check-in pelo QR e pode receber fichas dos professores.</p>
+        <p className="form-note">Peça o código na recepção ou ao seu professor. Com ele, o app ganha a cor e o nome da sua academia, você faz check-in pelo QR e pode receber fichas dos professores.</p>
         <Field id="gym-code" label="Código da academia" value={code} autoCapitalize="characters" autoComplete="off"
           onChange={(e) => setCode(e.target.value)} placeholder="Ex.: AB12CD34" />
+        <p className="form-note">Recebeu um convite de dono ou de professor? Use o mesmo campo: o papel vem do convite.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
         <Button type="submit" disabled={busy || !code.trim()}>{busy ? 'Entrando…' : 'Entrar na academia'}</Button>
       </GlassCard>
@@ -91,11 +93,13 @@ function MemberView({ gym }: { gym: MyGym }) {
       {(gym.role === 'owner' || gym.role === 'coach') && (
         <nav className="gym-links" aria-label="Áreas da academia">
           {gym.role === 'owner' && (
-            <Link to="/academia/painel" className="gym-link"><Icon name="chart" size={22} weight="duotone" /><span><strong>Painel da academia</strong><small>Alunos, frequência, marca e QR da recepção</small></span><Icon name="chevron-right" size={18} /></Link>
+            <Link to="/academia/painel" className="gym-link"><Icon name="chart" size={22} weight="duotone" /><span><strong>Painel da academia</strong><small>Membros, convites, marca e QR da recepção</small></span><Icon name="chevron-right" size={18} /></Link>
           )}
-          {gym.role === 'coach' && <Link to="/academia/professor" className="gym-link"><Icon name="teacher" size={22} weight="duotone" /><span><strong>Área do professor</strong><small>Alunos que compartilham treinos e envio de fichas</small></span><Icon name="chevron-right" size={18} /></Link>}
+          {gym.role === 'coach' && <Link to="/academia/professor" className="gym-link"><Icon name="teacher" size={22} weight="duotone" /><span><strong>Área do professor</strong><small>Seus alunos de hoje, fichas e convites</small></span><Icon name="chevron-right" size={18} /></Link>}
         </nav>
       )}
+
+      <CoachTeam gym={gym} />
 
       {gym.role !== 'owner' && (
         <GlassCard className="gym-share">
