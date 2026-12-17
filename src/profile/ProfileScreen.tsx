@@ -15,16 +15,12 @@ import pkg from '../../package.json';
 import { getProfile, saveProfile } from './profile';
 import { GOAL_OPTIONS } from './goals';
 import { PreferencesForm } from './PreferencesForm';
+import { PhotoEditor } from './PhotoEditor';
+import { CoachProfileCard } from './CoachProfileCard';
 import { db, getMeta, setMeta } from '../db/local';
 import { REST_SOUND_KEY } from '../fx/beep';
 import { Toggle } from '../ui/Toggle';
 import { formatVolume } from '../lib/format';
-
-const initials = (name: string | null | undefined, email: string | null | undefined): string => {
-  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length) return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
-  return (email ?? '?')[0].toUpperCase();
-};
 
 async function loadStats() {
   const finished = (await db.workout_sessions.where('status').equals('finished').toArray()).filter((s) => s.deleted_at === null);
@@ -74,7 +70,7 @@ export function ProfileScreen() {
   return (
     <Screen className="profile">
       <header className="profile__hero">
-        <span className="profile__avatar" aria-hidden="true">{initials(profile?.display_name, email)}</span>
+        <PhotoEditor name={profile?.display_name} email={email} />
         <h1 className="screen__title">{profile?.display_name || 'Perfil'}</h1>
         <p className="form-note">{email}</p>
       </header>
@@ -106,6 +102,8 @@ export function ProfileScreen() {
         <PreferencesForm goal={profile?.goal ?? null} value={profile?.preferences ?? {}} onChange={(preferences) => update({ preferences })} />
         {saved && <p className="form-note" role="status">Salvo</p>}
       </GlassCard>
+
+      {gym?.role === 'coach' && <CoachProfileCard />}
 
       <GlassCard className="profile__device">
         <div className="prefs__impact">

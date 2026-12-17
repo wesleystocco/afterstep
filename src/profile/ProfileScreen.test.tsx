@@ -4,6 +4,9 @@ import { getMeta, resetLocalData, setMeta } from '../db/local';
 import { defaultConsent, getProfile, saveProfile } from './profile';
 import { ProfileScreen } from './ProfileScreen';
 
+const card = vi.hoisted(() => ({ imageToDataUrl: vi.fn(), saveCard: vi.fn() }));
+vi.mock('./card', async (orig) => ({ ...(await orig<typeof import('./card')>()), imageToDataUrl: card.imageToDataUrl, saveCard: card.saveCard }));
+
 beforeEach(async () => {
   await resetLocalData();
   await setMeta('user_id', 'u1');
@@ -63,4 +66,41 @@ it('turns the rest-end sound on for this device only', async () => {
   fireEvent.click(sw);
   await vi.waitFor(async () => expect(await getMeta('rest_sound')).toBe(true));
   await vi.waitFor(() => expect(screen.getByRole('switch', { name: 'Som no fim do descanso' }).getAttribute('aria-checked')).toBe('true'));
+});
+
+describe('foto e perfil do professor', () => {
+  beforeEach(() => {
+    card.imageToDataUrl.mockReset().mockResolvedValue('data:image/webp;base64,FOTO');
+    card.saveCard.mockReset().mockImplementation(async (p) => {
+      const next = { avatar: null, bio: null, cref: null, ...p, ...(p.avatar === '' ? { avatar: null } : {}) };
+      await setMeta('card', next);
+      return { ok: true, data: next };
+    });
+  });
+
+  it('shrinks the chosen photo on the device, sends it and shows it in place of the initials', async () => {
+    render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+    const input = await screen.findByLabelText('Escolher foto de perfil');
+    fireEvent.change(input, { target: { files: [new File(['x'], 'eu.jpg', { type: 'image/jpeg' })] } });
+    expect(await screen.findByRole('img', { name: 'Sua foto' })).toBeTruthy();
+    expect(card.saveCard).toHaveBeenCalledWith({ avatar: 'data:image/webp;base64,FOTO' });
+    fireEvent.click(screen.getByRole('button', { name: 'Remover foto' }));
+    await screen.findByText('Foto removida');
+    expect(card.saveCard).toHaveBeenLastCalledWith({ avatar: '' });
+  });
+
+  it('a professor edits the introduction and CREF; a student does not see those fields', async () => {
+    const { unmount } = render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+    await screen.findByText('Créditos das fotos');
+    expect(screen.queryByLabelText('Apresentação para os alunos')).toBeNull();
+    unmount();
+    await setMeta('gym', { id: 'g1', name: 'Fit', brand_color: '#b7f34d', logo_url: null, role: 'coach', share_training: false, join_code: 'X', plan: null, seat_limit: null, palette: 'lima' });
+    render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+    const bio = await screen.findByLabelText('Apresentação para os alunos');
+    fireEvent.change(bio, { target: { value: 'Hipertrofia e mobilidade' } });
+    fireEvent.change(screen.getByLabelText('CREF (opcional)'), { target: { value: '012345-G/SP' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil de professor' }));
+    await screen.findByText('Perfil de professor salvo');
+    expect(card.saveCard).toHaveBeenCalledWith({ bio: 'Hipertrofia e mobilidade', cref: '012345-G/SP' });
+  });
 });

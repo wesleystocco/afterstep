@@ -21,7 +21,11 @@ export type ProfilePatch = {
   last_seen_at?: string;
 };
 
-export type RemoteProfile = Partial<Profile> & { role?: 'user' | 'admin'; disabled?: boolean };
+export type RemoteProfile = Partial<Profile> & {
+  role?: 'user' | 'admin'; disabled?: boolean;
+  /** Foto e perfil público (0011); ausentes num servidor sem essas colunas. */
+  avatar?: string | null; bio?: string | null; cref?: string | null;
+};
 
 type Row = Record<string, any>;
 
@@ -133,6 +137,7 @@ async function syncProfile(remote: Remote): Promise<boolean> {
   if (!server) return waiting;
   if (server.role) await setMeta('role', server.role);
   if (typeof server.disabled === 'boolean') await setMeta('disabled', server.disabled);
+  if ('avatar' in server) await setMeta('card', { avatar: server.avatar ?? null, bio: server.bio ?? null, cref: server.cref ?? null });
   const current = server.id ? await db.profile.get(server.id) : undefined;
   if (server.id && (!current || current.dirty === 0)) {
     await db.profile.put({

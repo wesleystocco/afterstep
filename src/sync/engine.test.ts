@@ -398,6 +398,19 @@ describe('water', () => {
     await syncOnce(remote);
     expect((await db.profile.get('u1'))!.water_goal_ml).toBe(3500);
   });
+
+  it('brings photo, bio and CREF from the server to this device', async () => {
+    remote.profile = { id: 'u1', role: 'user', disabled: false, avatar: 'data:image/webp;base64,AAAA', bio: 'Mobilidade', cref: null };
+    await syncOnce(remote);
+    expect(await getMeta('card')).toEqual({ avatar: 'data:image/webp;base64,AAAA', bio: 'Mobilidade', cref: null });
+  });
+
+  it('leaves the photo alone on a server that does not have the column yet', async () => {
+    await setMeta('card', { avatar: 'data:image/webp;base64,BBBB', bio: null, cref: null });
+    remote.profile = { id: 'u1', role: 'user', disabled: false };
+    await syncOnce(remote);
+    expect((await getMeta<{ avatar: string }>('card'))!.avatar).toBe('data:image/webp;base64,BBBB');
+  });
 });
 
 describe('plan and quick body fields on the profile', () => {
