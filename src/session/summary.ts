@@ -8,7 +8,7 @@ export function computeSummary(sets: SetLog[], startedAt: string, endedAt: strin
 
 export interface PR { exerciseId: string; load: number; reps: number }
 
-const better = (a: { load_kg: number; reps: number }, b: { load_kg: number; reps: number }): boolean =>
+export const better = (a: { load_kg: number; reps: number }, b: { load_kg: number; reps: number }): boolean =>
   a.load_kg > b.load_kg || (a.load_kg === b.load_kg && a.reps > b.reps);
 
 export function detectPRs(current: SetLog[], history: SetLog[]): PR[] {

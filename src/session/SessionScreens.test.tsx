@@ -187,3 +187,31 @@ describe('Sessão: tela acesa', () => {
     }
   });
 });
+
+describe('Sessão: recorde na hora', () => {
+  it('celebrates a set that beats the best ever for the exercise', async () => {
+    const old = await plan();
+    await logSet({ sessionId: old, exerciseId: 'e1', setIndex: 0, loadText: '60', repsText: '8', rir: 2 });
+    await finishSession(old, null);
+    const id = await startSession('r1');
+    at(`/sessao/${id}`);
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Carga (kg)' }), { target: { value: '62,5' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Repetições' }), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir série' }));
+    const rec = (await screen.findByText(/Novo recorde/)).closest('[role=status]');
+    expect(rec?.textContent).toContain('62,5 kg × 8');
+  });
+
+  it('stays quiet on an ordinary set', async () => {
+    const old = await plan();
+    await logSet({ sessionId: old, exerciseId: 'e1', setIndex: 0, loadText: '60', repsText: '8', rir: 2 });
+    await finishSession(old, null);
+    const id = await startSession('r1');
+    at(`/sessao/${id}`);
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Carga (kg)' }), { target: { value: '55' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Repetições' }), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir série' }));
+    await screen.findByRole('list', { name: 'Séries feitas' });
+    expect(screen.queryByText(/Novo recorde/)).toBeNull();
+  });
+});

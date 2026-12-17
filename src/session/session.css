@@ -126,3 +126,12 @@
 .finish__discard { justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; background: none;
   color: var(--coral); font-size: 14px; font-weight: 600; border-radius: 999px; transition: background var(--dur); }
 .finish__discard:hover { background: rgba(255, 107, 107, 0.1); }
+
+/* Recorde na hora: faixa laranja com faíscas (burst), some sozinha. */
+.session__record { position: relative; display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px;
+  font-weight: 600; color: var(--chalk); background: linear-gradient(120deg, rgba(255, 156, 85, 0.22), rgba(255, 156, 85, 0.06));
+  border: 1px solid rgba(255, 156, 85, 0.5); box-shadow: 0 0 24px rgba(255, 156, 85, 0.25); animation: record-pop 420ms var(--ease-out); }
+.session__record svg { color: var(--orange); flex: none; }
+.session__record strong { margin-left: auto; font-family: var(--font-poster); font-size: 22px; font-weight: 800; letter-spacing: 0.01em; }
+@keyframes record-pop { from { transform: scale(0.9); opacity: 0; } 60% { transform: scale(1.03); opacity: 1; } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .session__record { animation: none; } }

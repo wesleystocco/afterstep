@@ -3,6 +3,7 @@ import { db, newId, nowIso } from '../db/local';
 import { saveRow, softDelete } from '../db/repo';
 import type { SetLog, WorkoutSession } from '../db/types';
 import { parseLoad } from '../lib/format';
+import { better } from './summary';
 
 type SessionFields = Omit<WorkoutSession, 'user_id' | 'updated_at' | 'dirty' | 'server_seq' | 'deleted_at'>;
 
@@ -55,6 +56,21 @@ export async function logSet(
     set_index: input.setIndex, load_kg: load, reps, rir: input.rir, done_at: nowIso(),
   });
   return { ok: true, log };
+}
+
+/**
+ * A série acabou de bater o melhor que a pessoa já fez neste exercício (mais carga, ou mais repetições com a mesma carga)?
+ * Compara com treinos encerrados e com as séries anteriores deste mesmo treino, para comemorar uma vez só.
+ * Na primeira vez no exercício não há com o que comparar: não é recorde.
+ */
+export async function isNewRecord(log: SetLog): Promise<boolean> {
+  const finished = new Set((await db.workout_sessions.where('status').equals('finished').toArray()).map((s) => s.id));
+  const others = await db.set_logs.where('exercise_id').equals(log.exercise_id)
+    .filter((s) => s.deleted_at === null && s.id !== log.id).toArray();
+  const history = others.filter((s) => s.session_id !== log.session_id && finished.has(s.session_id));
+  if (history.length === 0) return false;
+  const earlier = others.filter((s) => s.session_id === log.session_id && s.done_at <= log.done_at);
+  return [...history, ...earlier].every((s) => better(log, s));
 }
 
 export async function finishSession(id: string, rating: number | null): Promise<void> {

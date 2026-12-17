@@ -47,6 +47,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Abertura mais leve:** as telas (menos entrada, cadastro e HOME) agora carregam sob demanda e são baixadas em segundo plano 1,2 s depois que o app abre. O JavaScript inicial caiu de 290 para 235 KB comprimidos (cerca de 19%). O CSS continua inteiro e idêntico ao de antes (conferi byte a byte), para nenhuma tela perder estilo. Ganho modesto; se notar qualquer tela piscando ao trocar de aba, é este o commit a reverter.
 - **Vibração no treino (só Android; iPhone não tem):** vibra curto ao salvar a série e de novo quando o descanso acaba, para avisar com o celular no bolso. Pular o descanso não vibra.
 - **Tela acesa durante o treino:** a tela de treino pede ao navegador para não apagar a tela (gasta um pouco mais de bateria só enquanto ela está aberta). Se preferir que apague normalmente, é só vetar.
+- **Recorde na hora:** quando a série bate o melhor que você já fez no exercício (mais carga, ou mais repetições com a mesma carga), aparece uma faixa laranja "Novo recorde: 70 kg × 9" com faíscas, que some em 4,5 s. Comemora uma vez por treino; na primeira vez no exercício não conta (mesma regra do resumo).
 
 ## Registro
 
@@ -62,3 +63,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 06h: telas sob demanda com pré-carregamento (JS inicial -19%), CSS idêntico ao anterior.
 - 17/12/2026 06h: vibração ao salvar série e no fim do descanso.
 - 17/12/2026 06h: tela acesa durante o treino.
+- 17/12/2026 06h: recorde comemorado na hora da série.

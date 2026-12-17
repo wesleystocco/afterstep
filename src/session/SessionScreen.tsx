@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { formatSuggestion, startValues, type Suggestion } from '../coach/rules';
 import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
+import { burst } from '../fx/burst';
 import { haptic } from '../fx/haptics';
 import { useWakeLock } from '../fx/wakelock';
 import { formatDuration } from '../lib/format';
@@ -12,7 +13,7 @@ import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
 import { Stepper } from '../ui/Stepper';
 import { Icon } from '../ui/icons';
-import { logSet, nextSlot } from './session';
+import { isNewRecord, logSet, nextSlot } from './session';
 import { useSessionView } from './useSessionView';
 import './session.css';
 
@@ -36,9 +37,20 @@ export function SessionScreen() {
   const [now, setNow] = useState(Date.now());
   const [restEnds, setRestEnds] = useState<number | null>(null);
   const [problem, setProblem] = useState<'load' | 'reps' | 'save' | null>(null);
+  const [record, setRecord] = useState<string | null>(null);
+  const recordRef = useRef<HTMLParagraphElement>(null);
   const [suggestion, setSuggestion] = useState<{ text: string; reason: Suggestion['reason'] } | null>(null);
 
   useWakeLock();
+
+  // Recorde: faíscas uma vez e a faixa some sozinha depois de alguns segundos.
+  useEffect(() => {
+    if (!record) return;
+    const el = recordRef.current;
+    if (el) burst(el, el.offsetWidth / 2, el.offsetHeight / 2, 'var(--orange)', 22);
+    const t = window.setTimeout(() => setRecord(null), 4500);
+    return () => window.clearTimeout(t);
+  }, [record]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -106,6 +118,7 @@ export function SessionScreen() {
       if (!res.ok) return setProblem(res.error);
       setProblem(null);
       haptic('success');
+      setRecord(await isNewRecord(res.log) ? `${String(res.log.load_kg).replace('.', ',')} kg × ${res.log.reps}` : null);
       const t = Date.now();
       setNow(t);
       setRestEnds(t + item.rest_seconds * 1000);
@@ -175,6 +188,12 @@ export function SessionScreen() {
           {suggestion && <p className="session__tip" data-reason={suggestion.reason}><Icon name="sparkle" size={16} />{suggestion.text} <span className="badge">regras</span></p>}
           {problem === 'load' && <p className="form-error" role="alert">Informe a carga em kg (use 0 para peso do corpo).</p>}
           {problem === 'reps' && <p className="form-error" role="alert">Informe as repetições (número inteiro, no mínimo 1).</p>}
+
+          {record && (
+            <p ref={recordRef} className="session__record" role="status">
+              <Icon name="trophy" size={20} weight="duotone" />Novo recorde: <strong>{record}</strong>
+            </p>
+          )}
 
           {rest > 0 && (
             <GlassCard className="glass--violet session__rest" role="timer" aria-label="Descanso">

@@ -1,7 +1,7 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import { createRoutine } from '../train/routines';
 import {
-  discardSession, finishSession, getActiveSession, lastPerformance, logSet, nextSlot, recentPerformances, startSession,
+  discardSession, finishSession, getActiveSession, isNewRecord, lastPerformance, logSet, nextSlot, recentPerformances, startSession,
 } from './session';
 
 const exercise = (id: string) => ({
@@ -154,5 +154,43 @@ describe('nextSlot', () => {
   it('returns null when every planned set is logged', () => {
     const all = [0, 1].flatMap((e) => [0, 1].map((s) => ({ exerciseIndex: e, setIndex: s })));
     expect(nextSlot(plan, all)).toBeNull();
+  });
+});
+
+describe('isNewRecord', () => {
+  async function history(load: string, reps: string) {
+    const old = await startSession(routineId);
+    await log(old, 'x1', 0, load, reps);
+    await finishSession(old, null);
+  }
+  const saved = async (sessionId: string, setIndex: number, load: string, reps: string) => {
+    const r = await log(sessionId, 'x1', setIndex, load, reps);
+    if (!r.ok) throw new Error('not saved');
+    return r.log;
+  };
+
+  it('is a record when the set beats every finished session', async () => {
+    await history('60', '8');
+    const now = await startSession(routineId);
+    expect(await isNewRecord(await saved(now, 0, '62,5', '6'))).toBe(true);
+  });
+
+  it('counts more reps at the same load as a record', async () => {
+    await history('60', '8');
+    const now = await startSession(routineId);
+    expect(await isNewRecord(await saved(now, 0, '60', '9'))).toBe(true);
+    expect(await isNewRecord(await saved(now, 1, '60', '8'))).toBe(false);
+  });
+
+  it('is never a record the first time the exercise is done', async () => {
+    const now = await startSession(routineId);
+    expect(await isNewRecord(await saved(now, 0, '80', '10'))).toBe(false);
+  });
+
+  it('celebrates once per session: repeating the same best set is not a new record', async () => {
+    await history('60', '8');
+    const now = await startSession(routineId);
+    expect(await isNewRecord(await saved(now, 0, '62,5', '8'))).toBe(true);
+    expect(await isNewRecord(await saved(now, 1, '62,5', '8'))).toBe(false);
   });
 });
