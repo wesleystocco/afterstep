@@ -44,7 +44,7 @@ const SPLITS: Record<number, { label: string; sessions: Array<[string, Kind]> }>
 };
 
 /** Dias da semana (0 = domingo) para cada quantidade de treinos. */
-const WEEKDAYS: Record<number, number[]> = { 2: [2, 5], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
+export const WEEKDAYS: Record<number, number[]> = { 2: [2, 5], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
 
 const HOME_EQUIPMENT = new Set(['Peso do corpo', 'Halteres', 'Halter']);
 const ISOLATION = new Set(['crucifixo', 'crossover', 'elevacao-lateral', 'elevacao-frontal', 'face-pull', 'cadeira-extensora', 'mesa-flexora', 'cadeira-abdutora']);
@@ -71,7 +71,7 @@ const PLACE_TEXT: Record<TrainPlace, string> = {
   casa: 'Em casa: só exercícios com peso do corpo e halteres.',
 };
 const GOAL_TEXT: Record<Goal, string> = {
-  hipertrofia: 'Hipertrofia', forca: 'Força', condicionamento: 'Condicionamento', saude: 'Saúde geral',
+  hipertrofia: 'Hipertrofia', forca: 'Força', condicionamento: 'Condicionamento', saude: 'Saúde geral', emagrecimento: 'Reduzir gordura',
 };
 
 export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
@@ -86,10 +86,14 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
 
   const bmi = input.heightCm && input.weightKg ? input.weightKg / (input.heightCm / 100) ** 2 : null;
   const fat = input.bodyType === 'gordura' || (input.bodyType === null && bmi !== null && bmi >= 30);
+  // Objetivo Reduzir gordura já traz repetições altas, descanso curto e abdominal no fim; o físico não soma por cima.
+  const lean = input.goal === 'emagrecimento';
+  const metabolic = fat || lean;
+  const physique = fat && !lean;
   const extraSets = input.bodyType === 'definido' || input.bodyType === 'atletico';
   const { min, max } = repRangeFor(input.goal);
-  const repsMin = min + (fat ? 2 : 0);
-  const repsMax = max + (fat ? 2 : 0);
+  const repsMin = min + (physique ? 2 : 0);
+  const repsMax = max + (physique ? 2 : 0);
 
   const seenKind = new Map<Kind, number>();
   const routines: TemplateRoutine[] = split.sessions.map(([name, kind], s) => {
@@ -105,7 +109,7 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
       used.add(pick.slug);
       picks.push(pick);
     }
-    if (fat) {
+    if (metabolic) {
       // Abdominal ou prancha sempre no fim.
       const core = picks.find((e) => e.muscle_group === 'Core') ?? (byMuscle.get('Core') ?? [])[0];
       const rest = picks.filter((e) => e.muscle_group !== 'Core');
@@ -116,7 +120,7 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
       dayOfWeek: WEEKDAYS[days][s],
       exercises: picks.map((e, i) => {
         const small = ISOLATION.has(e.slug) || SMALL_GROUPS.has(e.muscle_group);
-        const rest = (small ? 60 : 90) - (fat ? 15 : 0);
+        const rest = (small ? 60 : 90) - (metabolic ? 15 : 0);
         return {
           slug: e.slug,
           sets: (i === 0 && !small ? 4 : 3) + (extraSets && i < 2 ? 1 : 0),
@@ -130,10 +134,12 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
     `${days} treinos por semana: ${split.label}.`,
     `${input.minutes} minutos por treino: até ${count} exercícios.`,
     PLACE_TEXT[input.place],
-    `${GOAL_TEXT[input.goal]}: ${min} a ${max} repetições por série.`,
+    lean
+      ? `${GOAL_TEXT[input.goal]}: ${min} a ${max} repetições, descanso 15 s mais curto e abdominal no fim.`
+      : `${GOAL_TEXT[input.goal]}: ${min} a ${max} repetições por série.`,
   ];
-  if (input.bodyType === 'gordura') reasons.push('Físico com gordura acumulada: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
-  else if (fat) reasons.push('Pela altura e peso: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
+  if (physique && input.bodyType === 'gordura') reasons.push('Físico com gordura acumulada: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
+  else if (physique) reasons.push('Pela altura e peso: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
   if (extraSets) reasons.push(`Físico ${input.bodyType === 'atletico' ? 'atlético' : 'definido'}: uma série a mais nos dois primeiros exercícios.`);
   return { routines, reasons };
 }

@@ -9,6 +9,16 @@ const base: PlanInput = { goal: 'hipertrofia', days: 3, minutes: 45, place: 'aca
 const plan = (p: Partial<PlanInput> = {}) => buildPlan({ ...base, ...p }, library);
 
 describe('buildPlan', () => {
+  it('reduce fat: 10 to 15 reps, rest 15 s shorter and core last, without stacking the physique rule on top', () => {
+    const r = plan({ goal: 'emagrecimento' }).routines[0];
+    const big = r.exercises[0];
+    expect([big.repsMin, big.repsMax, big.restSeconds]).toEqual([10, 15, 75]);
+    expect(bySlug.get(r.exercises[r.exercises.length - 1].slug)?.muscle_group).toBe('Core');
+    const both = plan({ goal: 'emagrecimento', bodyType: 'gordura' }).routines[0].exercises[0];
+    expect([both.repsMin, both.repsMax, both.restSeconds]).toEqual([10, 15, 75]);
+    expect(plan({ goal: 'emagrecimento' }).reasons).toContain('Reduzir gordura: 10 a 15 repetições, descanso 15 s mais curto e abdominal no fim.');
+  });
+
   it('splits the week by days and places them on fixed weekdays', () => {
     const names = (d: number) => plan({ days: d }).routines.map((r) => r.name);
     expect(names(2)).toEqual(['Corpo todo A', 'Corpo todo B']);

@@ -8,6 +8,7 @@ export function repRangeFor(goal: Goal): { min: number; max: number } {
     case 'forca': return { min: 4, max: 6 };
     case 'condicionamento': return { min: 12, max: 15 };
     case 'saude': return { min: 10, max: 12 };
+    case 'emagrecimento': return { min: 10, max: 15 };
     default: return { min: 8, max: 10 };
   }
 }

@@ -15,6 +15,7 @@ export type ProfilePatch = {
   body_type?: Profile['body_type'];
   session_minutes?: number | null;
   train_place?: Profile['train_place'];
+  preferences?: Profile['preferences'];
   consent?: Profile['consent'];
   last_sync_at?: string;
   last_seen_at?: string;
@@ -133,6 +134,7 @@ async function syncProfile(remote: Remote): Promise<void> {
       body_type: server.body_type ?? current?.body_type ?? null,
       session_minutes: server.session_minutes ?? current?.session_minutes ?? null,
       train_place: server.train_place ?? current?.train_place ?? null,
+      preferences: server.preferences ?? current?.preferences ?? null,
       consent: server.consent ?? null,
       dirty: 0,
       updated_at: current?.updated_at ?? nowIso(),
@@ -157,6 +159,7 @@ function planPatch(p: Profile): ProfilePatch {
   const out: ProfilePatch = {};
   if (p.session_minutes !== undefined) out.session_minutes = p.session_minutes ?? null;
   if (p.train_place !== undefined) out.train_place = p.train_place ?? null;
+  if (p.preferences !== undefined) out.preferences = p.preferences ?? null;
   const body = isEnabled(p, 'body');
   if (p.height_cm !== undefined && (body || p.height_cm === null)) out.height_cm = p.height_cm;
   if (p.body_type !== undefined && (body || p.body_type === null)) out.body_type = p.body_type;

@@ -3,7 +3,15 @@ export type SyncTable = 'routines' | 'routine_exercises' | 'workout_sessions' | 
 /** Dependency order: parents before children. */
 export const SYNC_TABLES: SyncTable[] = ['routines', 'routine_exercises', 'workout_sessions', 'set_logs', 'water_logs', 'check_ins', 'body_measurements', 'meal_entries'];
 
-export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude';
+export type Goal = 'hipertrofia' | 'forca' | 'condicionamento' | 'saude' | 'emagrecimento';
+/** Atividades aeróbicas que a pessoa gosta (base do treinador: aderência vem antes da teoria). */
+export type Activity = 'caminhada' | 'corrida' | 'bicicleta' | 'natacao' | 'eliptico' | 'danca_luta' | 'esporte';
+/** Preferências do treino: objetivo secundário, atividades de que gosta e se prefere evitar impacto. Não é dado de saúde. */
+export interface Preferences {
+  secondary_goal?: Goal | null;
+  likes?: Activity[];
+  avoid_impact?: boolean;
+}
 /** Como a pessoa descreve o próprio físico no corpo rápido. */
 export type BodyType = 'gordura' | 'normal' | 'definido' | 'atletico';
 export type TrainPlace = 'academia' | 'casa';
@@ -157,6 +165,8 @@ export interface Profile {
   /** Respostas de Montar meu treino. */
   session_minutes?: number | null;
   train_place?: TrainPlace | null;
+  /** Objetivo secundário e preferências (cadastro e Perfil). */
+  preferences?: Preferences | null;
   consent: Consent | null;
   dirty: 0 | 1;
   updated_at: string;

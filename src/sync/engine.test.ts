@@ -402,6 +402,24 @@ describe('plan and quick body fields on the profile', () => {
     expect(lastPatch()).toMatchObject({ height_cm: null, body_type: null });
   });
 
+  it('sends preferences only once they were set, and brings them back from the server', async () => {
+    const { saveProfile } = await import('../profile/profile');
+    await saveProfile({ display_name: 'Ana' });
+    await syncOnce(remote);
+    expect(lastPatch()).not.toHaveProperty('preferences');
+    remote.profilePatches = [];
+    const prefs = { secondary_goal: 'condicionamento' as const, likes: ['bicicleta' as const], avoid_impact: true };
+    await saveProfile({ goal: 'emagrecimento', preferences: prefs });
+    await syncOnce(remote);
+    expect(lastPatch()).toMatchObject({ goal: 'emagrecimento', preferences: prefs });
+  });
+
+  it('keeps preferences that come from the server', async () => {
+    remote.profile = { id: 'u1', goal: 'saude', days_per_week: 3, preferences: { likes: ['natacao'], avoid_impact: false } };
+    await syncOnce(remote);
+    expect((await db.profile.get('u1'))?.preferences).toEqual({ likes: ['natacao'], avoid_impact: false });
+  });
+
   it('stores the plan fields that come from the server', async () => {
     remote.profile = { id: 'u1', goal: 'forca', days_per_week: 4, height_cm: 182, body_type: 'atletico', session_minutes: 60, train_place: 'academia' };
     await syncOnce(remote);

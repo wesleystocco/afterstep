@@ -20,7 +20,7 @@ export async function getProfile(): Promise<Profile | undefined> {
 }
 
 export async function saveProfile(
-  patch: Partial<Pick<Profile, 'display_name' | 'goal' | 'days_per_week' | 'consent' | 'water_goal_ml' | 'kcal_goal' | 'protein_goal_g' | 'carbs_goal_g' | 'fat_goal_g' | 'height_cm' | 'body_type' | 'session_minutes' | 'train_place'>>,
+  patch: Partial<Pick<Profile, 'display_name' | 'goal' | 'days_per_week' | 'consent' | 'water_goal_ml' | 'kcal_goal' | 'protein_goal_g' | 'carbs_goal_g' | 'fat_goal_g' | 'height_cm' | 'body_type' | 'session_minutes' | 'train_place' | 'preferences'>>,
 ): Promise<Profile> {
   const userId = await getMeta<string>('user_id');
   if (!userId) throw new Error('Nenhum usuário conectado');
