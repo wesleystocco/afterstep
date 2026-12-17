@@ -1,7 +1,7 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import { createRoutine } from '../train/routines';
 import {
-  discardSession, finishSession, getActiveSession, lastPerformance, logSet, nextSlot, startSession,
+  discardSession, finishSession, getActiveSession, lastPerformance, logSet, nextSlot, recentPerformances, startSession,
 } from './session';
 
 const exercise = (id: string) => ({
@@ -122,6 +122,24 @@ describe('lastPerformance', () => {
     await discardSession(a);
     expect(await lastPerformance('x1')).toBeNull();
     expect(await lastPerformance('zzz')).toBeNull();
+  });
+});
+
+describe('recentPerformances', () => {
+  it('returns the last finished sessions, newest first', async () => {
+    const old = await startSession(routineId);
+    await log(old, 'x1', 0, '50', '10');
+    await finishSession(old, null);
+    await db.workout_sessions.update(old, { started_at: '2026-01-01T10:00:00.000Z' });
+    const mid = await startSession(routineId);
+    await log(mid, 'x1', 0, '55', '9', 1);
+    await finishSession(mid, null);
+    await db.workout_sessions.update(mid, { started_at: '2026-01-02T10:00:00.000Z' });
+    const recent = await startSession(routineId);
+    await log(recent, 'x1', 0, '60', '6', 0);
+    await finishSession(recent, null);
+    expect(await recentPerformances('x1', 2)).toEqual([[{ load: 60, reps: 6, rir: 0 }], [{ load: 55, reps: 9, rir: 1 }]]);
+    expect(await recentPerformances('zzz', 2)).toEqual([]);
   });
 });
 

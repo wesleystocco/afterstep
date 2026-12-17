@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { explain, suggestNext } from '../coach/rules';
+import { explain } from '../coach/rules';
+import { suggestionFor } from '../coach/suggest';
 import { db } from '../db/local';
 import { formatKg } from '../lib/format';
 import { useCountUp } from '../fx/useCountUp';
@@ -9,7 +10,7 @@ import { Icon } from '../ui/icons';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
-import { finishSession, lastPerformance } from './session';
+import { finishSession } from './session';
 import { computeSummary, detectPRs } from './summary';
 import { useSessionView } from './useSessionView';
 import './session.css';
@@ -30,8 +31,7 @@ export function SummaryScreen() {
     let tip: string | null = null;
     const first = view.items.find((i) => ids.includes(i.exercise_id));
     if (first) {
-      const perf = await lastPerformance(first.exercise_id);
-      const sug = suggestNext(perf, { sets: first.sets, repsMin: first.reps_min, repsMax: first.reps_max });
+      const { perf, suggestion: sug } = await suggestionFor(first, []);
       if (perf && sug) tip = `${first.exercise.name}: ${explain(sug, perf)}`;
     }
     return { names, prs, tip };

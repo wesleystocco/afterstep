@@ -73,20 +73,25 @@ export async function discardSession(id: string): Promise<void> {
   await saveRow('workout_sessions', { ...fields(s), status: 'discarded' });
 }
 
-export async function lastPerformance(exerciseId: string): Promise<PerfSet[] | null> {
+/** As últimas sessões terminadas com este exercício, da mais recente para a mais antiga. */
+export async function recentPerformances(exerciseId: string, count: number): Promise<PerfSet[][]> {
   const sets = await db.set_logs.where('exercise_id').equals(exerciseId).filter((s) => s.deleted_at === null).toArray();
-  let best: { startedAt: string; sets: SetLog[] } | null = null;
   const bySession = new Map<string, SetLog[]>();
   for (const s of sets) bySession.set(s.session_id, [...(bySession.get(s.session_id) ?? []), s]);
+  const done: Array<{ startedAt: string; sets: SetLog[] }> = [];
   for (const [sessionId, rows] of bySession) {
     const session = await db.workout_sessions.get(sessionId);
     if (!session || session.status !== 'finished' || session.deleted_at !== null) continue;
-    if (!best || session.started_at > best.startedAt) best = { startedAt: session.started_at, sets: rows };
+    done.push({ startedAt: session.started_at, sets: rows });
   }
-  if (!best) return null;
-  return best.sets
-    .sort((a, b) => a.set_index - b.set_index)
-    .map((s) => ({ load: s.load_kg, reps: s.reps, rir: s.rir }));
+  return done
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+    .slice(0, count)
+    .map((d) => d.sets.sort((a, b) => a.set_index - b.set_index).map((s) => ({ load: s.load_kg, reps: s.reps, rir: s.rir })));
+}
+
+export async function lastPerformance(exerciseId: string): Promise<PerfSet[] | null> {
+  return (await recentPerformances(exerciseId, 1))[0] ?? null;
 }
 
 export function nextSlot(

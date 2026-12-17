@@ -2,15 +2,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
-import { applyReadiness, suggestNext } from '../coach/rules';
+import { suggestionFor } from '../coach/suggest';
 import { formatKg } from '../lib/format';
-import { getActiveSession, lastPerformance, startSession } from '../session/session';
+import { getActiveSession, startSession } from '../session/session';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { deleteRoutine, estimateMinutes, getRoutineWithExercises, totalSets } from './routines';
 import './train.css';
+
+const HINT_LABEL: Partial<Record<string, string>> = { readiness: ' · manter ', reduce: ' · baixar para ' };
 
 export function Ficha() {
   const { id = '' } = useParams();
@@ -22,9 +24,8 @@ export function Ficha() {
     const map: Record<string, string> = {};
     const flags = readinessFlags(await activeCheckIn());
     for (const i of data?.items ?? []) {
-      const perf = await lastPerformance(i.exercise_id);
-      const sug = applyReadiness(suggestNext(perf, { sets: i.sets, repsMin: i.reps_min, repsMax: i.reps_max }), perf, flags);
-      if (sug) map[i.id] = (sug.reason === 'readiness' ? ' · manter ' : ' · sugestão ') + formatKg(sug.load);
+      const { suggestion: sug } = await suggestionFor(i, flags);
+      if (sug) map[i.id] = `${HINT_LABEL[sug.reason] ?? ' · sugestão '}${formatKg(sug.load)}`;
     }
     return map;
   }, [data], {} as Record<string, string>);

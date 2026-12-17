@@ -56,3 +56,33 @@ describe('explain', () => {
     expect(explain(suggestNext(last, target)!, last)).toBe('Mantenha 60 kg e busque 9 repetições.');
   });
 });
+
+describe('suggestNext: reduce', () => {
+  const short = [s(60, 8, 1), s(60, 7, 0), s(60, 6, 0), s(60, 6, 0)];
+  it('cuts about 10% when the last two times fell below the minimum with nothing left', () => {
+    expect(suggestNext(short, target, { previous: short })).toEqual({ load: 55, reps: 8, reason: 'reduce' });
+  });
+  it('treats an unknown reserve as nothing left', () => {
+    const noRir = [s(60, 6, null), s(60, 6, null)];
+    expect(suggestNext(noRir, target, { previous: noRir })?.reason).toBe('reduce');
+  });
+  it('only keeps after one bad session', () => {
+    expect(suggestNext(short, target)?.reason).toBe('keep');
+    expect(suggestNext(short, target, { previous: null })?.reason).toBe('keep');
+    expect(suggestNext(short, target, { previous: [s(60, 9, 2), s(60, 8, 2)] })?.reason).toBe('keep');
+  });
+  it('keeps when the missed reps still had reserve', () => {
+    const withReserve = [s(60, 6, 2), s(60, 6, 2)];
+    expect(suggestNext(withReserve, target, { previous: withReserve })?.reason).toBe('keep');
+  });
+  it('always lowers the load and never below zero', () => {
+    const light = [s(2.5, 5, 0)];
+    expect(suggestNext(light, target, { previous: light })?.load).toBe(0);
+    const zero = [s(0, 5, 0)];
+    expect(suggestNext(zero, target, { previous: zero })?.reason).toBe('keep');
+  });
+  it('explains why and asks for technique', () => {
+    const sug = suggestNext(short, target, { previous: short })!;
+    expect(explain(sug, short)).toBe('Nas duas últimas vezes ficou abaixo de 8 repetições. Baixe para 55 kg e capriche na técnica.');
+  });
+});

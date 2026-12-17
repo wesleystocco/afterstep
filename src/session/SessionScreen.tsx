@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
-import { applyReadiness, startValues, suggestNext } from '../coach/rules';
+import { startValues } from '../coach/rules';
+import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
 import { formatDuration } from '../lib/format';
 import { Button } from '../ui/Button';
@@ -9,7 +10,7 @@ import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
 import { Stepper } from '../ui/Stepper';
 import { Icon } from '../ui/icons';
-import { lastPerformance, logSet, nextSlot } from './session';
+import { logSet, nextSlot } from './session';
 import { useSessionView } from './useSessionView';
 import './session.css';
 
@@ -49,16 +50,15 @@ export function SessionScreen() {
     void (async () => {
       const accepted = await getMeta<{ load: number; reps: number }>(`accepted:${item.exercise_id}`);
       const last = doneForItem.sort((a, b) => a.set_index - b.set_index).at(-1);
-      const history = await lastPerformance(item.exercise_id);
       const flags = readinessFlags(await activeCheckIn());
-      const sug = applyReadiness(suggestNext(history, { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max }), history, flags);
+      const { suggestion: sug } = await suggestionFor(item, flags);
       if (cancelled) return;
       const start = startValues(accepted, sug);
       const load = last?.load_kg ?? start?.load;
       const reps = last?.reps ?? start?.reps ?? item.reps_min;
       setLoadText(load === undefined ? '' : String(load).replace('.', ','));
       setRepsText(String(reps));
-      setSuggestion(sug ? (sug.reason === 'readiness' ? `Check-in de hoje: manter ${String(sug.load).replace('.', ',')} × ${sug.reps}` : `Sugestão ${String(sug.load).replace('.', ',')} × ${sug.reps}`) : null);
+      setSuggestion(sug ? (sug.reason === 'readiness' ? `Check-in de hoje: manter ${String(sug.load).replace('.', ',')} × ${sug.reps}` : `${sug.reason === 'reduce' ? 'Baixar para' : 'Sugestão'} ${String(sug.load).replace('.', ',')} × ${sug.reps}`) : null);
       setRir(null);
       setProblem(null);
     })();

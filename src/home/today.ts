@@ -1,7 +1,7 @@
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
-import { applyReadiness, explain, suggestNext, type Suggestion } from '../coach/rules';
+import { explain, type Suggestion } from '../coach/rules';
+import { suggestionFor } from '../coach/suggest';
 import type { Routine } from '../db/types';
-import { lastPerformance } from '../session/session';
 import type { RoutineItem } from '../train/routines';
 
 export function pickToday(routines: Routine[], weekday: number): Routine | undefined {
@@ -24,8 +24,7 @@ export interface CoachCard {
 export async function coachCard(items: RoutineItem[]): Promise<CoachCard | null> {
   const flags = readinessFlags(await activeCheckIn());
   for (const item of items) {
-    const perf = await lastPerformance(item.exercise_id);
-    const suggestion = applyReadiness(suggestNext(perf, { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max }), perf, flags);
+    const { perf, suggestion } = await suggestionFor(item, flags);
     if (perf && suggestion) {
       return { exerciseId: item.exercise_id, exerciseName: item.exercise.name, suggestion, text: explain(suggestion, perf) };
     }

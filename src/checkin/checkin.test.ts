@@ -89,3 +89,10 @@ describe('starting values in the session', () => {
     expect(startValues(undefined, null)).toBeUndefined();
   });
 });
+
+describe('applyReadiness with a reduce suggestion', () => {
+  it('never raises a reduced load back up', () => {
+    const s = { load: 55, reps: 8, reason: 'reduce' as const };
+    expect(applyReadiness(s, [{ load: 60, reps: 6, rir: 0 }], ['sono ruim'])).toBe(s);
+  });
+});

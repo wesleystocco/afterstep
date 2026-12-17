@@ -20,7 +20,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 1. [ ] **Publicar o que está pronto.** Rodar `npm run test:rls`.
    - Se passar inteiro: juntar `etapa-2-nutricao` na `main`, depois `etapa-3-treino-automatico` na `main`, rodar a suíte inteira na `main` e dar push (o site publica sozinho).
    - Se falhar ou for pulado: não juntar nada, anotar o motivo no Registro e seguir para o item 2 (este item volta a ser tentado na próxima rodada, antes do item escolhido).
-2. [ ] **Baixar a carga quando não está dando.** Em `src/coach/rules.ts`, `suggestNext` passa a aceitar as duas últimas vezes do exercício. Se nas duas a pessoa ficou abaixo de `repsMin` em alguma série com RIR 0 (ou sem RIR), sugerir reduzir cerca de 10% da carga, arredondada para o incremento do equipamento, nunca abaixo de zero, com `reason: 'reduce'`. Texto: "Baixe para X kg e capriche na técnica". O check-in continua só podendo manter, nunca subir.
+2. [x] **Baixar a carga quando não está dando.** Em `src/coach/rules.ts`, `suggestNext` passa a aceitar as duas últimas vezes do exercício. Se nas duas a pessoa ficou abaixo de `repsMin` em alguma série com RIR 0 (ou sem RIR), sugerir reduzir cerca de 10% da carga, arredondada para o incremento do equipamento, nunca abaixo de zero, com `reason: 'reduce'`. Texto: "Baixe para X kg e capriche na técnica". O check-in continua só podendo manter, nunca subir.
 3. [ ] **Incremento pelo equipamento.** Barra, máquina e cabo: +2,5 kg. Halter/halteres: +1 kg. Peso do corpo: em vez de carga, +1 repetição até `repsMax + 4`, depois sugerir a versão mais difícil (item 4). Testes para cada caso.
 4. [ ] **Versão mais fácil ou mais difícil do exercício.** Um mapa simples em `src/coach/variations.ts` só com exercícios que já existem na biblioteca (ex.: Barra fixa ↔ Puxada frontal; Flexão ↔ Supino na máquina; Agachamento livre ↔ Leg press; Agachamento búlgaro ↔ Afundo). Na sessão, quando a sugestão for `reduce` duas vezes seguidas, mostrar "Trocar por uma versão mais fácil" que troca o exercício só naquela ficha, com confirmação.
 5. [ ] **Reavaliar a cada 4 semanas.** Na HOME, quando as fichas de origem `regras` tiverem 28 dias ou mais, mostrar um cartão "4 semanas de plano: quer refazer Montar meu treino?" que leva a `/treino/montar`. Some ao montar de novo ou ao dispensar.
@@ -33,6 +33,14 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
 - Fotos novas e revogar o convite de teste depois de publicar.
 
+## Para você revisar
+
+Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está num commit separado e dá para desfazer.
+
+- **Baixar a carga (item 2):** só depois de **duas** vezes seguidas abaixo do mínimo sem nada de sobra; uma vez ruim só mantém. Baixa ~10% arredondado para 2,5 kg (60 → 55 kg) e volta para o mínimo de repetições. O check-in nunca desfaz a redução (subiria a carga). Texto: "Nas duas últimas vezes ficou abaixo de 8 repetições. Baixe para 55 kg e capriche na técnica."
+
 ## Registro
 
 - 16/12/2026: roteiro criado. Ramo `etapa-3-treino-automatico` com HOME nova, Montar meu treino, corpo rápido e fotos.
+- 17/12/2026 05h: item 1 tentado, `test:rls` falhou no cadastro ("Database error saving new user": o convite de teste deve ter esgotado). Nada juntado na `main`.
+- 17/12/2026 05h: item 2 feito. Regra de baixar a carga em `rules.ts`, `recentPerformances` em `session.ts` e `suggestionFor` (`src/coach/suggest.ts`) usado na HOME, Ficha, sessão e resumo. 380 testes passam.
