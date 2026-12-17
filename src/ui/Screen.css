@@ -13,3 +13,5 @@
 .screen > :nth-child(4) { animation-delay: 180ms; }
 .screen > :nth-child(5) { animation-delay: 240ms; }
 .screen > :nth-child(n + 6) { animation-delay: 300ms; }
+/* Título que recebe foco por código: sem anel, ele não é clicável. */
+.screen__title[tabindex="-1"]:focus { outline: none; box-shadow: none; }

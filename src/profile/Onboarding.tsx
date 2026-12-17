@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Goal, Preferences } from '../db/types';
 import { Button } from '../ui/Button';
@@ -16,6 +16,10 @@ export function Onboarding() {
   const [prefs, setPrefs] = useState<Preferences>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const prefsTitle = useRef<HTMLHeadingElement>(null);
+
+  // Ao trocar de passo, o foco vai para o título novo (o botão tocado deixou de existir).
+  useEffect(() => { if (step === 'prefs') prefsTitle.current?.focus(); }, [step]);
 
   async function finish(withPrefs: boolean) {
     if (!goal) return;
@@ -29,7 +33,8 @@ export function Onboarding() {
 
   if (step === 'prefs') {
     return (
-      <Screen title="Do que você gosta?">
+      <Screen>
+        <h1 className="screen__title" tabIndex={-1} ref={prefsTitle}>Do que você gosta?</h1>
         <p className="form-note">O treino que dá para manter vale mais que o perfeito. Isso escolhe o aeróbico da semana. Dá para mudar depois no Perfil.</p>
         <PreferencesForm goal={goal} value={prefs} onChange={setPrefs} />
         {error && <p className="form-error" role="alert">{error}</p>}

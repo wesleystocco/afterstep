@@ -25,7 +25,9 @@ describe('Onboarding', () => {
     fireEvent.click(within(goals).getByRole('radio', { name: /Reduzir gordura/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Do que você gosta?' })).toBeTruthy();
+    const heading = await screen.findByRole('heading', { name: 'Do que você gosta?' });
+    // Leitor de tela e teclado começam no passo novo, não no botão que sumiu.
+    expect(document.activeElement).toBe(heading);
     const second = screen.getByRole('radiogroup', { name: 'Segundo objetivo' });
     expect(within(second).queryByRole('radio', { name: 'Reduzir gordura' })).toBeNull();
     fireEvent.click(within(second).getByRole('radio', { name: 'Hipertrofia' }));
