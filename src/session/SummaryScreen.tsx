@@ -10,6 +10,8 @@ import { Icon } from '../ui/icons';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
+import { GearArt } from '../ui/GearArt';
+import { dominantGear } from '../ui/gear';
 import { finishSession } from './session';
 import { computeSummary, detectPRs } from './summary';
 import { volumeContext } from '../coach/bodyweight';
@@ -25,7 +27,10 @@ export function SummaryScreen() {
   const extra = useLiveQuery(async () => {
     if (!view) return null;
     const ids = [...new Set(view.sets.map((s) => s.exercise_id))];
-    const names = new Map((await db.exercises.bulkGet(ids)).filter(Boolean).map((e) => [e!.id, e!.name]));
+    const found = (await db.exercises.bulkGet(ids)).filter(Boolean);
+    const names = new Map(found.map((e) => [e!.id, e!.name]));
+    const equipment = new Map(found.map((e) => [e!.id, e!.equipment]));
+    const gear = dominantGear(view.sets.map((s) => equipment.get(s.exercise_id)));
     const history = (await db.set_logs.where('exercise_id').anyOf(ids).filter((s) => s.deleted_at === null && s.session_id !== id).toArray());
     const finishedIds = new Set((await db.workout_sessions.where('status').equals('finished').toArray()).map((s) => s.id));
     const prs = detectPRs(view.sets, history.filter((h) => finishedIds.has(h.session_id)));
@@ -35,7 +40,7 @@ export function SummaryScreen() {
       const { perf, suggestion: sug } = await suggestionFor(first, []);
       if (perf && sug) tip = `${first.exercise.name}: ${explain(sug, perf)}`;
     }
-    return { names, prs, tip, ctx: await volumeContext() };
+    return { names, prs, tip, gear, ctx: await volumeContext() };
   }, [view?.session.id, view?.sets.length]);
 
   if (view === undefined) return <Screen><p className="form-note">Carregando…</p></Screen>;
@@ -49,17 +54,19 @@ export function SummaryScreen() {
 
   return (
     <Screen className="summary">
-      <header className="summary__head">
-        <span className="summary__badge" aria-hidden="true"><Icon name="trophy" size={30} weight="duotone" /></span>
-        <span className="eyebrow">{view.session.routine_name} · concluído</span>
-        <h1 className="screen__title">Bom trabalho</h1>
-      </header>
-
       <GlassCard className="glass--hero summary__hero">
-        <section aria-label="Volume total">
-          <span className="form-note">Volume total</span>
-          <VolumeNumber kg={summary.volumeKg} />
-        </section>
+        <div className="summary__art">{extra && <GearArt gear={extra.gear} draw />}</div>
+        <div className="summary__copy">
+          <h1 className="summary__title">Bom trabalho</h1>
+          <p className="summary__routine">
+            <span>{view.session.routine_name}</span>
+            <span className="summary__check"><Icon name="check" size={14} weight="bold" />Concluído</span>
+          </p>
+          <section className="summary__vol" aria-label="Volume total">
+            <span className="form-note">Volume total</span>
+            <VolumeNumber kg={summary.volumeKg} />
+          </section>
+        </div>
       </GlassCard>
 
       <ul className="summary__stats" aria-label="Números do treino">

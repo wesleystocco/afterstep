@@ -96,6 +96,20 @@ describe('Resumo do treino', () => {
   });
 });
 
+describe('Resumo do treino: arte do equipamento', () => {
+  it('draws the equipment the workout used most and marks it as done', async () => {
+    const id = await plan();
+    await logSet({ sessionId: id, exerciseId: 'e1', setIndex: 0, loadText: '60', repsText: '10', rir: 2 });
+    await finishSession(id, null);
+    const { container } = at(`/sessao/${id}/resumo`);
+    await screen.findByRole('region', { name: 'Volume total' });
+    await waitFor(() => expect(container.querySelector('.summary__art svg')?.getAttribute('data-gear')).toBe('barbell'));
+    expect(container.querySelector('.summary__art svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByText('Concluído')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Bom trabalho' })).toBeTruthy();
+  });
+});
+
 describe('Encerrar treino', () => {
   it('shows the progress ring and numbers so far, and ending saves and opens the summary', async () => {
     const id = await plan();

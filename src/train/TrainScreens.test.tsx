@@ -56,6 +56,29 @@ describe('Treino', () => {
   });
 });
 
+describe('Treino: arte do equipamento', () => {
+  it('draws on each routine what it uses most, and on today\'s card', async () => {
+    const today = new Date().getDay();
+    // A ficha de hoje do beforeEach (sem equipamento) vai para outro dia.
+    await saveRow('routines', { id: 'r1', name: 'Upper A', day_of_week: (today + 4) % 7, origin: 'manual', position: 2 });
+    await saveRow('routines', { id: 'rA', name: 'Braços', day_of_week: today, origin: 'manual', position: 0 });
+    await saveRow('routines', { id: 'rB', name: 'Pernas', day_of_week: (today + 2) % 7, origin: 'manual', position: 1 });
+    await db.exercises.bulkPut([
+      { id: 'h1', slug: 'h1', name: 'Rosca', muscle_group: 'Bíceps', equipment: 'Halteres', updated_at: '', deleted_at: null, server_seq: 1 },
+      { id: 'm1', slug: 'm1', name: 'Leg press', muscle_group: 'Pernas', equipment: 'Máquina', updated_at: '', deleted_at: null, server_seq: 2 },
+      { id: 'b1', slug: 'b1', name: 'Agachamento', muscle_group: 'Pernas', equipment: 'Barra', updated_at: '', deleted_at: null, server_seq: 3 },
+    ]);
+    await saveRow('routine_exercises', { id: 'x1', routine_id: 'rA', exercise_id: 'h1', position: 0, sets: 3, reps_min: 8, reps_max: 12, rest_seconds: 60 });
+    await saveRow('routine_exercises', { id: 'x2', routine_id: 'rB', exercise_id: 'm1', position: 0, sets: 4, reps_min: 8, reps_max: 12, rest_seconds: 60 });
+    await saveRow('routine_exercises', { id: 'x3', routine_id: 'rB', exercise_id: 'b1', position: 1, sets: 2, reps_min: 8, reps_max: 12, rest_seconds: 60 });
+    const { container } = at('/treino');
+    await screen.findAllByText('Pernas');
+    await waitFor(() => expect(container.querySelector('.today-card [data-gear]')?.getAttribute('data-gear')).toBe('dumbbell'));
+    const pernas = screen.getByRole('link', { name: /Pernas/ });
+    expect(pernas.querySelector('[data-gear]')?.getAttribute('data-gear')).toBe('machine');
+  });
+});
+
 describe('Ficha', () => {
   it('numbers the exercises with sets and rep range, and starts the workout', async () => {
     at('/treino/ficha/r1');

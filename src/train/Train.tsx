@@ -8,20 +8,25 @@ import type { Routine } from '../db/types';
 import { EmptyState } from '../ui/EmptyState';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
+import { GearArt } from '../ui/GearArt';
+import { dominantGear, type Gear } from '../ui/gear';
 import { DAY_LONG, DAY_SHORT, shortRoutineName, WEEK_ORDER } from './days';
 import { estimateMinutes, listRoutines, totalSets } from './routines';
 import { PlanCta } from '../coach/PlanCta';
 import { CardioToday } from '../coach/CardioToday';
 import './train.css';
 
-interface Summary { routine: Routine; exercises: number; sets: number; minutes: number }
+interface Summary { routine: Routine; exercises: number; sets: number; minutes: number; gear: Gear }
 
 async function load(): Promise<Summary[]> {
   const out: Summary[] = [];
   for (const routine of await listRoutines()) {
     const items = await db.routine_exercises.where('routine_id').equals(routine.id).filter((r) => r.deleted_at === null).toArray();
     const inputs = items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }));
-    out.push({ routine, exercises: items.length, sets: totalSets(inputs), minutes: estimateMinutes(inputs) });
+    // O desenho da ficha é o equipamento com mais séries nela.
+    const ex = await db.exercises.bulkGet(items.map((i) => i.exercise_id));
+    const perSet = items.flatMap((i, k) => Array<string | null>(i.sets).fill(ex[k]?.equipment ?? null));
+    out.push({ routine, exercises: items.length, sets: totalSets(inputs), minutes: estimateMinutes(inputs), gear: dominantGear(perSet) });
   }
   return out;
 }
@@ -49,6 +54,7 @@ export function Train() {
 
       {todays ? (
         <GlassCard className="today-card glass--hero">
+          <div className="today-card__art"><GearArt gear={todays.gear} /></div>
           <div className="today-card__top">
             <span className="eyebrow">HOJE · {DAY_LONG[today].toUpperCase()}</span>
             <Link to={`/treino/ficha/${todays.routine.id}`} className="today-card__link">Ver ficha <Icon name="chevron-right" size={16} /></Link>
@@ -84,14 +90,17 @@ export function Train() {
         {summaries.map((s) => (
           <Link key={s.routine.id} to={`/treino/ficha/${s.routine.id}`} className="plain-link">
             <GlassCard className="row-card ficha-row">
-              <span className="ficha-row__day" aria-hidden="true">{s.routine.day_of_week === null ? '—' : DAY_SHORT[s.routine.day_of_week]}</span>
+              <span className="ficha-row__art" aria-hidden="true">
+                <GearArt gear={s.gear} />
+                <span className="ficha-row__day">{s.routine.day_of_week === null ? '—' : DAY_SHORT[s.routine.day_of_week]}</span>
+              </span>
               <div className="ficha-row__main">
                 <strong>{s.routine.name}</strong>
                 <div className="form-note">{s.exercises} ex · {s.sets} séries · {s.minutes} min</div>
+                {/* Só marca o que não foi a pessoa que montou: "manual" em toda ficha era ruído. Fica sob o nome para não espremer. */}
+                {s.routine.origin === 'professor' && <span className="badge badge--coach ficha-row__badge">do professor</span>}
+                {s.routine.origin === 'regras' && <span className="badge ficha-row__badge">regras</span>}
               </div>
-              {/* Só marca o que não foi a pessoa que montou: "manual" em toda ficha era ruído. */}
-              {s.routine.origin === 'professor' && <span className="badge badge--coach">do professor</span>}
-              {s.routine.origin === 'regras' && <span className="badge">regras</span>}
               <Icon name="chevron-right" size={18} />
             </GlassCard>
           </Link>
