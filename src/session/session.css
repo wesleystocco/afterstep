@@ -37,8 +37,15 @@
   font-family: var(--font-display); font-size: 18px; font-weight: 700; cursor: pointer; transition: background var(--dur), transform var(--dur) var(--ease-out), box-shadow var(--dur); }
 .rir:hover { background: rgba(255, 255, 255, 0.09); }
 .rir.is-on { background: var(--lime); color: var(--void); border-color: var(--lime); box-shadow: 0 6px 18px rgba(183, 243, 77, 0.4); transform: translateY(-2px); }
-.session__tip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; font-size: 14px; color: var(--soft); }
+/* Dica do Coach: o que fazer nesta série. Destaque discreto; baixar e versão mais difícil ganham cor própria. */
+.session__tip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 12px; border-radius: 14px;
+  font-size: 15px; font-weight: 600; color: var(--chalk); background: rgba(183, 243, 77, 0.07); border: 1px solid rgba(183, 243, 77, 0.22); }
 .session__tip svg { color: var(--lime); }
+.session__tip .badge { margin-left: auto; }
+.session__tip[data-reason='reduce'] { background: rgba(255, 156, 85, 0.1); border-color: rgba(255, 156, 85, 0.4); }
+.session__tip[data-reason='reduce'] svg { color: var(--orange); }
+.session__tip[data-reason='readiness'] { background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.35); }
+.session__tip[data-reason='readiness'] svg { color: var(--violet-light); }
 
 .session__rest { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; padding: 14px 16px; animation: rise 360ms var(--ease-out) both; }
 .rest-ring { width: 72px; height: 72px; flex: none; transform: rotate(-90deg); }

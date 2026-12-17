@@ -6,7 +6,7 @@
 .week--pick { display: flex; flex-wrap: wrap; gap: 8px; }
 .plain-link { text-decoration: none; display: block; }
 .today-card { margin-bottom: 20px; display: grid; gap: 4px; }
-.today-card h2 { margin: 0; font-family: var(--font-display); font-size: 26px; }
+.today-card h2 { margin: 0; font-family: var(--font-poster); font-weight: 900; font-size: 40px; line-height: 0.95; text-transform: uppercase; letter-spacing: 0.01em; }
 .eyebrow { font-size: 12px; letter-spacing: 0.08em; color: var(--lime); font-weight: 600; }
 .eyebrow .badge { -webkit-text-fill-color: currentColor; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; }
@@ -34,13 +34,13 @@
 .today-card__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .today-card__link { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--soft); text-decoration: none; min-height: 32px; }
 .today-card__link:hover { color: var(--chalk); }
-.today-card h2 { font-size: 32px; line-height: 36px; }
+.today-card h2 { font-size: 52px; line-height: 0.95; }
 .today-card__go { width: auto; justify-self: start; padding: 0 8px 0 24px; box-shadow: var(--glow-lime); }
 .today-card--rest { position: relative; overflow: hidden; }
 .today-card__rest-icon { position: absolute; right: 18px; top: 18px; color: var(--violet-light); opacity: 0.8; animation: float 5s ease-in-out infinite; }
 .big-nums { list-style: none; margin: 2px 0 4px; padding: 0; display: flex; gap: 24px; }
 .big-nums li { display: grid; }
-.big-nums strong { font-family: var(--font-display); font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.big-nums strong { font-family: var(--font-poster); font-size: 44px; line-height: 0.95; font-weight: 800; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
 .big-nums span { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .pill-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
   color: var(--lime); background: rgba(183, 243, 77, 0.1); border: 1px solid rgba(183, 243, 77, 0.3); text-decoration: none; transition: box-shadow var(--dur), background var(--dur); }

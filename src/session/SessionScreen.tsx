@@ -34,7 +34,7 @@ export function SessionScreen() {
   const [now, setNow] = useState(Date.now());
   const [restEnds, setRestEnds] = useState<number | null>(null);
   const [problem, setProblem] = useState<'load' | 'reps' | 'save' | null>(null);
-  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<{ text: string; reason: Suggestion['reason'] } | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -65,7 +65,7 @@ export function SessionScreen() {
       const reps = last?.reps ?? start?.reps ?? item.reps_min;
       setLoadText(load === undefined ? '' : String(load).replace('.', ','));
       setRepsText(String(reps));
-      setSuggestion(sug ? suggestionLabel(sug) : null);
+      setSuggestion(sug ? { text: suggestionLabel(sug), reason: sug.reason } : null);
       setRir(null);
       setProblem(null);
     })();
@@ -160,7 +160,7 @@ export function SessionScreen() {
                 onClick={() => setRir(rir === n ? null : n)}>{n === 4 ? '4+' : n}</button>
             ))}
           </div>
-          {suggestion && <p className="session__tip"><Icon name="sparkle" size={16} />{suggestion} <span className="badge">regras</span></p>}
+          {suggestion && <p className="session__tip" data-reason={suggestion.reason}><Icon name="sparkle" size={16} />{suggestion.text} <span className="badge">regras</span></p>}
           {problem === 'load' && <p className="form-error" role="alert">Informe a carga em kg (use 0 para peso do corpo).</p>}
           {problem === 'reps' && <p className="form-error" role="alert">Informe as repetições (número inteiro, no mínimo 1).</p>}
 

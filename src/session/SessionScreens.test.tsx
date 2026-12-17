@@ -115,3 +115,18 @@ describe('Encerrar treino', () => {
     expect((await db.workout_sessions.get(id))?.status).toBe('discarded');
   });
 });
+
+describe('Sessão: dica do Coach', () => {
+  it('tells to lower the load after two hard sessions, marked for its own look', async () => {
+    let id = await plan();
+    for (const day of ['2026-01-01', '2026-01-03']) {
+      for (let k = 0; k < 2; k++) await logSet({ sessionId: id, exerciseId: 'e1', setIndex: k, loadText: '60', repsText: '6', rir: 0 });
+      await finishSession(id, null);
+      await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
+      id = await startSession('r1');
+    }
+    at(`/sessao/${id}`);
+    const tip = await screen.findByText(/Baixar para 55 kg × 8/);
+    expect(tip.closest('.session__tip')!.getAttribute('data-reason')).toBe('reduce');
+  });
+});

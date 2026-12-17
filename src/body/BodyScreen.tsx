@@ -113,7 +113,7 @@ export function BodyScreen() {
           {tiles.map((t) => (
             <GlassCard key={t.label} className="body__tile">
               <span className="form-note">{t.label}</span>
-              <strong>{t.value === null ? '—' : `${dec(t.value)} cm`}</strong>
+              <strong>{t.value === null ? '—' : <>{dec(t.value)}<small>cm</small></>}</strong>
             </GlassCard>
           ))}
         </div>

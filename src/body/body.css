@@ -2,14 +2,15 @@
 .body__grid > .glass { margin-bottom: 0; }
 .body__weight-head { display: flex; justify-content: space-between; align-items: center; }
 .body__weight-row { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
-.body__big { font-family: var(--font-display); font-size: 56px; line-height: 60px; font-weight: 700; }
+.body__big { font-family: var(--font-poster); font-size: 72px; line-height: 0.95; font-weight: 800; letter-spacing: 0.01em; }
 .body__unit { font-size: 20px; color: var(--soft); }
 .body__when { margin: 4px 0 0; }
 .body__when span { color: var(--violet-light); font-weight: 600; }
 .body__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .body__tile { display: grid; gap: 4px; padding: 14px; margin: 0; transition: transform var(--dur) var(--ease-out); }
 .body__tile:hover { transform: translateY(-2px); }
-.body__tile strong { font-family: var(--font-display); font-size: 20px; }
+.body__tile strong { font-family: var(--font-poster); font-size: 30px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.body__tile strong small { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--soft); margin-left: 2px; }
 .body__bia { display: flex; gap: 18px; align-items: center; --ring-color: var(--violet-light); --ring-glow: rgba(155, 123, 255, 0.55); }
 .body__bia-text { display: grid; gap: 2px; justify-items: start; }
 .body__bia-text strong { font-family: var(--font-display); font-size: 22px; margin-top: 4px; }
