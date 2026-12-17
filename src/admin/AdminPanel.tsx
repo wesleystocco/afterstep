@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
-import { db } from '../db/local';
+import { db, getMeta } from '../db/local';
 import type { Exercise } from '../db/types';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
@@ -21,8 +21,24 @@ export function confirmMatches(typed: string, email: string): boolean {
   return typed.trim().toLowerCase() === email.toLowerCase();
 }
 
+const SQL_FOR: Record<string, string[]> = {
+  foods: ['0005_nutrition.sql', '0006_foods_taco.sql'],
+  meal_entries: ['0005_nutrition.sql', '0006_foods_taco.sql'],
+  profiles: ['0005_nutrition.sql', '0007_plan_profile.sql', '0008_goal_preferences.sql'],
+  water_logs: ['0002_water.sql'],
+  check_ins: ['0003_checkin.sql'],
+  body_measurements: ['0004_body_measurements.sql'],
+};
+
+/** Arquivos de supabase/migrations que faltam rodar, pelas partes que o servidor recusou. */
+export function missingUpdates(waiting: string[]): string[] {
+  return [...new Set(waiting.flatMap((w) => SQL_FOR[w] ?? []))].sort();
+}
+
 export function AdminPanel() {
   const [tab, setTab] = useState<Tab>('users');
+  const [missing, setMissing] = useState<string[]>([]);
+  useEffect(() => { void getMeta<string[]>('sync_waiting').then((w) => setMissing(missingUpdates(w ?? []))); }, []);
   return (
     <Screen className="admin">
       <header className="admin__head">
@@ -30,6 +46,9 @@ export function AdminPanel() {
         <h1 className="screen__title">Administrador</h1>
       </header>
       <p className="form-note admin__note"><Icon name="shield" size={16} /> Você vê contas e convites. Treinos, medidas e dados de saúde das pessoas nunca aparecem aqui.</p>
+      {missing.length > 0 && (
+        <p className="admin__warn" role="status"><Icon name="alert" size={16} /> O banco ainda não tem tudo o que o app usa. Rode no SQL Editor do Supabase, nesta ordem: {missing.join(', ')}. Até lá, esses dados ficam guardados nos aparelhos.</p>
+      )}
       <div className="seg" role="tablist" aria-label="Seções">
         {([['users', 'Usuários'], ['invites', 'Convites'], ['exercises', 'Exercícios']] as const).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>{label}</button>

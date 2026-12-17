@@ -23,6 +23,8 @@ class FakeRemote implements Remote {
   failPull = false;
   failTable: SyncTable | null = null;
   failProfile = false;
+  missingTable: SyncTable | null = null;
+  missingColumns: string[] = [];
   gate: Promise<void> | null = null;
   started!: () => void;
   pushStarted = new Promise<void>((r) => { this.started = r; });
@@ -31,6 +33,7 @@ class FakeRemote implements Remote {
     this.pushCalls++;
     this.pushOrder.push(table);
     if (this.failTable === table) throw new Error('tabela ausente: ' + table);
+    if (this.missingTable === table) throw new Error(`Could not find the table 'public.${table}' in the schema cache`);
     this.started();
     for (const r of rows) {
       expect('dirty' in r).toBe(false);
@@ -60,6 +63,8 @@ class FakeRemote implements Remote {
   }
   async pushProfile(patch: Record<string, unknown>) {
     if (this.failProfile) throw new Error('coluna ausente');
+    const col = this.missingColumns.find((k) => k in patch);
+    if (col) throw new Error(`Could not find the '${col}' column of 'profiles' in the schema cache`);
     this.profilePatches.push(patch);
   }
   async pullProfile() { return this.profile; }
@@ -244,6 +249,29 @@ describe('isolated failures', () => {
     expect(await getMeta('cursor:routines')).toBeUndefined();
     expect((await db.workout_sessions.get('s1'))!.dirty).toBe(0);
     expect(remote.profilePatches.some((p) => 'last_sync_at' in p)).toBe(false);
+  });
+
+  it('a table the server does not have yet waits, without failing the sync', async () => {
+    await saveRow('routines', routine());
+    remote.missingTable = 'routines';
+    const res = await syncOnce(remote);
+    expect(res.error).toBeUndefined();
+    expect(res.waiting).toEqual(['routines']);
+    expect(await getMeta('sync_waiting')).toEqual(['routines']);
+    expect((await db.routines.get('r1'))!.dirty).toBe(1);
+    expect(remote.profilePatches.some((p) => 'last_sync_at' in p)).toBe(true);
+  });
+
+  it('a profile with fields the server does not have yet still sends the basic ones', async () => {
+    const { saveProfile } = await import('../profile/profile');
+    await saveProfile({ display_name: 'Ana', session_minutes: 45 });
+    remote.missingColumns = ['session_minutes'];
+    const res = await syncOnce(remote);
+    expect(res.error).toBeUndefined();
+    expect(remote.profilePatches[0]).toMatchObject({ display_name: 'Ana' });
+    expect('session_minutes' in remote.profilePatches[0]).toBe(false);
+    expect(res.waiting).toEqual(['profiles']);
+    expect((await db.profile.toArray())[0].dirty).toBe(1);
   });
 
   it('a clean sync reports no error and records last_sync_at', async () => {

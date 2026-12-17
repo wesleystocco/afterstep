@@ -34,7 +34,12 @@ export interface Remote {
   pullProfile(): Promise<RemoteProfile | null>;
 }
 
-export type SyncResult = { pushed: number; pulled: number; error?: string };
+/** waiting: partes que o servidor ainda não tem (SQL pendente); os dados ficam guardados no aparelho. */
+export type SyncResult = { pushed: number; pulled: number; error?: string; waiting?: string[] };
+
+/** O servidor respondeu que a tabela ou a coluna não existe: falta rodar uma atualização do banco. */
+export const serverLacks = (e: unknown): boolean =>
+  /schema cache|does not exist/i.test(e instanceof Error ? e.message : String(e));
 
 const PUSH_BATCH = 200;
 const PULL_BATCH = 500;
@@ -67,18 +72,20 @@ const CONSENT_FOR: Partial<Record<SyncTable, OptionalKey>> = {
 async function run(remote: Remote): Promise<SyncResult> {
   const result: SyncResult = { pushed: 0, pulled: 0 };
   // Cada etapa roda mesmo que outra falhe; só a primeira falha é reportada.
-  const attempt = async (step: () => Promise<void>): Promise<void> => {
+  const wait = (part: string) => { (result.waiting ??= []).push(part); };
+  const attempt = async (step: () => Promise<void>, part?: string): Promise<void> => {
     try {
       await step();
     } catch (e) {
-      result.error ??= e instanceof Error ? e.message : String(e);
+      if (part && serverLacks(e)) wait(part);
+      else result.error ??= e instanceof Error ? e.message : String(e);
     }
   };
 
-  await attempt(() => syncProfile(remote));
+  await attempt(async () => { if (await syncProfile(remote)) wait('profiles'); });
   await attempt(async () => { result.pulled += await pullExercises(remote); });
   if (isEnabled((await db.profile.toArray())[0], 'nutrition')) {
-    await attempt(async () => { result.pulled += await pullFoods(remote); });
+    await attempt(async () => { result.pulled += await pullFoods(remote); }, 'foods');
   }
   for (const table of SYNC_TABLES) {
     const purpose = CONSENT_FOR[table];
@@ -87,8 +94,9 @@ async function run(remote: Remote): Promise<SyncResult> {
     await attempt(async () => {
       result.pushed += await pushTable(remote, table);
       result.pulled += await pullTable(remote, table);
-    });
+    }, table);
   }
+  await setMeta('sync_waiting', result.waiting ?? []);
   if (!result.error) {
     await attempt(async () => {
       const stamp = nowIso();
@@ -99,23 +107,30 @@ async function run(remote: Remote): Promise<SyncResult> {
   return result;
 }
 
-async function syncProfile(remote: Remote): Promise<void> {
+/** Devolve true quando o servidor ainda não aceita todos os campos: os básicos vão e o resto espera (perfil fica pendente). */
+async function syncProfile(remote: Remote): Promise<boolean> {
   const local = (await db.profile.toArray())[0];
+  let waiting = false;
   if (local?.dirty === 1) {
-    await remote.pushProfile({
+    const basic: ProfilePatch = {
       display_name: local.display_name,
       goal: local.goal,
       days_per_week: local.days_per_week,
       water_goal_ml: local.water_goal_ml,
-      ...goalPatch(local),
-      ...planPatch(local),
       consent: local.consent,
-    });
+    };
+    try {
+      await remote.pushProfile({ ...basic, ...goalPatch(local), ...planPatch(local) });
+    } catch (e) {
+      if (!serverLacks(e)) throw e;
+      await remote.pushProfile(basic);
+      waiting = true;
+    }
     const current = await db.profile.get(local.id);
-    if (current && current.updated_at === local.updated_at) await db.profile.update(local.id, { dirty: 0 });
+    if (!waiting && current && current.updated_at === local.updated_at) await db.profile.update(local.id, { dirty: 0 });
   }
   const server = await remote.pullProfile();
-  if (!server) return;
+  if (!server) return waiting;
   if (server.role) await setMeta('role', server.role);
   if (typeof server.disabled === 'boolean') await setMeta('disabled', server.disabled);
   const current = server.id ? await db.profile.get(server.id) : undefined;
@@ -140,6 +155,7 @@ async function syncProfile(remote: Remote): Promise<void> {
       updated_at: current?.updated_at ?? nowIso(),
     });
   }
+  return waiting;
 }
 
 const GOAL_KEYS = ['kcal_goal', 'protein_goal_g', 'carbs_goal_g', 'fat_goal_g'] as const;

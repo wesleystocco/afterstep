@@ -5,6 +5,7 @@ export interface SyncState {
   syncing: boolean;
   pending: number;
   error?: string;
+  waiting?: string[];
 }
 
 export function startAutoSync(
@@ -24,7 +25,7 @@ export function startAutoSync(
     }
     onState({ syncing: true, pending: await pendingCount() });
     const res = await syncOnce(remote);
-    if (!stopped) onState({ syncing: false, pending: await pendingCount(), error: res.error });
+    if (!stopped) onState({ syncing: false, pending: await pendingCount(), error: res.error, waiting: res.waiting });
   };
 
   const onVisible = () => {

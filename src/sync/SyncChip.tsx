@@ -5,10 +5,11 @@ import { createSupabaseRemote } from './remote';
 import { useSyncState } from './SyncProvider';
 import './syncchip.css';
 
-export function syncLabel(s: { syncing: boolean; pending: number; error?: string }, online: boolean): string {
+export function syncLabel(s: { syncing: boolean; pending: number; error?: string; waiting?: string[] }, online: boolean): string {
   if (!online) return s.pending > 0 ? `Sem internet · ${s.pending} ${s.pending === 1 ? 'item aguarda' : 'itens aguardam'} envio` : 'Sem internet · salvo neste aparelho';
   if (s.syncing) return 'Sincronizando…';
   if (s.error) return 'Falha ao sincronizar';
+  if (s.waiting?.length) return 'Salvo no aparelho · parte aguarda o servidor';
   if (s.pending > 0) return `Aguardando envio · ${s.pending} ${s.pending === 1 ? 'item' : 'itens'}`;
   return 'Sincronizado';
 }

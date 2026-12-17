@@ -9,5 +9,6 @@ describe('syncLabel', () => {
     expect(syncLabel({ syncing: false, pending: 0, error: 'x' }, true)).toBe('Falha ao sincronizar');
     expect(syncLabel({ syncing: false, pending: 2 }, false)).toBe('Sem internet · 2 itens aguardam envio');
     expect(syncLabel({ syncing: false, pending: 0 }, false)).toBe('Sem internet · salvo neste aparelho');
+    expect(syncLabel({ syncing: false, pending: 2, waiting: ['meal_entries'] }, true)).toBe('Salvo no aparelho · parte aguarda o servidor');
   });
 });
