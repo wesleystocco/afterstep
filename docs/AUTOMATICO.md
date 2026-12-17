@@ -45,10 +45,16 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 20. [x] **Painel do dono no computador.** A partir de 1024 px, números à esquerda e gráficos à direita; lista de alunos em tabela. Conferir em 1440 px. Nada novo no servidor.
 21. [x] **QR para imprimir.** Folha A4 com logo e nome da academia grandes, o QR no centro e "Aponte a câmera do celular"; hoje a impressão só esconde o resto da tela.
 22. [x] **Acessibilidade das telas de academia.** Navegar por teclado no painel, na área do professor e no check-in; foco visível, abas com setas (padrão de tablist) e testes.
+23. [x] **Papéis separados.** Admin do app cria a academia e recebe o convite do dono (1 uso). O dono administra só a dele e nunca cria academia; cria convites de professor e de aluno com quantidade de usos. Professor cria só convite de aluno. Migração `0011_gym_roles.sql`.
+24. [x] **Um professor por aluno por dia.** "Atender hoje" na área do professor; mandar ficha também prende o aluno. Outro professor vê "Fulano está atendendo hoje". O aluno vê "Seu professor hoje" na tela da academia.
+25. [x] **Fotos e perfil do professor.** Foto para todo mundo (aluno, professor, dono), reduzida no aparelho para 256 px. Professor edita apresentação (até 280 letras) e CREF no Perfil.
+26. [x] **Marca da academia.** O dono troca o nome, envia a logo e escolhe uma de 8 paletas prontas (cor principal + destaque), com prévia ao vivo.
+27. [x] **Desenho do equipamento.** Resumo "Bom trabalho", treino de hoje e cada ficha mostram o desenho em traço do equipamento mais usado (barra, halteres, polia, máquina, peso do corpo, kettlebell, anilha) no lugar do quadrado colorido.
+28. [x] **Rewind: resumo final em imagem.** O último slide junta o mês inteiro; baixa como story (1080×1920) ou PNG quadrado (1080×1080). Não compartilha mais texto.
 
 ## Precisa do dono (não fazer sozinho)
 
-- Rodar no Supabase o arquivo `supabase/TUDO.sql` (o banco inteiro, 0001 a 0010; serve no banco vazio e no atual, pode rodar de novo). No fim ele mostra uma CONFERÊNCIA: tudo deve dizer "ok". Depois, `npm run test:rls`. O que muda no banco de hoje é só a 0010 (acesso explícito às tabelas antigas).
+- Rodar no Supabase o arquivo `supabase/TUDO.sql` (o banco inteiro, 0001 a 0011; serve no banco vazio e no atual, pode rodar de novo). No fim ele mostra uma CONFERÊNCIA: tudo deve dizer "ok". Depois, `npm run test:rls`. O que muda no banco de hoje é só a 0010 (acesso explícito às tabelas antigas).
 - Criar a primeira academia em Admin → Academias (depois do SQL). Antes de vender: contrato com a academia como controladora e a plataforma como operadora dos dados, revisado por advogado.
 - Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
@@ -108,6 +114,16 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Nutrição:** a base TACO (143 alimentos) agora vem dentro do app; antes dependia do SQL 0006 e por isso a busca estava vazia. Com o SQL rodado, a linha do servidor tem prioridade.
 - **Sincronização:** tabela ou coluna que o servidor ainda não tem não trava mais o resto; o perfil envia o básico e o admin mostra quais SQL faltam.
 
+- **Quem cadastra quem** (c27c20d, d47f137): você (admin do app) cria a academia em Admin → Academias e recebe um convite de dono de 1 uso; manda para a pessoa, ela se cadastra com ele e vira dona só daquela academia. "Novo convite de dono" cancela o anterior que ninguém usou. O dono **não consegue** criar academia nem convite de dono (bloqueado no SQL).
+- **Professor também convida aluno** (d47f137, ff46be2): você disse que quem cadastra alunos é o dono e o professor. O professor só cria convite de aluno e vê só os convites dele; o dono vê todos. Convites de 1, 10, 30 ou 100 usos; aluno ainda precisa de vaga no plano.
+- **"Mesmo dia" é pelo horário de Brasília** (c27c20d): vira à meia-noite de São Paulo. Quem clicar primeiro em "Atender hoje" fica com o aluno; "Liberar" solta para outro. Mandar ficha conta como atender. No dia seguinte qualquer professor pode atender de novo.
+- **Paletas prontas no lugar da cor livre** (d47f137): 8 paletas de duas cores (Lima, Oceano, Brasa, Uva, Ouro, Rosa, Menta, Gelo), todas com contraste alto no fundo escuro. A cor livre que existia antes saiu da tela. Lima continua o padrão.
+- **Logo guardada no banco** (c27c20d): a logo vai como imagem reduzida (até ~180 KB) dentro da academia, sem serviço de arquivos. Se um dia quiser logos grandes, passo para o armazenamento do Supabase.
+- **Foto de perfil** (7b8ea2e): reduzida no aparelho para 256 × 256 (corte quadrado no centro). O professor e o dono veem a foto do aluno; ninguém de fora da academia vê.
+- **Trocar o código e o plano não mexem nos convites** (d47f137): antes, trocar o código da recepção cancelava todos os convites, e trocar o plano mudava os usos de todos. Agora só o código da recepção muda.
+- **Resumo do treino sem troféu** (f49f615): no lugar do troféu entrou o desenho do equipamento mais usado com o selo "Concluído", como na sua referência. Os desenhos são feitos no próprio app em traço (nenhuma foto baixada) e mudam de cor com a paleta da academia.
+- **Rewind só como imagem** (ca17634): sem texto. Botões "Baixar story" e "Baixar PNG"; no celular que permite, também "Postar nos stories", que abre o compartilhar com a imagem pronta. A imagem usa as cores da academia. O PNG quadrado mostra só os 2 primeiros destaques para não apertar.
+
 ## Registro
 
 - 16/12/2026: roteiro criado. Ramo `etapa-3-treino-automatico` com HOME nova, Montar meu treino, corpo rápido e fotos.
@@ -145,3 +161,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 13h25: academias (tela do aluno, painel do dono, área do professor, aba Academias no admin), SQL pendente num arquivo só, documento comercial.
 - 17/12/2026 13h45: card do dono na HOME, Rewind do ano, área do professor fechada para o dono, revisão do SQL 0009.
 - 17/12/2026 15h: HOME do computador refeita em faixas alinhadas (a reclamação do print). Conferi todas as telas em 1440, 1024 e 375 px. Painel do dono no computador, folha A4 do QR, abas acessíveis (setas, Home/End), `supabase/TUDO.sql` com conferência, testado num Postgres de verdade (vazio, de novo e no estado atual: 78 itens ok). 624 testes passam, publicado na Vercel. `test:rls` 28/28 com o convite novo.
+- 17/12/2026 (tarde): papéis separados (admin do app, dono, professor), convites com quantidade, um professor por aluno por dia, fotos, perfil do professor, marca com 8 paletas e logo, desenho do equipamento no treino, Rewind com resumo final em story ou PNG. Migração 0011 no `TUDO.sql`. 668 testes passam; fluxo dos papéis conferido num Postgres local (PGlite).
