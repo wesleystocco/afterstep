@@ -1,5 +1,5 @@
 import {
-  ArrowRight, ArrowsClockwise, ArrowsLeftRight, Barbell, Calendar, Camera, CaretDown, CaretLeft, CaretRight, CaretUp, ChartLineUp, Check, Clock, CloudCheck, CloudSlash, DotsThree, Drop, Eye, Fire, ForkKnife, Gear, Heartbeat, House, Lightning, ListChecks, Moon, PencilSimple, PersonSimpleRun, Play, Pause, Plus, Ruler, Scan, ShieldCheck, SignOut, Sparkle, Star, Target, Timer, Trash, Trophy, User, Warning, WifiSlash, X,
+  ArrowRight, ArrowsClockwise, ArrowsLeftRight, Barbell, Buildings, Calendar, ChalkboardTeacher, Camera, CaretDown, CaretLeft, CaretRight, CaretUp, ChartLineUp, Check, Clock, CloudCheck, CloudSlash, DotsThree, Drop, Eye, Fire, ForkKnife, Gear, Heartbeat, House, Lightning, ListChecks, Lock, Moon, Palette, PencilSimple, PersonSimpleRun, Play, Pause, Plus, QrCode, Ruler, Scan, ShieldCheck, SignOut, Sparkle, Star, Target, Timer, Trash, Trophy, User, UsersThree, Warning, WifiSlash, X,
   type Icon as PhosphorIcon, type IconWeight,
 } from '@phosphor-icons/react';
 
@@ -47,6 +47,12 @@ const ICONS = {
   edit: PencilSimple,
   clock: Clock,
   trophy: Trophy,
+  lock: Lock,
+  gym: Buildings,
+  teacher: ChalkboardTeacher,
+  palette: Palette,
+  qr: QrCode,
+  users: UsersThree,
   'chevron-up': CaretUp,
   'chevron-down': CaretDown,
   swap: ArrowsLeftRight,

@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { achievements } from './achievements';
 import { RewindCard } from '../rewind/RewindCard';
 import { m } from 'motion/react';
 import { useState } from 'react';
@@ -67,6 +68,7 @@ export function Evolution() {
   const weeks = weeklySets(sessions, now, 6);
   const rec = records(sessions, now, names);
   const cons = consistency(sessions, since, now);
+  const badges = achievements(sessions, measurements[0]?.weight_kg ?? null);
   // Peso mais recente de todos (não só do período), para comparar a carga com o corpo de hoje.
   const relative = summary ? relativeText(summary.current, measurements[0]?.weight_kg) : null;
   const lineLabel = summary && exercise
@@ -153,6 +155,22 @@ export function Evolution() {
         </>
         )}
       </div>
+
+      {sessions.length > 0 && (
+        <section className="evo__badges" aria-labelledby="evo-badges">
+          <h2 id="evo-badges" className="evo__badges-title">Conquistas <span>{badges.filter((b) => b.done).length} de {badges.length}</span></h2>
+          <ul aria-label="Conquistas">
+            {badges.map((b) => (
+              <li key={b.id} className={`badge${b.done ? ' is-done' : ''}`}>
+                <span className="badge__icon" aria-hidden="true"><Icon name={b.done ? 'trophy' : 'lock'} size={20} weight={b.done ? 'fill' : 'regular'} /></span>
+                <strong>{b.title}</strong>
+                <span className="badge__text">{b.progress ?? b.text}</span>
+                <span className="sr-only">{b.done ? 'conquistada' : 'ainda não'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </Screen>
   );
 }

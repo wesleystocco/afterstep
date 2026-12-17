@@ -70,6 +70,20 @@ describe('Evolution screen', () => {
     expect(screen.getByText('primeiro registro')).toBeTruthy();
   });
 
+  it('lists achievements, the unlocked ones first and the rest with their progress', async () => {
+    await db.workout_sessions.bulkPut([
+      { ...base, id: 's1', status: 'finished', started_at: daysAgo(20) },
+      { ...base, id: 's2', status: 'finished', started_at: daysAgo(6) },
+    ]);
+    await db.set_logs.bulkPut([log('s1', 'sup', 60), log('s2', 'sup', 65)]);
+    renderScreen();
+    const list = await screen.findByRole('list', { name: 'Conquistas' });
+    const items = within(list).getAllByRole('listitem');
+    expect(items[0].textContent).toContain('Primeiro treino');
+    expect(items[0].className).toContain('is-done');
+    expect(within(list).getByText('2 de 10')).toBeTruthy();
+  });
+
   it('shows the max load of the most trained exercise and switches exercise', async () => {
     await db.workout_sessions.bulkPut([
       { ...base, id: 's1', status: 'finished', started_at: daysAgo(20) },
