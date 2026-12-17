@@ -12,6 +12,10 @@ describe('computeSummary', () => {
     const res = computeSummary(sets, '2026-01-01T10:00:00.000Z', '2026-01-01T10:52:10.000Z');
     expect(res).toEqual({ volumeKg: 1720, setsDone: 3, durationMin: 52 });
   });
+  it('adds body weight to body-weight exercises when it is known', () => {
+    const res = computeSummary([set('fx', 0, 10)], '2026-01-01T10:00:00.000Z', '2026-01-01T10:10:00.000Z', { slugOf: () => 'flexao', bodyKg: 70 });
+    expect(res.volumeKg).toBeCloseTo(448);
+  });
   it('handles a session with no sets', () => {
     expect(computeSummary([], '2026-01-01T10:00:00.000Z', '2026-01-01T10:00:00.000Z')).toEqual({
       volumeKg: 0, setsDone: 0, durationMin: 0,

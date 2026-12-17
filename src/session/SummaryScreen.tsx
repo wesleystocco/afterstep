@@ -12,6 +12,7 @@ import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
 import { finishSession } from './session';
 import { computeSummary, detectPRs } from './summary';
+import { volumeContext } from '../coach/bodyweight';
 import { useSessionView } from './useSessionView';
 import './session.css';
 
@@ -34,14 +35,14 @@ export function SummaryScreen() {
       const { perf, suggestion: sug } = await suggestionFor(first, []);
       if (perf && sug) tip = `${first.exercise.name}: ${explain(sug, perf)}`;
     }
-    return { names, prs, tip };
+    return { names, prs, tip, ctx: await volumeContext() };
   }, [view?.session.id, view?.sets.length]);
 
   if (view === undefined) return <Screen><p className="form-note">Carregando…</p></Screen>;
   if (view === null) return <Navigate to="/" replace />;
   if (view.session.status === 'active') return <Navigate to={`/sessao/${id}`} replace />;
 
-  const summary = computeSummary(view.sets, view.session.started_at, view.session.ended_at ?? view.session.started_at);
+  const summary = computeSummary(view.sets, view.session.started_at, view.session.ended_at ?? view.session.started_at, extra?.ctx);
   const planned = view.items.reduce((n, i) => n + i.sets, 0);
   const exercises = new Set(view.sets.map((s) => s.exercise_id)).size;
   const prs = extra?.prs ?? [];

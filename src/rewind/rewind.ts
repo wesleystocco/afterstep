@@ -1,3 +1,4 @@
+import { volumeContext, volumeKg } from '../coach/bodyweight';
 import { db } from '../db/local';
 import type { Exercise, SetLog, WorkoutSession } from '../db/types';
 
@@ -48,6 +49,8 @@ const bump = <K,>(m: Map<K, number>, k: K, by = 1) => m.set(k, (m.get(k) ?? 0) +
 
 export function buildRewind(input: {
   sessions: WorkoutSession[]; sets: SetLog[]; exercises: Exercise[]; year: number; month: number;
+  /** Peso do corpo, para flexão e barra fixa contarem nos quilos (só com a permissão de medidas). */
+  bodyKg?: number | null;
 }): Rewind {
   const { year, month } = input;
   const finished = input.sessions.filter((s) => s.status === 'finished' && s.deleted_at === null);
@@ -83,7 +86,7 @@ export function buildRewind(input: {
     previousWorkouts: finished.filter((s) => inMonth(s.started_at, prev.getFullYear(), prev.getMonth())).length,
     minutes: mine.reduce((m, s) => m + (s.ended_at ? Math.round((Date.parse(s.ended_at) - Date.parse(s.started_at)) / 60000) : 0), 0),
     reps: sets.reduce((r, l) => r + l.reps, 0),
-    volumeKg: sets.reduce((v, l) => v + l.load_kg * l.reps, 0),
+    volumeKg: Math.round(volumeKg(sets, (id) => byId.get(id)?.slug, input.bodyKg ?? null)),
     favorite: fav ? { name: byId.get(fav[0])?.name ?? 'Exercício', sets: fav[1] } : null,
     split,
     focus,
@@ -142,6 +145,6 @@ export function rewindMonth(now: Date): { year: number; month: number; closed: b
 
 export async function loadRewind(now = new Date()): Promise<Rewind & { closed: boolean }> {
   const { year, month, closed } = rewindMonth(now);
-  const [sessions, sets, exercises] = await Promise.all([db.workout_sessions.toArray(), db.set_logs.toArray(), db.exercises.toArray()]);
-  return { ...buildRewind({ sessions, sets, exercises, year, month }), closed };
+  const [sessions, sets, exercises, ctx] = await Promise.all([db.workout_sessions.toArray(), db.set_logs.toArray(), db.exercises.toArray(), volumeContext()]);
+  return { ...buildRewind({ sessions, sets, exercises, year, month, bodyKg: ctx.bodyKg }), closed };
 }

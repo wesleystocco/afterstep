@@ -44,6 +44,11 @@ describe('buildRewind', () => {
     expect(r.biggestJump).toEqual({ name: 'Agachamento livre', from: 70, to: 80 });
   });
 
+  it('counts body weight in push-ups when it is known', () => {
+    const withPush = buildRewind({ sessions, sets: [...sets, set('d1', 'flexao', 0, 10)], exercises: [...EX, ex('flexao', 'Flexão', 'Peito')], year: 2026, month: 11, bodyKg: 70 });
+    expect(withPush.volumeKg).toBeCloseTo(r.volumeKg + 448);
+  });
+
   it('finds the favorite exercise by number of sets', () => {
     expect(r.favorite).toEqual({ name: 'Supino reto', sets: 4 });
   });

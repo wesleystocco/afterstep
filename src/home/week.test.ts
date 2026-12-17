@@ -61,6 +61,18 @@ describe('recentSessions', () => {
     expect(list[1]).toMatchObject({ volume: 0, sets: 0, minutes: 45 });
   });
 
+  it('counts body weight in push-ups when the body permission is on', async () => {
+    const { saveProfile, defaultConsent, setOptional } = await import('../profile/profile');
+    const { saveMeasurement } = await import('../body/body');
+    await saveProfile({ consent: defaultConsent() });
+    await setOptional('body', true);
+    await saveMeasurement({ weightKg: 70, source: 'Manual' });
+    await db.exercises.put({ id: 'fx', slug: 'flexao', name: 'Flexão', muscle_group: 'Peito', equipment: 'Peso do corpo', updated_at: '', deleted_at: null, server_seq: 1 });
+    await db.workout_sessions.put(session('f', new Date(2026, 11, 14, 18, 0), 20));
+    await db.set_logs.put({ id: 'lf', session_id: 'f', exercise_id: 'fx', set_index: 0, load_kg: 0, reps: 10, rir: null, logged_at: '', updated_at: '', deleted_at: null, server_seq: null, dirty: 0, user_id: 'u1' } as never);
+    expect((await recentSessions(1))[0].volume).toBeCloseTo(448);
+  });
+
   it('respects the limit', async () => {
     await db.workout_sessions.bulkPut([1, 2, 3].map((d) => session(`s${d}`, new Date(2026, 11, d, 18, 0), 30)));
     expect(await recentSessions(2)).toHaveLength(2);

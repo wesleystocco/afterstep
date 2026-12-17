@@ -9,6 +9,7 @@ import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
 import { Icon } from '../ui/icons';
+import { volumeContext, volumeKg } from '../coach/bodyweight';
 import pkg from '../../package.json';
 import { getProfile, saveProfile } from './profile';
 import { GOAL_OPTIONS } from './goals';
@@ -28,7 +29,8 @@ async function loadStats() {
   const finished = (await db.workout_sessions.where('status').equals('finished').toArray()).filter((s) => s.deleted_at === null);
   const ids = new Set(finished.map((s) => s.id));
   const sets = (await db.set_logs.toArray()).filter((l) => l.deleted_at === null && ids.has(l.session_id));
-  return { workouts: finished.length, sets: sets.length, volume: sets.reduce((n, l) => n + l.load_kg * l.reps, 0) };
+  const ctx = await volumeContext();
+  return { workouts: finished.length, sets: sets.length, volume: volumeKg(sets, ctx.slugOf, ctx.bodyKg) };
 }
 import './profile.css';
 import { PHOTO_CREDITS } from '../home/photos';

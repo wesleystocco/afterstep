@@ -1,7 +1,12 @@
+import { volumeKg as liftedKg } from '../coach/bodyweight';
 import type { SetLog } from '../db/types';
 
-export function computeSummary(sets: SetLog[], startedAt: string, endedAt: string) {
-  const volumeKg = sets.reduce((n, s) => n + s.load_kg * s.reps, 0);
+/** ctx: slug de cada exercício e peso do corpo, para a flexão e a barra fixa contarem no volume. */
+export function computeSummary(
+  sets: SetLog[], startedAt: string, endedAt: string,
+  ctx?: { slugOf: (exerciseId: string) => string | undefined; bodyKg: number | null },
+) {
+  const volumeKg = liftedKg(sets, ctx?.slugOf ?? (() => undefined), ctx?.bodyKg ?? null);
   const durationMin = Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60000);
   return { volumeKg, setsDone: sets.length, durationMin };
 }

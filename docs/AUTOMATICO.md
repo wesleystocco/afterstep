@@ -78,6 +78,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Rewind: recordes.** Nova tela depois do exercício do mês: quantas vezes um exercício passou da melhor carga de antes (a primeira vez não conta) e o maior salto ("Supino reto, de 60 kg para 70 kg"). Some quando não houve recorde. Também entra no texto do Compartilhar.
 - **HOME reordenada:** treino de hoje, check-in, coach, semana, Rewind, plano, água/nutrição, corpo, últimos treinos. O que muda o treino de hoje fica colado nele. Rewind na HOME só com 4+ treinos no mês ou na semana em que o mês fechou (em Evolução aparece sempre). No desktop a grade preenche buracos (dense): coach e check-in ao lado do treino.
 - **Rewind como imagem:** o Compartilhar manda um PNG 1080×1920 (story) desenhado no aparelho, com treinos em fonte de cartaz, minutos, repetições, recordes (ou kg), exercício do mês e a barra de regiões. Sem suporte a arquivo, cai no texto. Botão "Baixar imagem" para o computador.
+- **Peso do corpo no volume:** flexão conta ~64% do peso, barra fixa 100%, mergulho no banco 50% (prancha e abdominal ficam de fora). Vale no resumo do treino, nos últimos treinos da HOME, no total do Perfil e no Rewind. Só com a permissão de medidas. **Percentuais provisórios, para um profissional revisar** (`src/coach/bodyweight.ts`).
 
 ## Registro
 
@@ -110,3 +111,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 11h45: Rewind com recordes do mês.
 - 17/12/2026 12h10: hierarquia da HOME, conferida em 375 px e 1440 px.
 - 17/12/2026 12h40: Rewind compartilha imagem de story.
+- 17/12/2026 13h10: peso do corpo conta no volume de flexão e barra fixa.

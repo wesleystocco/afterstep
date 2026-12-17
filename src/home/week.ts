@@ -1,3 +1,4 @@
+import { volumeContext, volumeKg } from '../coach/bodyweight';
 import { db } from '../db/local';
 import type { Routine, WorkoutSession } from '../db/types';
 
@@ -46,6 +47,7 @@ export async function recentSessions(limit = 5): Promise<RecentSession[]> {
     .filter((s) => s.status === 'finished' && s.deleted_at === null)
     .sort((a, b) => b.started_at.localeCompare(a.started_at))
     .slice(0, limit);
+  const ctx = await volumeContext();
   return Promise.all(done.map(async (s) => {
     const logs = (await db.set_logs.where('session_id').equals(s.id).toArray()).filter((l) => l.deleted_at === null);
     const end = s.ended_at ? new Date(s.ended_at).getTime() : new Date(s.started_at).getTime();
@@ -55,7 +57,7 @@ export async function recentSessions(limit = 5): Promise<RecentSession[]> {
       startedAt: s.started_at,
       minutes: Math.max(0, Math.round((end - new Date(s.started_at).getTime()) / 60000)),
       sets: logs.length,
-      volume: logs.reduce((n, l) => n + l.load_kg * l.reps, 0),
+      volume: volumeKg(logs, ctx.slugOf, ctx.bodyKg),
     };
   }));
 }
