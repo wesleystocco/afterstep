@@ -1,4 +1,5 @@
 import type { Activity, Goal, Preferences, Profile } from '../db/types';
+import { goalTitle } from '../profile/goals';
 import { WEEKDAYS } from './plan';
 
 /**
@@ -20,9 +21,6 @@ const MINUTES_PER_SESSION = 40;
 export const ACTIVITY_LABEL: Record<Activity, string> = {
   caminhada: 'Caminhada', corrida: 'Corrida', bicicleta: 'Bicicleta', natacao: 'Natação',
   eliptico: 'Elíptico', danca_luta: 'Dança ou luta', esporte: 'Esporte com bola',
-};
-const GOAL_LABEL: Record<Goal, string> = {
-  emagrecimento: 'Reduzir gordura', saude: 'Saúde geral', condicionamento: 'Condicionamento', hipertrofia: 'Hipertrofia', forca: 'Força',
 };
 /** Segunda primeiro, domingo por último. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -52,9 +50,9 @@ export function cardioPlan(input: { goal: Goal; days: number; preferences?: Pref
     .map((day) => ({ day, minutes: each, afterStrength: true }));
 
   const reasons = [
-    `${GOAL_LABEL[input.goal]}: cerca de ${minutes} minutos de aeróbico por semana (a OMS recomenda 150 a 300 para adultos).`,
+    `${goalTitle(input.goal)}: cerca de ${minutes} minutos de aeróbico por semana (a OMS recomenda 150 a 300 para adultos).`,
   ];
-  if (minutes === SECONDARY_MINUTES && secondary) reasons.push(`${GOAL_LABEL[secondary]} como segundo objetivo: o aeróbico sobe para ${SECONDARY_MINUTES} minutos.`);
+  if (minutes === SECONDARY_MINUTES && secondary) reasons.push(`${goalTitle(secondary)} como segundo objetivo: o aeróbico sobe para ${SECONDARY_MINUTES} minutos.`);
   reasons.push(allowed[0] ? `${ACTIVITY_LABEL[activity]} porque você gosta: o melhor treino é o que dá para manter.` : 'Caminhada: fácil de encaixar e de baixo impacto.');
   for (const a of likes) {
     if (prefs.avoid_impact && IMPACT.has(a)) reasons.push(`${ACTIVITY_LABEL[a]} fica de fora porque você prefere evitar impacto.`);

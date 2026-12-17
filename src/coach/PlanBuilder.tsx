@@ -4,6 +4,7 @@ import { BodyTypePicker, bodyTypeTitle } from '../body/BodyTypePicker';
 import { latestMeasurement } from '../body/body';
 import { db } from '../db/local';
 import type { BodyType, Exercise, Goal, Preferences, TrainPlace } from '../db/types';
+import { GOAL_OPTIONS } from '../profile/goals';
 import { bodyEnabled, getProfile, saveProfile } from '../profile/profile';
 import { DAY_SHORT } from '../train/days';
 import { estimateMinutes } from '../train/routines';
@@ -17,13 +18,8 @@ import { ACTIVITY_LABEL, cardioPlan, type CardioPlan } from './cardio';
 import { SafetyNote } from './SafetyNote';
 import './plan.css';
 
-const GOALS: Array<{ value: Goal; label: string; icon: IconName }> = [
-  { value: 'hipertrofia', label: 'Hipertrofia', icon: 'dumbbell' },
-  { value: 'forca', label: 'Força', icon: 'bolt' },
-  { value: 'emagrecimento', label: 'Reduzir gordura', icon: 'target' },
-  { value: 'condicionamento', label: 'Condicionamento', icon: 'run' },
-  { value: 'saude', label: 'Saúde geral', icon: 'heart' },
-];
+const GOAL_ICON: Record<Goal, IconName> = { hipertrofia: 'dumbbell', forca: 'bolt', emagrecimento: 'target', condicionamento: 'run', saude: 'heart' };
+const GOALS: Array<{ value: Goal; label: string; icon: IconName }> = GOAL_OPTIONS.map((o) => ({ value: o.value, label: o.title, icon: GOAL_ICON[o.value] }));
 const DAYS = [2, 3, 4, 5, 6];
 const MINUTES = [30, 45, 60, 75];
 const PLACES: Array<{ value: TrainPlace; label: string; hint: string; icon: IconName }> = [

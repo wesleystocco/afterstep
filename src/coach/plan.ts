@@ -3,6 +3,7 @@ import { saveRow, softDelete } from '../db/repo';
 import type { BodyType, Exercise, Goal, TrainPlace } from '../db/types';
 import { listText } from '../evolution/stats';
 import { formatKg } from '../lib/format';
+import { goalTitle } from '../profile/goals';
 import { markPlanBuilt } from './review';
 import { startingLoad } from './startLoad';
 import { repRangeFor, type TemplateRoutine } from './templates';
@@ -75,10 +76,6 @@ const PLACE_TEXT: Record<TrainPlace, string> = {
   academia: 'Na academia: barras, máquinas e cabos entram no plano.',
   casa: 'Em casa: só exercícios com peso do corpo e halteres.',
 };
-const GOAL_TEXT: Record<Goal, string> = {
-  hipertrofia: 'Hipertrofia', forca: 'Força', condicionamento: 'Condicionamento', saude: 'Saúde geral', emagrecimento: 'Reduzir gordura',
-};
-
 export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
   const days = Math.min(6, Math.max(2, Math.round(input.days)));
   const count = exercisesFor(input.minutes);
@@ -140,8 +137,8 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
     `${input.minutes} minutos por treino: até ${count} exercícios.`,
     PLACE_TEXT[input.place],
     lean
-      ? `${GOAL_TEXT[input.goal]}: ${min} a ${max} repetições, descanso 15 s mais curto e abdominal no fim.`
-      : `${GOAL_TEXT[input.goal]}: ${min} a ${max} repetições por série.`,
+      ? `${goalTitle(input.goal)}: ${min} a ${max} repetições, descanso 15 s mais curto e abdominal no fim.`
+      : `${goalTitle(input.goal)}: ${min} a ${max} repetições por série.`,
   ];
   if (heavyFirst) reasons.push('Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições.');
   if (physique && input.bodyType === 'gordura') reasons.push('Físico com gordura acumulada: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
