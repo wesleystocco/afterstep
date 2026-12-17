@@ -84,3 +84,9 @@
 .cardio-today svg { color: #48c9de; flex: none; margin-top: 2px; }
 .cardio-today span { display: grid; gap: 2px; }
 .cardio-today small { color: var(--muted); font-size: 12px; }
+
+/* Aviso fixo: quando parar (Montar meu treino e sessão). */
+.safety { margin: 14px 0; padding: 10px 14px; border-radius: 16px; background: rgba(255, 159, 67, 0.07); border: 1px solid rgba(255, 159, 67, 0.25); font-size: 13px; line-height: 19px; }
+.safety summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: var(--orange); list-style: none; }
+.safety summary::-webkit-details-marker { display: none; }
+.safety p { margin: 8px 0 0; color: var(--muted); }

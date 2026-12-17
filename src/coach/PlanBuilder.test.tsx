@@ -77,5 +77,6 @@ describe('Montar meu treino: aeróbico', () => {
     expect(rows.map((r) => r.textContent)).toEqual(['TerBicicleta40 min', 'QuiBicicleta40 min', 'SábBicicleta40 min', 'DomBicicleta40 min']);
     const why = screen.getByRole('region', { name: 'Por que assim' });
     expect(why.textContent).toContain('Corrida fica de fora porque você prefere evitar impacto.');
+    expect(screen.getByRole('group', { name: 'Quando parar' }).textContent).toContain('tontura');
   });
 });

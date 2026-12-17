@@ -49,6 +49,13 @@ describe('Sessão de treino', () => {
     expect(progress.getAttribute('aria-valuenow')).toBe('0');
   });
 
+  it('keeps the signs to stop the workout one tap away', async () => {
+    at(`/sessao/${await plan()}`);
+    const note = await screen.findByRole('group', { name: 'Quando parar' });
+    expect(note.textContent).toContain('dor no peito');
+    expect(note.textContent).toContain('procure atendimento');
+  });
+
   it('completing a set lists it, advances the set and starts the rest ring that can be skipped', async () => {
     const id = await plan();
     at(`/sessao/${id}`);

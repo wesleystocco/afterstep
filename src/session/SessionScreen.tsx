@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SafetyNote } from '../coach/SafetyNote';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { formatSuggestion, startValues, type Suggestion } from '../coach/rules';
@@ -228,6 +229,7 @@ export function SessionScreen() {
           <div className="session__cta">
             <Button className="btn--cta" onClick={complete}>Concluir série<span className="btn__chip"><Icon name="check" size={18} weight="bold" /></span></Button>
           </div>
+          <SafetyNote />
         </>
       )}
     </Screen>

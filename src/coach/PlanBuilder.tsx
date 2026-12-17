@@ -14,6 +14,7 @@ import { Screen } from '../ui/Screen';
 import { NeuralNet } from './NeuralNet';
 import { applyPlan, buildPlan, type PlanInput, type PlanResult } from './plan';
 import { ACTIVITY_LABEL, cardioPlan, type CardioPlan } from './cardio';
+import { SafetyNote } from './SafetyNote';
 import './plan.css';
 
 const GOALS: Array<{ value: Goal; label: string; icon: IconName }> = [
@@ -183,6 +184,7 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
           <h2>Por que assim</h2>
           <ul>{[...result.reasons, ...(cardio?.reasons ?? [])].map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
+        <SafetyNote />
         <div className="planb__actions">
           <Button className="btn--cta" onClick={use} disabled={saving}>
             Usar este plano
