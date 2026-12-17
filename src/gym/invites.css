@@ -1,0 +1,24 @@
+/* Código de convite: grande para ditar no balcão, com copiar ao lado. */
+.invite-code { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.invite-code__value { font-family: var(--font-poster, var(--font-display)); font-size: 22px; letter-spacing: 0.08em; color: var(--chalk); }
+.invite-code__copy { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: var(--chalk); font: inherit; font-size: 13px; cursor: pointer; }
+.invite-code__copy:hover { border-color: rgba(var(--lime-rgb), 0.5); }
+
+.invites__done { display: grid; gap: 8px; }
+.invites__line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.invites__actions { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+
+/* Lista de convites da academia */
+.invites__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.invites__item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.07); }
+.invites__item.is-off { opacity: 0.5; }
+.invites__meta { grid-column: 1 / -1; }
+.invites__role { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: rgba(var(--lime-rgb), 0.14); color: var(--lime); }
+.invites__role--coach { background: rgba(195, 176, 255, 0.16); color: var(--violet-light, #c3b0ff); }
+.invites__form { display: grid; gap: 12px; }
+.invites__uses { display: flex; gap: 8px; flex-wrap: wrap; }
+.invites__meta { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.invites__count { font-size: 14px; color: var(--chalk); }

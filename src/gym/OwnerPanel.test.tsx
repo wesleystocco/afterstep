@@ -5,14 +5,17 @@ import type { MyGym } from './gym';
 import { OwnerPanel } from './OwnerPanel';
 
 const api = vi.hoisted(() => ({
-  gymOverview: vi.fn(), gymMembers: vi.fn(), setMemberRole: vi.fn(), removeMember: vi.fn(), updateBrand: vi.fn(), rotateCode: vi.fn(),
+  gymOverview: vi.fn(), gymMembers: vi.fn(), setMemberRole: vi.fn(), removeMember: vi.fn(), setBrand: vi.fn(), rotateCode: vi.fn(),
+  gymInvites: vi.fn(), createInvite: vi.fn(), revokeInvite: vi.fn(),
 }));
 vi.mock('./api', () => api);
+const card = vi.hoisted(() => ({ imageToDataUrl: vi.fn() }));
+vi.mock('../profile/card', async (orig) => ({ ...(await orig<typeof import('../profile/card')>()), imageToDataUrl: card.imageToDataUrl }));
 vi.mock('qrcode', () => ({ toString: async () => '<svg><path d="M0 0"/></svg>' }));
 
 const owner: MyGym = {
   id: 'g1', name: 'Academia Forte', brand_color: '#ff9c55', logo_url: null, role: 'owner',
-  share_training: false, join_code: 'AB12CD34', plan: 'pro', seat_limit: 300,
+  share_training: false, join_code: 'AB12CD34', plan: 'pro', seat_limit: 300, palette: 'brasa',
 };
 const overview = {
   members: 200, students: 190, coaches: 4, new_members: 12, active: 150, workouts: 1420, checkins: 900,
@@ -56,7 +59,7 @@ describe('OwnerPanel', () => {
     ] });
     api.setMemberRole.mockResolvedValue({ ok: true, data: undefined });
     at();
-    fireEvent.click(await screen.findByRole('tab', { name: 'Alunos' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Membros' }));
     fireEvent.click(await screen.findByRole('button', { name: /Sumidos há 14\+ dias \(1\)/ }));
     const list = screen.getByRole('list', { name: 'Membros' });
     expect(within(list).getByText('Bia')).toBeTruthy();
@@ -64,17 +67,69 @@ describe('OwnerPanel', () => {
     await waitFor(() => expect(api.setMemberRole).toHaveBeenCalledWith('u1', 'coach'));
   });
 
-  it('refuses a brand color that would be unreadable and saves a good one', async () => {
+  it('shows each member with their photo, or initials when there is none', async () => {
     await setMeta('gym', owner);
-    api.updateBrand.mockResolvedValue({ ok: true, data: undefined });
+    api.gymMembers.mockResolvedValue({ ok: true, data: [
+      { user_id: 'u1', name: 'Bia Lima', role: 'student', joined_at: '2026-10-01T00:00:00Z', last_workout_at: null, last_checkin_at: null, avatar: 'data:image/webp;base64,AAAA' },
+      { user_id: 'u2', name: 'Caio Reis', role: 'coach', joined_at: '2026-10-01T00:00:00Z', last_workout_at: null, last_checkin_at: null, avatar: null },
+    ] });
+    at();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Membros' }));
+    const list = await screen.findByRole('list', { name: 'Membros' });
+    expect(within(list).getByRole('img', { name: 'Foto de Bia Lima' }).getAttribute('src')).toBe('data:image/webp;base64,AAAA');
+    expect(within(list).getByText('CR')).toBeTruthy();
+  });
+
+  it('picks a palette from the ready ones (no free color) and saves name and palette', async () => {
+    await setMeta('gym', owner);
+    api.setBrand.mockResolvedValue({ ok: true, data: undefined });
     at();
     fireEvent.click(await screen.findByRole('tab', { name: 'Marca' }));
-    const input = screen.getByLabelText('Ou digite a cor (ex.: #ff9c55)');
-    fireEvent.change(input, { target: { value: '#1a237e' } });
-    expect(screen.getByRole('button', { name: 'Salvar marca' }).hasAttribute('disabled')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Usar a cor #48c9de' }));
+    expect(screen.queryByLabelText(/digite a cor/)).toBeNull();
+    const group = screen.getByRole('radiogroup', { name: 'Paleta de cores' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(8);
+    expect(within(group).getByRole('radio', { name: /Brasa/ }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(within(group).getByRole('radio', { name: /Oceano/ }));
+    fireEvent.change(screen.getByLabelText('Nome da academia'), { target: { value: 'Forte Centro' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar marca' }));
-    await waitFor(() => expect(api.updateBrand).toHaveBeenCalledWith('Academia Forte', '#48c9de', null));
+    await waitFor(() => expect(api.setBrand).toHaveBeenCalledWith('Forte Centro', 'oceano', undefined));
+  });
+
+  it('uploads a logo from the device, shrinks it, and can take it off', async () => {
+    await setMeta('gym', { ...owner, logo_url: 'data:image/png;base64,OLD' });
+    api.setBrand.mockResolvedValue({ ok: true, data: undefined });
+    card.imageToDataUrl.mockResolvedValue('data:image/webp;base64,LOGO');
+    at();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Marca' }));
+    fireEvent.change(screen.getByLabelText('Enviar logo'), { target: { files: [new File(['x'], 'logo.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(card.imageToDataUrl).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar marca' }));
+    await waitFor(() => expect(api.setBrand).toHaveBeenLastCalledWith('Academia Forte', 'brasa', 'data:image/webp;base64,LOGO'));
+    fireEvent.click(screen.getByRole('button', { name: 'Tirar logo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar marca' }));
+    await waitFor(() => expect(api.setBrand).toHaveBeenLastCalledWith('Academia Forte', 'brasa', ''));
+  });
+
+  it('creates invites for coaches and students with a number of uses, and cancels one', async () => {
+    await setMeta('gym', owner);
+    api.gymInvites.mockResolvedValue({ ok: true, data: [
+      { code: 'PROF1234', role: 'coach', max_uses: 1, uses: 0, revoked: false, created_at: '2026-12-16T10:00:00Z', created_by_name: 'Dono' },
+      { code: 'ALUN5678', role: 'student', max_uses: 30, uses: 12, revoked: false, created_at: '2026-12-15T10:00:00Z', created_by_name: 'Ana' },
+    ] });
+    api.createInvite.mockResolvedValue({ ok: true, data: 'NOVO0001' });
+    api.revokeInvite.mockResolvedValue({ ok: true, data: undefined });
+    at();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Convites' }));
+    const list = await screen.findByRole('list', { name: 'Convites da academia' });
+    expect(within(list).getByText('12 de 30 usados')).toBeTruthy();
+    expect(within(list).getByText(/criado por Ana/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Professor' }));
+    fireEvent.click(screen.getByRole('radio', { name: '1 pessoa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Criar convite' }));
+    await waitFor(() => expect(api.createInvite).toHaveBeenCalledWith('coach', 1));
+    expect((await screen.findByRole('status')).textContent).toContain('NOVO0001');
+    fireEvent.click(within(list).getByRole('button', { name: 'Cancelar convite PROF1234' }));
+    await waitFor(() => expect(api.revokeInvite).toHaveBeenCalledWith('PROF1234'));
   });
 
   it('shows the front desk QR with the join code', async () => {

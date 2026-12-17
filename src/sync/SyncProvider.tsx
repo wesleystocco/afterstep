@@ -3,7 +3,7 @@ import { signOut } from '../auth/auth';
 import { useAuth } from '../auth/AuthProvider';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getMeta } from '../db/local';
-import { applyBrand, cachedGym, refreshGym } from '../gym/gym';
+import { applyPalette, cachedGym, refreshGym } from '../gym/gym';
 import { supabase } from '../lib/supabase';
 import { startAutoSync, type SyncState } from './autosync';
 import { createSupabaseRemote } from './remote';
@@ -31,8 +31,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   // Cor da academia: vem do aparelho (funciona offline) e se atualiza quando o servidor responde.
-  const brand = useLiveQuery(async () => (await cachedGym())?.brand_color ?? null, []);
-  useEffect(() => { if (brand !== undefined) applyBrand(brand); }, [brand]);
+  // Texto simples para o efeito só rodar quando a paleta muda de verdade.
+  const brand = useLiveQuery(async () => { const g = await cachedGym(); return g ? `${g.palette ?? ''}|${g.brand_color}` : null; }, []);
+  useEffect(() => {
+    if (brand === undefined) return;
+    const [palette, brandColor] = brand ? brand.split('|') : [];
+    applyPalette(brand ? { palette: palette || null, brand_color: brandColor } : null);
+  }, [brand]);
 
   return <SyncContext.Provider value={state}>{children}</SyncContext.Provider>;
 }

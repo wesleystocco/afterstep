@@ -1,5 +1,5 @@
 import { getMeta, resetLocalData, setMeta } from '../db/local';
-import { applyBrand, brandOk, gymErrorText, hexToRgb, refreshGym, type MyGym } from './gym';
+import { applyBrand, applyPalette, brandOk, gymErrorText, hexToRgb, PALETTES, paletteOf, refreshGym, type MyGym } from './gym';
 
 const rpc = vi.fn();
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
@@ -35,6 +35,37 @@ describe('brand colors', () => {
     expect(s.getPropertyValue('--lime')).toBe('');
     applyBrand(null);
     expect(s.getPropertyValue('--lime-rgb')).toBe('');
+  });
+});
+
+describe('paletas da academia', () => {
+  it('every palette has a name, a main color and an accent, both legible on the dark background', () => {
+    expect(PALETTES.map((p) => p.key)).toEqual(['lima', 'oceano', 'brasa', 'uva', 'ouro', 'rosa', 'menta', 'gelo']);
+    for (const p of PALETTES) {
+      expect(p.name.length).toBeGreaterThan(2);
+      expect(brandOk(p.main)).toBe(true);
+      expect(brandOk(p.accent)).toBe(true);
+      expect(p.accent).not.toBe(p.main);
+    }
+  });
+  it('matches the colors the server writes for each palette (0011, palette_color)', () => {
+    const sql = { lima: '#b7f34d', oceano: '#48c9de', brasa: '#ff9c55', uva: '#c3b0ff', ouro: '#ffd23f', rosa: '#ff6b8a', menta: '#5ee6a8', gelo: '#f3f4f5' };
+    for (const p of PALETTES) expect(p.main).toBe(sql[p.key as keyof typeof sql]);
+  });
+  it('finds the palette of a gym, also for gyms saved before palettes existed', () => {
+    expect(paletteOf({ palette: 'brasa', brand_color: '#ff9c55' }).key).toBe('brasa');
+    expect(paletteOf({ brand_color: '#48c9de' }).key).toBe('oceano');
+    expect(paletteOf({ brand_color: '#123456' }).key).toBe('lima');
+    expect(paletteOf(null).key).toBe('lima');
+  });
+  it('paints main and accent; without a gym the app goes back to lime and lilac', () => {
+    const s = document.documentElement.style;
+    applyPalette({ palette: 'oceano', brand_color: '#48c9de' });
+    expect(s.getPropertyValue('--lime')).toBe('#48c9de');
+    expect(s.getPropertyValue('--violet-light')).toBe(PALETTES[1].accent);
+    applyPalette(null);
+    expect(s.getPropertyValue('--lime')).toBe('');
+    expect(s.getPropertyValue('--violet-light')).toBe('');
   });
 });
 

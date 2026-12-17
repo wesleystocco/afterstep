@@ -2,22 +2,24 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Button } from '../ui/Button';
-import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
 import { TabPanel, Tabs } from '../ui/Tabs';
 import { Icon } from '../ui/icons';
+import { Avatar } from '../ui/Avatar';
 import {
-  gymMembers, gymOverview, removeMember, rotateCode, setMemberRole, updateBrand, type GymMember, type GymOverview,
+  gymMembers, gymOverview, removeMember, rotateCode, setMemberRole, type GymMember, type GymOverview,
 } from './api';
-import { BRAND_PRESETS, brandOk, cachedGym, ROLE_LABEL, type MyGym } from './gym';
+import { cachedGym, ROLE_LABEL, type MyGym } from './gym';
+import { GymInvites } from './GymInvites';
+import { OwnerBrand } from './OwnerBrand';
 import { GymMark } from './GymMark';
 import { checkinUrl, engagement, inactiveMembers, lastSeenText, peakHours, planLabel } from './panel';
 import './gym.css';
 import './owner.css';
 
-type Tab = 'overview' | 'members' | 'brand' | 'desk';
-const TABS: Array<[Tab, string]> = [['overview', 'Resumo'], ['members', 'Alunos'], ['brand', 'Marca'], ['desk', 'Recepção']];
+type Tab = 'overview' | 'members' | 'invites' | 'brand' | 'desk';
+const TABS: Array<[Tab, string]> = [['overview', 'Resumo'], ['members', 'Membros'], ['invites', 'Convites'], ['brand', 'Marca'], ['desk', 'Recepção']];
 const PERIODS = [7, 30, 90] as const;
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const int = new Intl.NumberFormat('pt-BR');
@@ -42,7 +44,8 @@ export function OwnerPanel() {
       <TabPanel id="owner" value={tab} className="owner__panel">
         {tab === 'overview' && <Overview gym={gym} />}
         {tab === 'members' && <Members />}
-        {tab === 'brand' && <Brand gym={gym} />}
+        {tab === 'invites' && <GymInvites canInviteCoach />}
+        {tab === 'brand' && <OwnerBrand gym={gym} />}
         {tab === 'desk' && <Desk gym={gym} />}
       </TabPanel>
     </Screen>
@@ -137,9 +140,12 @@ function Members() {
       <ul className="owner__members" aria-label="Membros">
         {shown.map((m) => (
           <li key={m.user_id} className="owner__member">
-            <span className="owner__member-main">
-              <strong>{m.name}</strong>
-              <small>{ROLE_LABEL[m.role]} · {lastSeenText(m)}</small>
+            <span className="owner__member-who">
+              <Avatar src={m.avatar} name={m.name} size={40} alt={m.avatar ? `Foto de ${m.name}` : ''} />
+              <span className="owner__member-main">
+                <strong>{m.name}</strong>
+                <small>{ROLE_LABEL[m.role]} · {lastSeenText(m)}</small>
+              </span>
             </span>
             {m.role !== 'owner' && (
               confirm === m.user_id ? (
@@ -158,49 +164,9 @@ function Members() {
             )}
           </li>
         ))}
-        {shown.length === 0 && <li className="form-note">{onlyMissing ? 'Ninguém sumido. Ótimo sinal.' : 'Ninguém ainda. Mostre o QR da aba Recepção para os alunos entrarem.'}</li>}
+        {shown.length === 0 && <li className="form-note">{onlyMissing ? 'Ninguém sumido. Ótimo sinal.' : 'Ninguém ainda. Crie convites na aba Convites ou mostre o QR da Recepção.'}</li>}
       </ul>
     </div>
-  );
-}
-
-function Brand({ gym }: { gym: MyGym }) {
-  const [name, setName] = useState(gym.name);
-  const [color, setColor] = useState(gym.brand_color);
-  const [logo, setLogo] = useState(gym.logo_url ?? '');
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const colorOk = brandOk(color);
-  const logoOk = logo.trim() === '' || /^https:\/\/\S+$/.test(logo.trim());
-  const valid = name.trim().length >= 2 && colorOk && logoOk;
-  return (
-    <form className="owner__stack" onSubmit={async (e) => {
-      e.preventDefault();
-      if (!valid) return;
-      const r = await updateBrand(name.trim(), color, logo.trim() || null);
-      setMsg(r.ok ? { ok: true, text: 'Marca salva. Os alunos veem na próxima vez que abrirem o app.' } : { ok: false, text: r.error });
-    }}>
-      <GlassCard className="owner__brand-preview" style={{ ['--lime' as string]: colorOk ? color : undefined }}>
-        <GymMark gym={{ name: name || gym.name, logo_url: logoOk && logo.trim() ? logo.trim() : null }} />
-        <span><strong>{name || gym.name}</strong><small>Assim o app aparece para os alunos</small></span>
-      </GlassCard>
-      <Field id="brand-name" label="Nome da academia" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-      <fieldset className="owner__colors">
-        <legend>Cor da marca</legend>
-        <div className="owner__swatches">
-          {BRAND_PRESETS.map((c) => (
-            <button key={c} type="button" className={`owner__swatch${c === color ? ' is-on' : ''}`} style={{ background: c }}
-              aria-label={`Usar a cor ${c}`} aria-pressed={c === color} onClick={() => setColor(c)} />
-          ))}
-        </div>
-        <Field id="brand-color" label="Ou digite a cor (ex.: #ff9c55)" value={color} onChange={(e) => setColor(e.target.value.trim())} />
-        {!colorOk && <p className="form-error">Escolha uma cor mais clara: sobre o fundo escuro ela precisa ficar legível.</p>}
-      </fieldset>
-      <Field id="brand-logo" label="Endereço do logo (https://, opcional)" value={logo} inputMode="url" onChange={(e) => setLogo(e.target.value)} />
-      {!logoOk && <p className="form-error">Use um endereço que comece com https://</p>}
-      <p className="form-note">Dica: um logo quadrado, com fundo transparente, fica melhor. Sem logo, o app usa a inicial do nome na cor da marca.</p>
-      {msg && <p className={msg.ok ? 'form-success' : 'form-error'} role="status">{msg.text}</p>}
-      <Button type="submit" disabled={!valid}>Salvar marca</Button>
-    </form>
   );
 }
 

@@ -352,6 +352,30 @@ begin
                  from public.gyms g order by g.created_at desc;
 end $$;
 
+-- Trocar o código da recepção não derruba os convites de professor, de aluno nem o do dono.
+create or replace function public.gym_rotate_code() returns text
+language plpgsql security definer set search_path = public as $$
+declare v_gym public.gyms; v_code text := public.new_code();
+begin
+  if coalesce(public.my_gym_role(), '') <> 'owner' then raise exception 'forbidden'; end if;
+  select * into v_gym from public.gyms where id = public.my_gym();
+  update public.invites set revoked = true where code = v_gym.join_code;
+  insert into public.invites (code, max_uses, gym_id, gym_role, created_by)
+    values (v_code, least(1000, greatest(1, v_gym.seat_limit)), v_gym.id, 'student', auth.uid());
+  update public.gyms set join_code = v_code where id = v_gym.id;
+  return v_code;
+end $$;
+
+-- Mudar o plano mexe só no código da recepção; os convites com número de usos ficam como o dono criou.
+create or replace function public.admin_update_gym_plan(p_gym uuid, p_plan text, p_seats int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  update public.gyms set plan = p_plan, seat_limit = p_seats where id = p_gym;
+  update public.invites i set max_uses = least(1000, greatest(1, p_seats))
+    from public.gyms g where g.id = p_gym and i.code = g.join_code;
+end $$;
+
 -- ---------- permissões ----------
 revoke execute on function public.gym_today(), public.palette_color(text), public.new_code() from public, anon;
 grant execute on function public.gym_today(), public.palette_color(text), public.new_code() to authenticated;
