@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { db } from '../db/local';
 import { getProfile, nutritionEnabled } from '../profile/profile';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
@@ -10,7 +9,7 @@ import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { Sheet } from '../ui/Sheet';
 import { localDay } from '../water/water';
-import { addFood, addManual, isMeal, mealLabel, portion, recentFoods, searchFoods, type Macros } from './nutrition';
+import { addFood, addManual, commonFoods, isMeal, mealLabel, portion, recentFoods, searchFoods, type Macros } from './nutrition';
 import { fmtG, fmtKcal, parseGrams } from './format';
 import { parseDecimal } from '../body/body';
 import './nutrition.css';
@@ -32,7 +31,7 @@ export function FoodSearch() {
   const recents = useLiveQuery(() => recentFoods(), []);
   const [tab, setTab] = useState<'results' | 'recent' | null>(null);
   const results = useLiveQuery(() => searchFoods(query), [query]);
-  const baseSize = useLiveQuery(() => db.foods.count(), []);
+  const common = useLiveQuery(() => commonFoods(), []);
   const [picked, setPicked] = useState<Pick | null>(null);
   const [grams, setGrams] = useState('100');
   const [manual, setManual] = useState<ManualText | null>(null);
@@ -76,7 +75,7 @@ export function FoodSearch() {
 
   const shown = current === 'recent'
     ? (recents ?? []).map((r) => ({ key: `r-${r.name}`, name: r.name, food_id: r.food_id, per100: r as Macros, grams: r.lastGrams }))
-    : (results ?? []).map((f) => ({ key: f.id, name: f.name, food_id: f.id, per100: f as Macros, grams: 100 }));
+    : (query.trim() === '' ? common ?? [] : results ?? []).map((f) => ({ key: f.id, name: f.name, food_id: f.id, per100: f as Macros, grams: 100 }));
   const preview = picked && parseGrams(grams) !== null ? portion(picked.per100, parseGrams(grams)!) : null;
 
   return (
@@ -106,11 +105,11 @@ export function FoodSearch() {
               ? 'Os alimentos que você registrar aparecem aqui.'
               : query.trim() === ''
                 ? 'Digite o nome de um alimento.'
-                : baseSize === 0
-                  ? 'A base de alimentos ainda não chegou ao aparelho. Conecte-se à internet uma vez, ou crie o alimento manualmente.'
-                  : `Nada encontrado para “${query.trim()}”. Crie o alimento manualmente.`}
+                : `Nada encontrado para “${query.trim()}”. Crie o alimento manualmente.`}
           </p>
         ) : (
+          <>
+          {current === 'results' && query.trim() === '' && <p className="food-list__title">Mais comuns</p>}
           <ul>
             {shown.map((f) => (
               <li key={f.key}>
@@ -121,6 +120,7 @@ export function FoodSearch() {
               </li>
             ))}
           </ul>
+          </>
         )}
       </div>
 

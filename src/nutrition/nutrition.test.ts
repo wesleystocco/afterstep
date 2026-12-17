@@ -66,8 +66,8 @@ it('totals the day and groups by meal, ignoring removed entries', async () => {
 });
 
 it('finds foods ignoring accents, case and word order', async () => {
-  expect((await searchFoods('pao')).map((f) => f.slug)).toEqual(['pao-frances']);
-  expect((await searchFoods('FRANGO peito')).map((f) => f.slug)).toEqual(['frango-peito-grelhado']);
+  expect((await searchFoods('pao')).map((f) => f.slug)[0]).toBe('pao-frances');
+  expect((await searchFoods('FRANGO peito grelhado')).map((f) => f.slug)).toEqual(['frango-peito-grelhado']);
   expect(await searchFoods('   ')).toEqual([]);
 });
 
@@ -94,4 +94,25 @@ it('saves goals the person typed and refuses values out of range', async () => {
 it('suggests protein from weight and splits the rest of the calories', () => {
   expect(suggestGoals(2200, 70)).toEqual({ protein: 126, fat: 61, carbs: 287 });
   expect(suggestGoals(2000, null)).toEqual({ protein: 100, fat: 56, carbs: 274 });
+});
+
+describe('built-in food base', () => {
+  it('finds TACO foods even before the server base arrives', async () => {
+    await db.foods.clear();
+    const hits = await searchFoods('banana');
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits[0].name).toMatch(/Banana/);
+    expect((await searchFoods('feijao')).length).toBeGreaterThan(0);
+  });
+  it('prefers the synced row, keeping its server id', async () => {
+    const hits = await searchFoods('arroz branco');
+    expect(hits.filter((f) => f.slug === 'arroz-branco-cozido')).toEqual([rice]);
+  });
+  it('records a built-in food without a server reference', async () => {
+    await db.foods.clear();
+    const [banana] = await searchFoods('banana');
+    const entry = await addFood(banana, 120, 'lanche', '2026-12-16');
+    expect(entry.food_id).toBeNull();
+    expect(entry.kcal).toBeGreaterThan(0);
+  });
 });

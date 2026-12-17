@@ -93,3 +93,4 @@
   .app-shell .nutrition__water { grid-column: 1 / -1; }
   .app-shell .food-search { max-width: 760px; }
 }
+.food-list__title { margin: 4px 2px 8px; font-size: 13px; font-weight: 600; color: var(--muted); }

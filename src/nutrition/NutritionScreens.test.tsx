@@ -155,3 +155,14 @@ describe('Busca de alimento', () => {
     expect(await screen.findByText(/TACO 4ª edição, NEPA\/UNICAMP/)).toBeTruthy();
   });
 });
+
+describe('Busca sem texto', () => {
+  it('shows the most common foods before anything is typed, even with no synced base', async () => {
+    await setOptional('nutrition', true);
+    await db.foods.clear();
+    renderAt(`/nutricao/adicionar/almoco?dia=${today}`);
+    expect(await screen.findByText('Mais comuns')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Feijão carioca, cozido/ })).toBeTruthy();
+    expect(screen.queryByText(/ainda não chegou/)).toBeNull();
+  });
+});

@@ -2,6 +2,14 @@ import { db, newId } from '../db/local';
 import { saveRow, softDelete } from '../db/repo';
 import type { Food, Meal, MealEntry, Profile } from '../db/types';
 import { saveProfile } from '../profile/profile';
+import { TACO_FOODS } from './tacoFoods';
+
+/** Prefixo dos alimentos que vêm com o app: não existem no servidor, então o registro não guarda referência. */
+const BUILT_IN = 'taco:';
+const builtIn: Food[] = TACO_FOODS.map(([slug, name, kcal, protein_g, carbs_g, fat_g]) => ({
+  id: BUILT_IN + slug, slug, name, kcal, protein_g, carbs_g, fat_g,
+  source: 'TACO 4ª ed.', updated_at: '2011-01-01T00:00:00.000Z', deleted_at: null, server_seq: null,
+}));
 
 export const MEALS: Array<{ key: Meal; label: string }> = [
   { key: 'cafe', label: 'Café da manhã' },
@@ -41,7 +49,7 @@ function checkGrams(grams: number): void {
 /** Registra uma porção de um alimento da base, guardando uma cópia dos valores. */
 export async function addFood(food: Pick<Food, 'id' | 'name'> & Macros, grams: number, meal: Meal, day: string): Promise<MealEntry> {
   checkGrams(grams);
-  return saveRow('meal_entries', { id: newId(), day, meal, name: food.name, grams: r1(grams), ...portion(food, grams), food_id: food.id });
+  return saveRow('meal_entries', { id: newId(), day, meal, name: food.name, grams: r1(grams), ...portion(food, grams), food_id: food.id.startsWith(BUILT_IN) ? null : food.id });
 }
 
 export interface ManualFood extends Macros {
@@ -96,18 +104,36 @@ export function byMeal(entries: MealEntry[]): Record<Meal, MealEntry[]> {
 
 const fold = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+async function allFoods(): Promise<Food[]> {
+  // Base do servidor primeiro; a base que vem com o app cobre o que ainda não sincronizou.
+  const synced = await db.foods.toArray();
+  const known = new Set(synced.map((f) => f.slug));
+  return [...synced, ...builtIn.filter((f) => !known.has(f.slug))].filter((f) => f.deleted_at === null);
+}
+
+const COMMON = [
+  'arroz-branco-cozido', 'feijao-carioca', 'frango-peito-grelhado', 'ovo-cozido', 'pao-frances', 'banana-prata',
+  'carne-moida', 'batata-doce-cozida', 'aveia-flocos', 'iogurte-natural', 'queijo-minas-frescal', 'maca',
+];
+
+/** Alimentos do dia a dia, mostrados antes de a pessoa digitar. */
+export async function commonFoods(): Promise<Food[]> {
+  const all = await allFoods();
+  return COMMON.flatMap((slug) => all.filter((f) => f.slug === slug));
+}
+
 /** Busca na base sem acento, sem diferenciar maiúsculas e sem depender da ordem das palavras. */
 export async function searchFoods(query: string, limit = 40): Promise<Food[]> {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
-  const all = (await db.foods.toArray()).filter((f) => f.deleted_at === null);
+  const all = await allFoods();
   const hits = all.filter((f) => {
     const n = fold(f.name);
     return words.every((w) => n.includes(w));
   });
   const first = words[0];
   return hits
-    .sort((a, b) => Number(!fold(a.name).startsWith(first)) - Number(!fold(b.name).startsWith(first)) || a.name.localeCompare(b.name, 'pt-BR'))
+    .sort((a, b) => Number(!fold(a.name).startsWith(first)) - Number(!fold(b.name).startsWith(first)) || a.name.length - b.name.length || a.name.localeCompare(b.name, 'pt-BR'))
     .slice(0, limit);
 }
 
