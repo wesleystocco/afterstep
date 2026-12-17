@@ -67,6 +67,7 @@ describe('Evolution screen', () => {
     expect(await screen.findByText('Peso corporal')).toBeTruthy();
     expect(screen.getByRole('img', { name: /Peso corporal:/ })).toBeTruthy();
     expect(screen.getByText('72,4')).toBeTruthy();
+    expect(screen.getByText('primeiro registro')).toBeTruthy();
   });
 
   it('shows the max load of the most trained exercise and switches exercise', async () => {

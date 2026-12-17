@@ -70,12 +70,24 @@ export function loadSummary(series: Array<{ date: Date; load: number }>) {
 export type LoadSummary = NonNullable<ReturnType<typeof loadSummary>>;
 const kg = (n: number) => String(n).replace('.', ',');
 
+const spanText = (days: number): string =>
+  days === 0 ? 'no mesmo dia' : days < 14 ? `em ${days} ${days === 1 ? 'dia' : 'dias'}` : `em ${Math.round(days / 7)} semanas`;
+
 export function deltaText(s: LoadSummary): string {
   if (s.points === 1) return 'primeiro registro';
-  const weeks = Math.round(s.days / 7);
-  const span = s.days === 0 ? 'no mesmo dia' : s.days < 14 ? `em ${s.days} ${s.days === 1 ? 'dia' : 'dias'}` : `em ${weeks} semanas`;
-  if (s.delta === 0) return `mesma carga ${span}`;
-  return `${s.delta > 0 ? '+' : '−'}${kg(Math.abs(s.delta))} kg ${span}`;
+  if (s.delta === 0) return `mesma carga ${spanText(s.days)}`;
+  return `${s.delta > 0 ? '+' : '−'}${kg(Math.abs(s.delta))} kg ${spanText(s.days)}`;
+}
+
+/** Quanto o peso mudou do primeiro ao último registro do período. Só o número: sem dizer se é bom ou ruim. */
+export function weightDeltaText(points: WeightPoint[]): string {
+  if (points.length < 2) return 'primeiro registro';
+  const first = points[0];
+  const last = points[points.length - 1];
+  const days = Math.round((Date.parse(last.measuredOn) - Date.parse(first.measuredOn)) / 86400000);
+  const delta = Math.round((last.weightKg - first.weightKg) * 10) / 10;
+  if (delta === 0) return `mesmo peso ${spanText(days)}`;
+  return `${delta > 0 ? '+' : '−'}${kg(Math.abs(delta))} kg ${spanText(days)}`;
 }
 
 const LIST = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' });

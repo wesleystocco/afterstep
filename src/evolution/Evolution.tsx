@@ -14,7 +14,7 @@ import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import {
   consistency, deltaText, exerciseOptions, listText, loadEvolutionData, loadSummary, maxLoadSeries, PERIOD_LABEL, PERIOD_TEXT, periodStart, records,
-  weeklySets, weightSeries, type Period,
+  weeklySets, weightDeltaText, weightSeries, type Period,
 } from './stats';
 import './evolution.css';
 
@@ -89,7 +89,7 @@ export function Evolution() {
           </div>
           {lastWeight ? (
             <>
-              <div className="evo__load-row"><BigNumber value={lastWeight.weightKg} /><span className="evo__unit">kg</span></div>
+              <div className="evo__load-row"><BigNumber value={lastWeight.weightKg} /><span className="evo__unit">kg</span><span className="evo__delta evo__delta--neutral">{weightDeltaText(weights)}</span></div>
               <LineChart values={weights.map((p) => p.weightKg)} color="var(--violet-light)" ariaLabel={`Peso corporal: ${weights.map((p) => `${dayLabel(p.measuredOn)}, ${kg(p.weightKg)} kg`).join('; ')}`} />
               <div className="evo__axis"><span>{dayLabel(weights[0].measuredOn)}</span><span>{dayLabel(lastWeight.measuredOn)}</span></div>
             </>

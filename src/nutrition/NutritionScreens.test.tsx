@@ -33,6 +33,18 @@ beforeEach(async () => {
   await db.foods.put(rice);
 });
 
+describe('Nutrição: barras sem metas', () => {
+  it('shows each macro as its share of the calories eaten', async () => {
+    await setOptional('nutrition', true);
+    await addFood(rice, 100, 'almoco', today);
+    const { container } = renderAt('/nutricao');
+    await screen.findByText('2,5 g · 8%');
+    const fills = [...container.querySelectorAll<HTMLElement>('.macro__fill')].map((el) => el.style.transform);
+    expect(fills[0]).toBe('scaleX(0.078)');
+    expect(fills[1]).toBe('scaleX(0.878)');
+  });
+});
+
 describe('Nutrição', () => {
   it('asks for the Nutrição permission first and records nothing', async () => {
     renderAt('/nutricao');
@@ -48,7 +60,8 @@ describe('Nutrição', () => {
     await saveProfile({ kcal_goal: 2000, protein_goal_g: 120, carbs_goal_g: 250, fat_goal_g: 60 });
     await addFood(rice, 150, 'almoco', today);
     renderAt('/nutricao');
-    expect(await screen.findByText('Restam 1.808 kcal')).toBeTruthy();
+    const left = await screen.findByText('1.808');
+    expect(left.closest('strong')!.textContent).toBe('1.808 kcal restantes');
     expect(screen.getByRole('progressbar', { name: 'Calorias de hoje' }).getAttribute('aria-valuenow')).toBe('10');
     const lunch = screen.getByRole('region', { name: 'Almoço' });
     expect(within(lunch).getByText('Arroz branco, cozido')).toBeTruthy();

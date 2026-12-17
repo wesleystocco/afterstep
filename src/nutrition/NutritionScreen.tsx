@@ -31,12 +31,19 @@ const toInt = (t: string): number | null | 'bad' => {
   return /^\d+$/.test(s) ? Number(s) : 'bad';
 };
 
-function MacroBar({ label, value, goal, tone }: { label: string; value: number; goal: number | null; tone: string }) {
-  const ratio = goal ? Math.min(value / goal, 1) : 0;
+/**
+ * Com meta, a barra mostra quanto da meta já foi. Sem meta, mostra a parte das calorias do dia que veio
+ * deste nutriente (4 kcal por grama de proteína e carboidrato, 9 de gordura), para a barra não ficar vazia.
+ */
+function MacroBar({ label, value, goal, tone, kcalPerG, kcal }: {
+  label: string; value: number; goal: number | null; tone: string; kcalPerG: number; kcal: number;
+}) {
+  const share = kcal > 0 ? Math.min((value * kcalPerG) / kcal, 1) : 0;
+  const ratio = goal ? Math.min(value / goal, 1) : Math.round(share * 1000) / 1000;
   return (
     <div className="macro" style={{ ['--tone' as string]: tone }}>
       <span className="macro__label">{label}</span>
-      <span className="macro__value">{goal ? `${fmtG(value)} de ${goal} g` : `${fmtG(value)} g`}</span>
+      <span className="macro__value">{goal ? `${fmtG(value)} de ${goal} g` : `${fmtG(value)} g · ${Math.round(share * 100)}%`}</span>
       <span className="macro__track" aria-hidden="true"><span className="macro__fill" style={{ transform: `scaleX(${ratio})` }} /></span>
     </div>
   );
@@ -175,12 +182,15 @@ export function NutritionScreen() {
                 <Button variant="ghost" className="nutrition__goal-btn" onClick={openGoals}>Definir metas</Button>
               </>
             ) : (
-              <strong className="nutrition__left">{left >= 0 ? `Restam ${fmtKcal(left)} kcal` : `${fmtKcal(-left)} kcal acima da meta`}</strong>
+              <strong className="nutrition__left">
+                <span className="nutrition__left-num">{fmtKcal(Math.abs(left))}</span>
+                {left >= 0 ? ' kcal restantes' : ' kcal acima da meta'}
+              </strong>
             )}
             <div className="nutrition__macros">
-              <MacroBar label="Proteína" value={totals.protein_g} goal={goals.protein} tone="var(--lime)" />
-              <MacroBar label="Carboidratos" value={totals.carbs_g} goal={goals.carbs} tone="var(--orange)" />
-              <MacroBar label="Gorduras" value={totals.fat_g} goal={goals.fat} tone="var(--violet-light)" />
+              <MacroBar label="Proteína" value={totals.protein_g} goal={goals.protein} tone="var(--lime)" kcalPerG={4} kcal={totals.kcal} />
+              <MacroBar label="Carboidratos" value={totals.carbs_g} goal={goals.carbs} tone="var(--orange)" kcalPerG={4} kcal={totals.kcal} />
+              <MacroBar label="Gorduras" value={totals.fat_g} goal={goals.fat} tone="var(--violet-light)" kcalPerG={9} kcal={totals.kcal} />
             </div>
           </div>
         </GlassCard>

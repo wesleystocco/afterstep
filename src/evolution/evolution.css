@@ -18,15 +18,16 @@
 .evo__pick select option { background: var(--graphite); }
 .evo__pick svg { position: absolute; right: 12px; transform: rotate(90deg); pointer-events: none; color: var(--muted); }
 .evo__load-row { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-.evo__big { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 700; }
+.evo__big { font-family: var(--font-poster); font-size: 56px; line-height: 52px; font-weight: 800; letter-spacing: 0.01em; }
 .evo__unit { font-size: 18px; font-weight: 500; color: var(--soft); }
 .evo__delta { font-size: 13px; font-weight: 600; color: var(--lime); margin-left: 4px; }
+.evo__delta--neutral { color: var(--soft); font-weight: 500; }
 .evo__axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
 .evo__none { margin: 16px 0 6px; }
 
 .evo__tile { min-height: 142px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; }
 .evo__tile-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-.evo__tile-big { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 700; }
+.evo__tile-big { font-family: var(--font-poster); font-size: 52px; line-height: 48px; font-weight: 800; }
 .evo__tile-big small { font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 500; color: var(--soft); }
 .evo__tile-note { font-size: 12px; line-height: 16px; color: var(--soft); }
 
@@ -46,7 +47,7 @@
   .app-shell .evo__weight .linechart { height: 130px; }
   .app-shell .evo__tile { grid-column: span 4; }
   .app-shell .evo__cons { grid-column: 1 / -1; }
-  .app-shell .evo__big { font-size: 64px; line-height: 68px; }
+  .app-shell .evo__big { font-size: 80px; line-height: 76px; }
   .app-shell .evo__dots { grid-template-columns: repeat(28, 12px); }
   .app-shell .evo__dot { width: 12px; height: 12px; }
 }

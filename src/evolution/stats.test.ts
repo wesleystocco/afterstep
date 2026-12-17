@@ -148,3 +148,14 @@ describe('loadEvolutionData', () => {
     expect(data[0].sets).toEqual([{ exerciseId: 'sup', load: 60, reps: 8 }]);
   });
 });
+
+describe('weightDeltaText', () => {
+  const p = (measuredOn: string, weightKg: number) => ({ measuredOn, weightKg });
+  it('says how much the weight changed in the period, without judging it', async () => {
+    const { weightDeltaText } = await import('./stats');
+    expect(weightDeltaText([p('2026-11-19', 78.4), p('2026-12-17', 76.7)])).toBe('−1,7 kg em 4 semanas');
+    expect(weightDeltaText([p('2026-12-10', 76.2), p('2026-12-15', 76.7)])).toBe('+0,5 kg em 5 dias');
+    expect(weightDeltaText([p('2026-12-10', 76.7), p('2026-12-17', 76.7)])).toBe('mesmo peso em 7 dias');
+    expect(weightDeltaText([p('2026-12-17', 76.7)])).toBe('primeiro registro');
+  });
+});
