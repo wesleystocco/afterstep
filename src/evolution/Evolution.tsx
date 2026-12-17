@@ -14,7 +14,7 @@ import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import {
-  consistency, deltaText, exerciseOptions, listText, loadEvolutionData, loadSummary, maxLoadSeries, PERIOD_LABEL, PERIOD_TEXT, periodStart, records,
+  consistency, deltaText, exerciseOptions, listText, loadEvolutionData, loadSummary, maxLoadSeries, PERIOD_LABEL, PERIOD_TEXT, periodStart, records, relativeText,
   weeklySets, weightDeltaText, weightSeries, type Period,
 } from './stats';
 import './evolution.css';
@@ -67,6 +67,8 @@ export function Evolution() {
   const weeks = weeklySets(sessions, now, 6);
   const rec = records(sessions, now, names);
   const cons = consistency(sessions, since, now);
+  // Peso mais recente de todos (não só do período), para comparar a carga com o corpo de hoje.
+  const relative = summary ? relativeText(summary.current, measurements[0]?.weight_kg) : null;
   const lineLabel = summary && exercise
     ? `Carga máxima em ${exercise.name}: ${kg(series[0].load)} para ${kg(summary.current)} kg (${deltaText(summary)})`
     : 'Sem registros neste período';
@@ -118,6 +120,7 @@ export function Evolution() {
                 <span className="evo__unit">kg</span>
                 <span className="evo__delta">{deltaText(summary)}</span>
               </div>
+              {relative && <p className="evo__relative">{relative}</p>}
               <LineChart key={`${exercise?.id}-${period}`} values={series.map((p) => p.load)} ariaLabel={lineLabel} />
               <div className="evo__axis"><span>{shortDate(series[0].date)}</span><span>{shortDate(series[series.length - 1].date)}</span></div>
             </>

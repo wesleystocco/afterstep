@@ -1,7 +1,7 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import {
   consistency, deltaText, exerciseOptions, listText, loadEvolutionData, loadSummary, maxLoadSeries, periodStart, records, weeklySets, weightSeries,
-  type SessionData,
+  type SessionData, relativeText,
 } from './stats';
 
 // Quarta, 16 de dezembro de 2026, 10h
@@ -163,5 +163,16 @@ describe('weightDeltaText', () => {
     expect(weightDeltaText([p('2026-12-10', 76.2), p('2026-12-15', 76.7)])).toBe('+0,5 kg em 5 dias');
     expect(weightDeltaText([p('2026-12-10', 76.7), p('2026-12-17', 76.7)])).toBe('mesmo peso em 7 dias');
     expect(weightDeltaText([p('2026-12-17', 76.7)])).toBe('primeiro registro');
+  });
+});
+
+describe('relativeText', () => {
+  it('puts the load as a multiple of body weight, one decimal', () => {
+    expect(relativeText(65, 72)).toBe('0,9× o seu peso');
+    expect(relativeText(100, 80)).toBe('1,3× o seu peso');
+  });
+  it('says nothing for light loads or without a weight', () => {
+    expect(relativeText(10, 70)).toBeNull();
+    expect(relativeText(60, null)).toBeNull();
   });
 });

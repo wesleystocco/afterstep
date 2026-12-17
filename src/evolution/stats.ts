@@ -79,6 +79,13 @@ export function deltaText(s: LoadSummary): string {
   return `${s.delta > 0 ? '+' : '−'}${kg(Math.abs(s.delta))} kg ${spanText(s.days)}`;
 }
 
+/** Carga como múltiplo do peso do corpo ("0,9× o seu peso"). Abaixo de 0,3× não diz nada: halter leve não compara bem. */
+export function relativeText(load: number, bodyKg: number | null | undefined): string | null {
+  if (!bodyKg || bodyKg <= 0) return null;
+  const ratio = Math.round((load / bodyKg) * 10) / 10;
+  return ratio >= 0.3 ? `${kg(ratio)}× o seu peso` : null;
+}
+
 /** Quanto o peso mudou do primeiro ao último registro do período. Só o número: sem dizer se é bom ou ruim. */
 export function weightDeltaText(points: WeightPoint[]): string {
   if (points.length < 2) return 'primeiro registro';

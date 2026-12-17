@@ -74,6 +74,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Evolução:** recordes mostram até 3 nomes e "e mais N". **Treino:** faixa da semana com nomes curtos.
 - **Primeira carga pelo peso do corpo** (pedido do dono: "os treinos têm que estar relacionados ao peso da pessoa"). Exercício nunca feito agora vem com carga: fração do peso (ex.: supino reto 0,4 × peso, leg press 1,0 ×, rosca martelo 0,08 × por halter), ajustada pelo físico (gordura ×0,85, definido ×1,1, atlético ×1,2) e arredondada para baixo no passo do equipamento. Aparece na sessão ("Primeira vez: 25 kg × 8 pelo seu peso"), na ficha, no cartão do coach da HOME e no resultado de Montar meu treino. Só usa o peso com a permissão de medidas ligada. **Números provisórios e conservadores, para um profissional revisar** (tabela em `src/coach/startLoad.ts`).
 - **Por que essa sugestão?** Na sessão, a dica do coach virou botão: tocar abre a regra em uma frase ("Nas duas últimas vezes ficou abaixo de 8 repetições..."). O selo "regras" ali virou "por quê?"/"fechar".
+- **Força relativa:** em Evolução, abaixo da carga máxima, "0,9× o seu peso" (peso mais recente, só com a permissão de medidas). Some abaixo de 0,3×.
 
 ## Registro
 
@@ -102,3 +103,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 09h55: site publicado na Vercel (afterstep-eta.vercel.app), versão etapa-4.
 - 17/12/2026 10h40: primeira carga pelo peso do corpo.
 - 17/12/2026 11h: dica do coach explica a regra ao tocar.
+- 17/12/2026 11h20: carga máxima comparada ao peso do corpo.

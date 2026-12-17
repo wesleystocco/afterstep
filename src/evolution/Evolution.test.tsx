@@ -84,6 +84,19 @@ describe('Evolution screen', () => {
     expect(screen.getByText('primeiro registro')).toBeTruthy();
   });
 
+  it('shows the max load against body weight when body permission is on', async () => {
+    await saveProfile({ consent: { ...defaultConsent(), optional: { ...defaultConsent().optional, body: true } } });
+    await db.body_measurements.put({
+      id: 'm1', user_id: 'u1', updated_at: new Date().toISOString(), deleted_at: null, server_seq: null, dirty: 0,
+      measured_on: new Date().toISOString().slice(0, 10), weight_kg: 72, source: 'Manual',
+      body_fat_pct: null, waist_cm: null, arm_cm: null, thigh_cm: null,
+    });
+    await db.workout_sessions.put({ ...base, id: 's1', status: 'finished', started_at: daysAgo(2) });
+    await db.set_logs.put(log('s1', 'sup', 65));
+    renderScreen();
+    expect(await screen.findByText('0,9× o seu peso')).toBeTruthy();
+  });
+
   it('changes the period and counts workouts in it', async () => {
     await db.workout_sessions.bulkPut([
       { ...base, id: 's1', status: 'finished', started_at: daysAgo(60) },

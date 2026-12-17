@@ -53,3 +53,4 @@
 }
 .evo__weight { order: 10; }
 .evo__weight .linechart { height: 90px; }
+.evo__relative { margin: -4px 0 8px; font-size: 14px; font-weight: 600; color: var(--lime); letter-spacing: 0.01em; }
