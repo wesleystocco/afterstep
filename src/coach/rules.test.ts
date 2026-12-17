@@ -153,3 +153,23 @@ describe('explain a first load', () => {
     expect(explain({ load: 25, reps: 8, reason: 'start', bodyKg: 67 }, [])).toBe('Primeira vez: comece com 25 kg × 8, um ponto de partida pelo seu peso (67 kg). Se sobrar fôlego, a próxima sugestão sobe.');
   });
 });
+
+describe('suggestNext after a break', () => {
+  const t: Target = { sets: 3, repsMin: 8, repsMax: 12 };
+  const strong: PerfSet[] = [{ load: 60, reps: 12, rir: 2 }, { load: 60, reps: 12, rir: 2 }, { load: 60, reps: 12, rir: 2 }];
+
+  it('comes back about 10% lighter after 14 days or more', () => {
+    expect(suggestNext(strong, t, { daysSince: 13 })?.reason).toBe('progress');
+    expect(suggestNext(strong, t, { daysSince: 14 })).toMatchObject({ load: 55, reps: 8, reason: 'return', daysAway: 14 });
+  });
+  it('keeps the reps at the bottom of the range for body weight', () => {
+    expect(suggestNext([{ load: 0, reps: 15, rir: 2 }], t, { daysSince: 30, equipment: 'peso do corpo' }))
+      .toMatchObject({ load: 0, reps: 8, reason: 'return' });
+  });
+  it('explains how long it has been', () => {
+    expect(explain({ load: 55, reps: 8, reason: 'return', daysAway: 21 }, strong))
+      .toBe('Faz 3 semanas desde a última vez. Volte com 55 kg × 8 e suba de novo nas próximas.');
+    expect(explain({ load: 0, reps: 8, reason: 'return', daysAway: 16 }, strong))
+      .toBe('Faz 2 semanas desde a última vez. Volte com 8 repetições e suba de novo nas próximas.');
+  });
+});

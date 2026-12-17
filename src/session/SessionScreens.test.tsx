@@ -124,6 +124,9 @@ describe('Encerrar treino', () => {
   });
 });
 
+// Datas recentes: depois de 14 dias sem o exercício a sugestão vira volta de pausa.
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+
 describe('Sessão: dica do Coach', () => {
   it('starts a never-done exercise from a load based on body weight', async () => {
     const id = await plan();
@@ -146,7 +149,7 @@ describe('Sessão: dica do Coach', () => {
 
   it('tells to lower the load after two hard sessions, marked for its own look', async () => {
     let id = await plan();
-    for (const day of ['2026-01-01', '2026-01-03']) {
+    for (const day of [daysAgo(4), daysAgo(2)]) {
       for (let k = 0; k < 2; k++) await logSet({ sessionId: id, exerciseId: 'e1', setIndex: k, loadText: '60', repsText: '6', rir: 0 });
       await finishSession(id, null);
       await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
@@ -159,7 +162,7 @@ describe('Sessão: dica do Coach', () => {
 
   it('explains the rule behind the tip when it is tapped', async () => {
     let id = await plan();
-    for (const day of ['2026-01-01', '2026-01-03']) {
+    for (const day of [daysAgo(4), daysAgo(2)]) {
       for (let k = 0; k < 2; k++) await logSet({ sessionId: id, exerciseId: 'e1', setIndex: k, loadText: '60', repsText: '6', rir: 0 });
       await finishSession(id, null);
       await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
@@ -279,7 +282,7 @@ describe('Sessão: recorde na hora', () => {
 describe('Sessão: dica acompanha a série', () => {
   it('says the target is met once a set reaches it', async () => {
     let id = await plan();
-    for (const day of ['2026-01-01', '2026-01-03']) {
+    for (const day of [daysAgo(4), daysAgo(2)]) {
       for (let k = 0; k < 2; k++) await logSet({ sessionId: id, exerciseId: 'e1', setIndex: k, loadText: '60', repsText: '6', rir: 0 });
       await finishSession(id, null);
       await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });

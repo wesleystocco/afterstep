@@ -37,7 +37,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 **Vercel no ar:** https://afterstep-eta.vercel.app (projeto "afterstep", time wes). Publicado em 17/12/2026 pela CLI já logada no PC: `VERCEL=1 npm run build`, copiar `dist` para uma pasta chamada `afterstep` e rodar `vercel deploy --prod --yes` dentro dela (sobe só o site pronto, sem código nem .env). Não atualiza sozinho: só republica assim ou depois que o dono ligar o GitHub na Vercel.
 
-15. [ ] **Coach: volta depois de pausa.** Se o último treino do exercício foi há 14+ dias, a sugestão baixa ~10% (passo do equipamento) com motivo próprio ("Faz 3 semanas: volte com 55 kg e suba de novo"). Regra em `src/coach/rules.ts` (data da última vez vem de `recentPerformances`), com teste para 13 e 14 dias.
+15. [x] **Coach: volta depois de pausa.** Se o último treino do exercício foi há 14+ dias, a sugestão baixa ~10% (passo do equipamento) com motivo próprio ("Faz 3 semanas: volte com 55 kg e suba de novo"). Regra em `src/coach/rules.ts` (data da última vez vem de `recentPerformances`), com teste para 13 e 14 dias.
 16. [ ] **Rewind do ano.** Em dezembro (a partir do dia 15) e na primeira semana de janeiro, um card "Seu 2026" leva a `#/rewind/ano` com as mesmas telas somando o ano: treinos, repetições, kg, exercício do ano, mês mais forte e recordes. Reusar `buildRewind` com um intervalo de datas em vez de um mês.
 17. [ ] **Conquistas em Evolução.** Selos simples calculados no aparelho: primeiro treino, 10/50/100 treinos, 4 semanas seguidas (`weekStreak`), primeiro recorde, 1× o peso do corpo em algum exercício (`relativeText`). Grade de selos com os ainda bloqueados em cinza. Nada novo coletado.
 
@@ -84,6 +84,9 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Rewind como imagem:** o Compartilhar manda um PNG 1080×1920 (story) desenhado no aparelho, com treinos em fonte de cartaz, minutos, repetições, recordes (ou kg), exercício do mês e a barra de regiões. Sem suporte a arquivo, cai no texto. Botão "Baixar imagem" para o computador.
 - **Peso do corpo no volume:** flexão conta ~64% do peso, barra fixa 100%, mergulho no banco 50% (prancha e abdominal ficam de fora). Vale no resumo do treino, nos últimos treinos da HOME, no total do Perfil e no Rewind. Só com a permissão de medidas. **Percentuais provisórios, para um profissional revisar** (`src/coach/bodyweight.ts`).
 - **Sequência de semanas:** no cartão Semana da HOME, selo "3 semanas seguidas" quando a pessoa bate os dias do plano por 2+ semanas seguidas (meta = dias com ficha; sem plano por dia, os dias por semana do perfil). A semana atual não quebra a sequência enquanto corre. Também: "1 de 1 treino" no singular.
+- **Volta depois de pausa:** com 14+ dias sem o exercício, a sugestão baixa ~10% (passo do equipamento) e volta ao mínimo de repetições: "Faz 3 semanas desde a última vez. Volte com 55 kg × 8 e suba de novo nas próximas." 14 dias é provisório.
+- **Nutrição:** a base TACO (143 alimentos) agora vem dentro do app; antes dependia do SQL 0006 e por isso a busca estava vazia. Com o SQL rodado, a linha do servidor tem prioridade.
+- **Sincronização:** tabela ou coluna que o servidor ainda não tem não trava mais o resto; o perfil envia o básico e o admin mostra quais SQL faltam.
 
 ## Registro
 
@@ -118,3 +121,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 12h40: Rewind compartilha imagem de story.
 - 17/12/2026 13h10: peso do corpo conta no volume de flexão e barra fixa.
 - 17/12/2026 13h35: sequência de semanas na HOME.
+- 17/12/2026 13h10: base de alimentos no app, sincronização tolerante a SQL pendente, volta depois de pausa.

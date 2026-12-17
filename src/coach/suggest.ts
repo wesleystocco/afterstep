@@ -2,7 +2,7 @@ import { latestMeasurement } from '../body/body';
 import { db } from '../db/local';
 import { bodyEnabled, getProfile } from '../profile/profile';
 import type { Exercise } from '../db/types';
-import { recentPerformances } from '../session/session';
+import { exerciseHistory, recentPerformances } from '../session/session';
 import type { RoutineItem } from '../train/routines';
 import { applyReadiness, suggestNext, type PerfSet, type Suggestion } from './rules';
 import { startingLoad } from './startLoad';
@@ -47,7 +47,9 @@ export async function suggestionFor(
   const target = { sets: item.sets, repsMin: item.reps_min, repsMax: item.reps_max };
   const equipment = item.exercise?.equipment;
   const slug = item.exercise?.slug ?? null;
-  const raw = suggestNext(last, target, { previous, equipment }) ?? (await firstLoad(slug, equipment, target.repsMin));
+  const lastDate = last ? (await exerciseHistory(item.exercise_id, 1))[0]?.date : undefined;
+  const daysSince = lastDate ? Math.floor((Date.now() - new Date(lastDate).getTime()) / 86_400_000) : undefined;
+  const raw = suggestNext(last, target, { previous, equipment, daysSince }) ?? (await firstLoad(slug, equipment, target.repsMin));
   let offer: SwapOffer | null = null;
   const direction: Direction | null = raw?.reason === 'harder' ? 'harder' : needsEasier(recent, target, equipment) ? 'easier' : null;
   if (slug && direction) {

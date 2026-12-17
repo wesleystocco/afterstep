@@ -9,7 +9,11 @@ const exercise = { id: 'x1', slug: 'x1', name: 'Supino', muscle_group: 'Peito', 
 
 let routineId: string;
 let item: RoutineItem;
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(async () => {
+  // Hoje fixo, perto das datas dos treinos de teste (a volta depois de pausa depende dos dias).
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-01-05T12:00:00.000Z'));
   await resetLocalData();
   await setMeta('user_id', 'u1');
   await db.exercises.put(exercise);
@@ -50,6 +54,11 @@ describe('suggestionFor', () => {
     const { perf, suggestion } = await suggestionFor(item, []);
     expect(perf).toEqual([{ load: 60, reps: 7, rir: 0 }, { load: 60, reps: 6, rir: 0 }]);
     expect(suggestion).toEqual({ load: 55, reps: 8, reason: 'reduce' });
+  });
+  it('comes back lighter after two weeks away from the exercise', async () => {
+    await session('2026-01-01', [['60', '10', 2], ['60', '10', 2]]);
+    vi.setSystemTime(new Date('2026-01-16T12:00:00.000Z'));
+    expect((await suggestionFor(item, [])).suggestion).toMatchObject({ load: 55, reps: 8, reason: 'return', daysAway: 15 });
   });
   it('applies the check-in to the suggestion', async () => {
     await session('2026-01-01', [['60', '10', 2], ['60', '10', 2]]);

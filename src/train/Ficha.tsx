@@ -12,7 +12,7 @@ import { Screen } from '../ui/Screen';
 import { deleteRoutine, estimateMinutes, getRoutineWithExercises, swapExercise, totalSets } from './routines';
 import './train.css';
 
-const HINT_LABEL: Partial<Record<string, string>> = { readiness: 'manter ', reduce: 'baixar para ', harder: 'já faz ', start: 'começar com ' };
+const HINT_LABEL: Partial<Record<string, string>> = { readiness: 'manter ', reduce: 'baixar para ', harder: 'já faz ', start: 'começar com ', return: 'voltar com ' };
 
 interface Coach { hints: Record<string, string>; offers: Record<string, SwapOffer>; history: Record<string, HistoryEntry[]> }
 

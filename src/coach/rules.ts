@@ -5,11 +5,16 @@ export interface Target { sets: number; repsMin: number; repsMax: number }
 export interface Suggestion {
   load: number;
   reps: number;
-  reason: 'progress' | 'keep' | 'readiness' | 'reduce' | 'harder' | 'start';
+  reason: 'progress' | 'keep' | 'readiness' | 'reduce' | 'harder' | 'start' | 'return';
   flags?: string[];
   /** Peso do corpo usado na primeira carga (motivo start). */
   bodyKg?: number;
+  /** Dias desde a última vez no exercício (motivo return). */
+  daysAway?: number;
 }
+
+/** A partir de quantos dias sem o exercício a volta começa mais leve. Valor provisório. */
+export const BREAK_DAYS = 14;
 
 /** Provisional value, not reviewed by a fitness professional yet. */
 export const INCREMENT_KG = 2.5;
@@ -21,6 +26,8 @@ export interface SuggestContext {
   previous?: PerfSet[] | null;
   /** Equipamento do exercício, para o tamanho do passo (ver `stepFor`). */
   equipment?: string | null;
+  /** Dias desde a última vez; com BREAK_DAYS ou mais, a volta é mais leve. */
+  daysSince?: number;
 }
 
 /** Alguma série ficou abaixo do mínimo sem nada de sobra (RIR 0 ou não anotado). */
@@ -52,6 +59,9 @@ export function suggestNext(last: PerfSet[] | null, target: Target, ctx: Suggest
   const load = last[last.length - 1].load;
   const step = stepFor(ctx.equipment);
   const minReps = Math.min(...last.map((s) => s.reps));
+  if ((ctx.daysSince ?? 0) >= BREAK_DAYS) {
+    return { load: step > 0 && load > 0 ? reducedLoad(load, step) : load, reps: target.repsMin, reason: 'return', daysAway: ctx.daysSince };
+  }
   if (step === 0) {
     const cap = target.repsMax + BODYWEIGHT_EXTRA_REPS;
     if (minReps >= cap && last.every(hasReserve)) return { load, reps: cap, reason: 'harder' };
@@ -76,6 +86,11 @@ export function formatSuggestion(s: Suggestion): string {
 export function explain(s: Suggestion, last: PerfSet[]): string {
   if (s.reason === 'start') {
     return `Primeira vez: comece com ${formatSuggestion(s)}, um ponto de partida pelo seu peso (${formatKg(s.bodyKg ?? 0)}). Se sobrar fôlego, a próxima sugestão sobe.`;
+  }
+  if (s.reason === 'return') {
+    const days = s.daysAway ?? BREAK_DAYS;
+    const ago = days >= 14 ? `${Math.round(days / 7)} semanas` : `${days} dias`;
+    return `Faz ${ago} desde a última vez. Volte com ${formatSuggestion(s)} e suba de novo nas próximas.`;
   }
   if (s.reason === 'readiness') {
     return `Check-in de hoje: ${(s.flags ?? []).join(', ')}. Mantenha a carga de hoje (${formatKg(s.load)}). Isto não é avaliação de saúde.`;

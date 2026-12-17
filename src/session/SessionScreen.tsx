@@ -27,6 +27,7 @@ function suggestionLabel(s: Suggestion): string {
   if (s.reason === 'readiness') return `Check-in de hoje: manter ${formatSuggestion(s)}`;
   if (s.reason === 'reduce') return `Baixar para ${formatSuggestion(s)}`;
   if (s.reason === 'start') return `Primeira vez: ${formatSuggestion(s)} pelo seu peso`;
+  if (s.reason === 'return') return `Volta da pausa: ${formatSuggestion(s)}`;
   if (s.reason === 'harder') return `${formatSuggestion(s)} com folga: hora de uma versão mais difícil`;
   return `Sugestão ${formatSuggestion(s)}`;
 }
