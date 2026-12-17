@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
+import { TabPanel, Tabs } from '../ui/Tabs';
 import { Icon } from '../ui/icons';
 import {
   createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
@@ -50,15 +51,14 @@ export function AdminPanel() {
       {missing.length > 0 && (
         <p className="admin__warn" role="status"><Icon name="alert" size={16} /> O banco ainda não tem tudo o que o app usa. Rode no SQL Editor do Supabase, nesta ordem: {missing.join(', ')}. Até lá, esses dados ficam guardados nos aparelhos.</p>
       )}
-      <div className="seg" role="tablist" aria-label="Seções">
-        {([['users', 'Usuários'], ['invites', 'Convites'], ['gyms', 'Academias'], ['exercises', 'Exercícios']] as const).map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>{label}</button>
-        ))}
-      </div>
-      {tab === 'users' && <UsersTab />}
-      {tab === 'invites' && <InvitesTab />}
-      {tab === 'gyms' && <AdminGyms />}
-      {tab === 'exercises' && <ExercisesTab />}
+      <Tabs id="admin" label="Seções" value={tab} onChange={setTab}
+        items={[['users', 'Usuários'], ['invites', 'Convites'], ['gyms', 'Academias'], ['exercises', 'Exercícios']] as const} />
+      <TabPanel id="admin" value={tab} className="admin__panel">
+        {tab === 'users' && <UsersTab />}
+        {tab === 'invites' && <InvitesTab />}
+        {tab === 'gyms' && <AdminGyms />}
+        {tab === 'exercises' && <ExercisesTab />}
+      </TabPanel>
     </Screen>
   );
 }

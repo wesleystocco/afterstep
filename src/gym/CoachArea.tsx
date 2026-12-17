@@ -99,14 +99,14 @@ export function CoachArea() {
       <ul className="coach__list" aria-label="Alunos">
         {students?.map((s) => (
           <li key={s.user_id} className={`coach__student${open === s.user_id ? ' is-open' : ''}`}>
-            <button type="button" className="coach__row" aria-expanded={open === s.user_id} onClick={() => setOpen(open === s.user_id ? null : s.user_id)}>
+            <button type="button" className="coach__row" aria-expanded={open === s.user_id} aria-controls={`coach-student-${s.user_id}`} onClick={() => setOpen(open === s.user_id ? null : s.user_id)}>
               <span className="owner__member-main">
                 <strong>{s.name}</strong>
                 <small>{s.workouts_30d} {s.workouts_30d === 1 ? 'treino' : 'treinos'} em 30 dias{s.last_workout_at ? ` · último em ${day(s.last_workout_at)}` : ''}</small>
               </span>
               <Icon name={open === s.user_id ? 'chevron-up' : 'chevron-down'} size={18} />
             </button>
-            {open === s.user_id && <Student student={s} />}
+            {open === s.user_id && <div id={`coach-student-${s.user_id}`}><Student student={s} /></div>}
           </li>
         ))}
       </ul>

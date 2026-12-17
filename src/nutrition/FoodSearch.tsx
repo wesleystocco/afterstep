@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getProfile, nutritionEnabled } from '../profile/profile';
 import { Button } from '../ui/Button';
+import { TabPanel, Tabs } from '../ui/Tabs';
 import { EmptyState } from '../ui/EmptyState';
 import { Field } from '../ui/Field';
 import { Icon } from '../ui/icons';
@@ -93,12 +94,10 @@ export function FoodSearch() {
         />
       </label>
 
-      <div className="tabs" role="tablist" aria-label="Lista de alimentos">
-        <button type="button" role="tab" aria-selected={current === 'results'} className={current === 'results' ? 'is-on' : ''} onClick={() => setTab('results')}>Resultados</button>
-        <button type="button" role="tab" aria-selected={current === 'recent'} className={current === 'recent' ? 'is-on' : ''} onClick={() => setTab('recent')}>Recentes</button>
-      </div>
+      <Tabs id="food" label="Lista de alimentos" className="tabs" value={current} onChange={setTab}
+        items={[['results', 'Resultados'], ['recent', 'Recentes']] as const} />
 
-      <div role="tabpanel" className="food-list">
+      <TabPanel id="food" value={current} className="food-list">
         {shown.length === 0 ? (
           <p className="form-note food-list__empty">
             {current === 'recent'
@@ -122,7 +121,7 @@ export function FoodSearch() {
           </ul>
           </>
         )}
-      </div>
+      </TabPanel>
 
       <Button variant="ghost" className="food-search__manual" onClick={() => { setManual({ ...EMPTY_MANUAL, name: query.trim() }); setError(null); }}>
         <Icon name="edit" size={18} /> Criar alimento manualmente

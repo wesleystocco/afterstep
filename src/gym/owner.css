@@ -120,7 +120,7 @@
   .app-shell .owner__stack:has(> .owner__desk) > .owner__desk { grid-row: span 3; }
 }
 /* Trocar de aba remonta o conteúdo: sem o atraso da entrada da tela, ele aparece na hora. */
-.screen > .owner__stack { animation-delay: 0s; animation-duration: 0.24s; }
+.owner__panel { min-width: 0; border-radius: 18px; }
 /* No computador, a folha A4 aparece ao lado do QR como prévia em papel (a mesma que sai na impressora). */
 @media screen and (min-width: 960px) {
   .app-shell .owner__print { display: grid; position: relative; width: 100%; max-width: 360px; aspect-ratio: 210 / 297; justify-self: center;

@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
+import { TabPanel, Tabs } from '../ui/Tabs';
 import { Icon } from '../ui/icons';
 import {
   gymMembers, gymOverview, removeMember, rotateCode, setMemberRole, updateBrand, type GymMember, type GymOverview,
@@ -37,15 +38,13 @@ export function OwnerPanel() {
         </div>
       </header>
       <p className="form-note owner__privacy"><Icon name="shield" size={16} /> Aqui aparecem números da academia, nomes e datas. Cargas, medidas, nutrição e saúde dos alunos nunca aparecem.</p>
-      <div className="seg owner__tabs" role="tablist" aria-label="Seções do painel">
-        {TABS.map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>{label}</button>
-        ))}
-      </div>
-      {tab === 'overview' && <Overview gym={gym} />}
-      {tab === 'members' && <Members />}
-      {tab === 'brand' && <Brand gym={gym} />}
-      {tab === 'desk' && <Desk gym={gym} />}
+      <Tabs id="owner" label="Seções do painel" items={TABS} value={tab} onChange={setTab} className="seg owner__tabs" />
+      <TabPanel id="owner" value={tab} className="owner__panel">
+        {tab === 'overview' && <Overview gym={gym} />}
+        {tab === 'members' && <Members />}
+        {tab === 'brand' && <Brand gym={gym} />}
+        {tab === 'desk' && <Desk gym={gym} />}
+      </TabPanel>
     </Screen>
   );
 }
