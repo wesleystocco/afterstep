@@ -1,7 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Rewind } from './rewind';
 import { RewindScreen } from './RewindScreen';
+
+const picture = new File(['png'], 'afterstep-rewind-dezembro.png', { type: 'image/png' });
+vi.mock('./shareImage', () => ({ rewindImage: async () => picture }));
 
 const data: Rewind & { closed: boolean } = {
   year: 2026, month: 11, closed: false, workouts: 12, previousWorkouts: 9, minutes: 640, reps: 2480, volumeKg: 48250,
@@ -43,8 +46,37 @@ describe('Rewind', () => {
     await screen.findByRole('heading', { name: 'Dezembro até agora' });
     for (let k = 0; k < 7; k++) next();
     fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }));
-    expect(share).toHaveBeenCalledWith({ text: expect.stringContaining('5 recordes de carga') });
+    await waitFor(() => expect(share).toHaveBeenCalledWith({ text: expect.stringContaining('5 recordes de carga') }));
     Reflect.deleteProperty(navigator, 'share');
+  });
+
+  it('shares the picture of the month when the phone can share files', async () => {
+    const share = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    at();
+    await screen.findByRole('heading', { name: 'Dezembro até agora' });
+    for (let k = 0; k < 7; k++) next();
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }));
+    await waitFor(() => expect(share).toHaveBeenCalledWith({ files: [picture], text: expect.stringContaining('Meu dezembro') }));
+    Reflect.deleteProperty(navigator, 'share');
+    Reflect.deleteProperty(navigator, 'canShare');
+  });
+
+  it('saves the picture of the month as a file', async () => {
+    const url = vi.fn(() => 'blob:rewind');
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: url });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => {} });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe('afterstep-rewind-dezembro.png');
+    });
+    at();
+    await screen.findByRole('heading', { name: 'Dezembro até agora' });
+    for (let k = 0; k < 7; k++) next();
+    fireEvent.click(screen.getByRole('button', { name: 'Baixar imagem' }));
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    expect(url).toHaveBeenCalledWith(picture);
+    click.mockRestore();
   });
 
   it('goes back and shows where it is', async () => {

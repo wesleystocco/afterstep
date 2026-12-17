@@ -31,7 +31,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 10. [x] **Conferir no desktop (1440 px).** Cadastro, Perfil, Montar meu treino e HOME com as partes novas. Ajustar só o que quebrar ou ficar estranho; anotar no Registro o que viu.
 
 11. [x] **Rewind: tela de recordes do mês.** Em `src/rewind/rewind.ts`, contar as séries do mês que bateram a melhor marca anterior do exercício (usar `better` de `session/summary.ts`) e o maior salto de carga ("Supino reto: de 60 para 70 kg"). Nova tela entre o exercício do mês e a região. Teste em rewind.test.ts.
-12. [ ] **Rewind: compartilhar como imagem.** Desenhar o resumo num `canvas` 1080×1920 (fundo escuro, números na fonte de cartaz, cores da tela) e compartilhar o PNG com `navigator.share({ files })`; sem suporte, cair no texto como hoje. Nada de arquivo baixado da internet.
+12. [x] **Rewind: compartilhar como imagem.** Desenhar o resumo num `canvas` 1080×1920 (fundo escuro, números na fonte de cartaz, cores da tela) e compartilhar o PNG com `navigator.share({ files })`; sem suporte, cair no texto como hoje. Nada de arquivo baixado da internet.
 13. [x] **Coach: "por que essa sugestão?".** Na sessão, tocar na dica da carga abre uma linha explicando a regra usada (ex.: "Você fez 10 repetições nas duas últimas vezes: hora de subir 2,5 kg"). Texto vindo de `suggestNext` (campo novo `why`), com teste para cada motivo.
 14. [x] **Hierarquia da HOME.** Hoje são muitos cartões do mesmo peso. Ordem proposta: treino de hoje, Rewind (só na primeira semana do mês ou com 4+ treinos), coach, check-in, água/corpo/nutrição em uma linha compacta, últimos treinos. Conferir em 375 px e 1440 px.
 
@@ -77,6 +77,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Força relativa:** em Evolução, abaixo da carga máxima, "0,9× o seu peso" (peso mais recente, só com a permissão de medidas). Some abaixo de 0,3×.
 - **Rewind: recordes.** Nova tela depois do exercício do mês: quantas vezes um exercício passou da melhor carga de antes (a primeira vez não conta) e o maior salto ("Supino reto, de 60 kg para 70 kg"). Some quando não houve recorde. Também entra no texto do Compartilhar.
 - **HOME reordenada:** treino de hoje, check-in, coach, semana, Rewind, plano, água/nutrição, corpo, últimos treinos. O que muda o treino de hoje fica colado nele. Rewind na HOME só com 4+ treinos no mês ou na semana em que o mês fechou (em Evolução aparece sempre). No desktop a grade preenche buracos (dense): coach e check-in ao lado do treino.
+- **Rewind como imagem:** o Compartilhar manda um PNG 1080×1920 (story) desenhado no aparelho, com treinos em fonte de cartaz, minutos, repetições, recordes (ou kg), exercício do mês e a barra de regiões. Sem suporte a arquivo, cai no texto. Botão "Baixar imagem" para o computador.
 
 ## Registro
 
@@ -108,3 +109,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 11h20: carga máxima comparada ao peso do corpo.
 - 17/12/2026 11h45: Rewind com recordes do mês.
 - 17/12/2026 12h10: hierarquia da HOME, conferida em 375 px e 1440 px.
+- 17/12/2026 12h40: Rewind compartilha imagem de story.

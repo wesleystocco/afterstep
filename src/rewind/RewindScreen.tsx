@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { DAY_LONG } from '../train/days';
 import { Icon } from '../ui/icons';
 import { loadRewind, type Focus, type Rewind } from './rewind';
+import { rewindImage } from './shareImage';
 import { formatKg } from '../lib/format';
 
 type Data = Rewind & { closed: boolean };
@@ -147,12 +148,27 @@ function Summary({ d, name }: { d: Data; name: string }) {
 
   async function share() {
     try {
+      // Com suporte a arquivos (celular), vai a imagem do mês junto com o texto.
+      const file = await rewindImage(d, name).catch(() => null);
+      if (file && navigator.share && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
       if (navigator.share) { await navigator.share({ text }); return; }
       await navigator.clipboard.writeText(text);
       setStatus('Copiado. Cole onde quiser.');
     } catch {
       setStatus(null);
     }
+  }
+
+  async function save() {
+    const file = await rewindImage(d, name).catch(() => null);
+    if (!file) { setStatus('Este navegador não gera a imagem. Use Compartilhar.'); return; }
+    const href = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    setStatus('Imagem salva.');
   }
 
   return (
@@ -168,6 +184,7 @@ function Summary({ d, name }: { d: Data; name: string }) {
       {d.favorite && <p className="rewind__sub">Exercício do mês: <strong>{d.favorite.name}</strong></p>}
       <div className="rewind__actions">
         <button type="button" className="rewind__share" onClick={share}><Icon name="arrow-right" size={18} />Compartilhar</button>
+        <button type="button" className="rewind__more" onClick={save}>Baixar imagem</button>
         <Link to="/evolucao" className="rewind__more">Ver Evolução</Link>
       </div>
       {status && <p className="rewind__sub" role="status">{status}</p>}
