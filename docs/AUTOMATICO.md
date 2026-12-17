@@ -25,12 +25,18 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 4. [x] **Versão mais fácil ou mais difícil do exercício.** Um mapa simples em `src/coach/variations.ts` só com exercícios que já existem na biblioteca (ex.: Barra fixa ↔ Puxada frontal; Flexão ↔ Supino na máquina; Agachamento livre ↔ Leg press; Agachamento búlgaro ↔ Afundo). Na sessão, quando a sugestão for `reduce` duas vezes seguidas, mostrar "Trocar por uma versão mais fácil" que troca o exercício só naquela ficha, com confirmação.
 5. [x] **Reavaliar a cada 4 semanas.** Na HOME, quando as fichas de origem `regras` tiverem 28 dias ou mais, mostrar um cartão "4 semanas de plano: quer refazer Montar meu treino?" que leva a `/treino/montar`. Some ao montar de novo ou ao dispensar.
 6. [x] **Acabamento visual.** Evolução, Água e Nutrição com a mesma linguagem da HOME nova (números grandes na fonte de cartaz, uma entrada animada só, respeitando movimento reduzido). Conferir no navegador em 375 px e 1440 px.
+7. [ ] **Força como segundo objetivo.** Em `src/coach/plan.ts`, quando `preferences.secondary_goal` for `forca` e o objetivo principal não for, o primeiro exercício de cada ficha fica em 5 a 8 repetições com descanso de 150 s; linha em Por que assim: "Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições." `buildPlan` passa a receber as preferências (PlanBuilder já as carrega). Teste em plan.test.ts.
+8. [ ] **Som no fim do descanso (opcional).** Chave no Perfil "Som no fim do descanso", guardada só no aparelho (`setMeta`), desligada por padrão. Quando ligada, no mesmo ponto em que hoje vibra (`haptic('warn')` em SessionScreen), tocar um bipe curto gerado com Web Audio (OscillatorNode, sem arquivo novo). Teste com AudioContext falso.
+9. [ ] **Passada de acessibilidade nas telas novas.** Cadastro em dois passos, preferências no Perfil, Aeróbico da semana, Quando parar: foco visível no teclado, ordem de tab, nomes acessíveis, contraste do texto cinza sobre os fundos ciano e laranja (mínimo 4,5:1). Corrigir o que faltar, com teste quando for comportamento.
+10. [ ] **Conferir no desktop (1440 px).** Cadastro, Perfil, Montar meu treino e HOME com as partes novas. Ajustar só o que quebrar ou ficar estranho; anotar no Registro o que viu.
 
 ## Precisa do dono (não fazer sozinho)
 
-- Rodar no Supabase os SQL `0005_nutrition.sql`, `0006_foods_taco.sql` e `0007_plan_profile.sql`.
+- Rodar no Supabase os SQL `0005_nutrition.sql`, `0006_foods_taco.sql`, `0007_plan_profile.sql` e `0008_goal_preferences.sql` (objetivo Reduzir gordura e preferências; sem ele, salvar o objetivo novo falha no servidor).
 - Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
+- Semana leve (deload) a cada tantas semanas: o texto base cita, mas muda o plano de todo mundo; decidir antes.
+- Marcar o aeróbico como feito precisa de tabela nova no Supabase; decidir se vale.
 - Fotos novas e revogar o convite de teste depois de publicar.
 
 ## Para você revisar
