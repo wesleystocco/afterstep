@@ -3,8 +3,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// GitHub Pages serve em /afterstep/; na Vercel (VERCEL=1 no build) o site fica na raiz.
+const BASE = process.env.VERCEL ? '/' : '/afterstep/';
+
 export default defineConfig({
-  base: '/afterstep/',
+  base: BASE,
   plugins: [
     react(),
     VitePWA({
@@ -17,8 +20,8 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#090A0C',
         theme_color: '#090A0C',
-        start_url: '/afterstep/',
-        scope: '/afterstep/',
+        start_url: BASE,
+        scope: BASE,
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -27,7 +30,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,woff}'],
-        navigateFallback: '/afterstep/index.html',
+        navigateFallback: `${BASE}index.html`,
         cleanupOutdatedCaches: true,
         // Fotos ficam fora da instalação (pesariam ~0,9 MB) e são guardadas na primeira vez que aparecem.
         runtimeCaching: [{
