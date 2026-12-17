@@ -107,3 +107,18 @@
 .plan-cta__text span { font-size: 13px; color: var(--muted); line-height: 18px; }
 .plan-cta > svg { color: var(--lime); }
 @media (prefers-reduced-motion: reduce) { .plan-cta__art path { animation: none; } }
+
+/* Troca por versão mais fácil ou mais difícil (ocupa a linha inteira do exercício). */
+.ficha__list > li:has(.ficha__swap) { flex-wrap: wrap; }
+.ficha__swap { flex-basis: 100%; padding-left: 40px; }
+.ficha__swap p { margin: 0 0 10px; font-size: 14px; line-height: 1.4; }
+.ficha__swap-actions { display: flex; gap: 8px; }
+.ficha__swap-actions > * { flex: 1; }
+.ficha__swap-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px;
+  border: 1px dashed rgba(183, 243, 77, 0.45); border-radius: 12px; background: rgba(183, 243, 77, 0.07);
+  color: var(--lime); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.ficha__swap-text { display: grid; gap: 1px; line-height: 1.25; }
+.ficha__swap-btn small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.ficha__swap-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }

@@ -3,32 +3,36 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { formatSuggestion } from '../coach/rules';
-import { suggestionFor } from '../coach/suggest';
+import { suggestionFor, type SwapOffer } from '../coach/suggest';
 import { getActiveSession, startSession } from '../session/session';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
-import { deleteRoutine, estimateMinutes, getRoutineWithExercises, totalSets } from './routines';
+import { deleteRoutine, estimateMinutes, getRoutineWithExercises, swapExercise, totalSets } from './routines';
 import './train.css';
 
-const HINT_LABEL: Partial<Record<string, string>> = { readiness: ' · manter ', reduce: ' · baixar para ', harder: ' · versão mais difícil, já faz ' };
+const HINT_LABEL: Partial<Record<string, string>> = { readiness: 'manter ', reduce: 'baixar para ', harder: 'já faz ' };
+
+interface Coach { hints: Record<string, string>; offers: Record<string, SwapOffer> }
 
 export function Ficha() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const data = useLiveQuery(async () => (await getRoutineWithExercises(id)) ?? null, [id]);
   const [confirming, setConfirming] = useState(false);
+  const [swapping, setSwapping] = useState<string | null>(null);
   const active = useLiveQuery(async () => (await getActiveSession()) ?? null, []);
-  const hints = useLiveQuery(async () => {
-    const map: Record<string, string> = {};
+  const { hints, offers } = useLiveQuery(async () => {
+    const coach: Coach = { hints: {}, offers: {} };
     const flags = readinessFlags(await activeCheckIn());
     for (const i of data?.items ?? []) {
-      const { suggestion: sug } = await suggestionFor(i, flags);
-      if (sug) map[i.id] = `${HINT_LABEL[sug.reason] ?? ' · sugestão '}${formatSuggestion(sug)}`;
+      const { suggestion: sug, offer } = await suggestionFor(i, flags);
+      if (sug) coach.hints[i.id] = `${HINT_LABEL[sug.reason] ?? 'sugestão '}${formatSuggestion(sug)}`;
+      if (offer) coach.offers[i.id] = offer;
     }
-    return map;
-  }, [data], {} as Record<string, string>);
+    return coach;
+  }, [data], { hints: {}, offers: {} } as Coach);
 
   if (data === undefined) return <Screen><p className="form-note">Carregando…</p></Screen>;
   if (data === null) {
@@ -64,8 +68,27 @@ export function Ficha() {
             </span>
             <span className="ficha__sets">
               <strong>{i.sets} × {i.reps_min === i.reps_max ? i.reps_min : `${i.reps_min}–${i.reps_max}`}</strong>
-              {hints[i.id] && <span className="ficha__hint">{hints[i.id].replace(' · ', '')}</span>}
+              {hints[i.id] && <span className="ficha__hint">{hints[i.id]}</span>}
             </span>
+            {offers[i.id] && (
+              <div className="ficha__swap">
+                {swapping === i.id ? (
+                  <>
+                    <p>Trocar {i.exercise.name} por {offers[i.id].exercise.name} só nesta ficha? O histórico continua guardado.</p>
+                    <div className="ficha__swap-actions">
+                      <Button onClick={async () => { await swapExercise(i.id, offers[i.id].exercise.id); setSwapping(null); }}>Trocar</Button>
+                      <Button variant="ghost" onClick={() => setSwapping(null)}>Cancelar</Button>
+                    </div>
+                  </>
+                ) : (
+                  <button type="button" className="ficha__swap-btn" onClick={() => setSwapping(i.id)}>
+                    <Icon name="swap" size={16} />
+                    <span className="ficha__swap-text"><span>Trocar por {offers[i.id].exercise.name}</span>
+                    <small>{offers[i.id].direction === 'easier' ? 'versão mais fácil' : 'versão mais difícil'}</small></span>
+                  </button>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ol>

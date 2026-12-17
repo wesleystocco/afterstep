@@ -24,7 +24,7 @@ async function session(day: string, sets: Array<[string, string, number | null]>
 
 describe('suggestionFor', () => {
   it('has nothing to say before the first session', async () => {
-    expect(await suggestionFor(item, [])).toEqual({ perf: null, suggestion: null });
+    expect(await suggestionFor(item, [])).toEqual({ perf: null, suggestion: null, offer: null });
   });
   it('looks at the last two sessions to lower the load', async () => {
     await session('2026-01-01', [['60', '6', 0], ['60', '6', 0]]);
@@ -45,5 +45,35 @@ describe('suggestionFor by equipment', () => {
     item = (await getRoutineWithExercises(routineId))!.items[0];
     await session('2026-01-01', [['20', '10', 2], ['20', '10', 2]]);
     expect((await suggestionFor(item, [])).suggestion).toEqual({ load: 21, reps: 8, reason: 'progress' });
+  });
+});
+
+describe('suggestionFor: swap offer', () => {
+  const ex = (slug: string, name: string, equipment: string) => ({ id: `id-${slug}`, slug, name, muscle_group: 'Costas', equipment, updated_at: '2026-01-01T00:00:00.000Z', deleted_at: null, server_seq: 2 });
+  let pull: RoutineItem;
+  beforeEach(async () => {
+    await db.exercises.bulkPut([ex('barra-fixa', 'Barra fixa', 'Peso do corpo'), ex('puxada-frontal', 'Puxada frontal', 'Máquina')]);
+    const rid = await createRoutine({ name: 'P', dayOfWeek: 2, items: [{ exerciseId: 'id-barra-fixa', sets: 2, repsMin: 8, repsMax: 10, restSeconds: 90 }] });
+    pull = (await getRoutineWithExercises(rid))!.items[0];
+    routineId = rid;
+  });
+  async function pullSession(day: string, reps: string, rir: number) {
+    const id = await startSession(routineId);
+    await logSet({ sessionId: id, exerciseId: 'id-barra-fixa', setIndex: 0, loadText: '0', repsText: reps, rir });
+    await finishSession(id, null);
+    await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
+  }
+  it('offers the easier version after two bad bodyweight sessions', async () => {
+    await pullSession('2026-01-01', '4', 0);
+    expect((await suggestionFor(pull, [])).offer).toBeNull();
+    await pullSession('2026-01-03', '5', 0);
+    const { offer } = await suggestionFor(pull, []);
+    expect(offer).toMatchObject({ direction: 'easier', exercise: { name: 'Puxada frontal' } });
+  });
+  it('offers nothing harder when the library has no harder version', async () => {
+    await pullSession('2026-01-01', '15', 3);
+    const r = await suggestionFor(pull, []);
+    expect(r.suggestion?.reason).toBe('harder');
+    expect(r.offer).toBeNull();
   });
 });

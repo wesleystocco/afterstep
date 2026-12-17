@@ -1,6 +1,6 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import {
-  createRoutine, deleteRoutine, estimateMinutes, getRoutineWithExercises, listRoutines, totalSets, updateRoutine,
+  createRoutine, deleteRoutine, estimateMinutes, getRoutineWithExercises, listRoutines, swapExercise, totalSets, updateRoutine,
 } from './routines';
 
 const exercise = (id: string, name: string) => ({
@@ -62,5 +62,16 @@ describe('estimates', () => {
   it('estimates minutes as 45 s per set plus rest, rounded to 5', () => {
     expect(estimateMinutes(upperA)).toBe(40);
     expect(estimateMinutes([])).toBe(5);
+  });
+});
+
+describe('swapExercise', () => {
+  it('changes only the exercise of that item and keeps the targets', async () => {
+
+    const id = await createRoutine({ name: 'S', dayOfWeek: null, items: [{ exerciseId: 'e1', sets: 3, repsMin: 6, repsMax: 8, restSeconds: 120 }] });
+    const before = (await db.routine_exercises.where('routine_id').equals(id).toArray())[0];
+    await swapExercise(before.id, 'e2');
+    const after = await db.routine_exercises.get(before.id);
+    expect(after).toMatchObject({ exercise_id: 'e2', sets: 3, reps_min: 6, reps_max: 8, rest_seconds: 120, position: before.position, dirty: 1 });
   });
 });

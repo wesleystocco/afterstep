@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { db, resetLocalData, setMeta } from '../db/local';
 import { saveRow } from '../db/repo';
+import { finishSession, logSet, startSession } from '../session/session';
 import { defaultConsent, saveProfile } from '../profile/profile';
 import { Ficha } from './Ficha';
 import { Train } from './Train';
@@ -57,5 +58,39 @@ describe('Ficha', () => {
     expect(screen.getByRole('link', { name: 'Editar ficha' }).getAttribute('href')).toBe('/treino/ficha/r1/editar');
     fireEvent.click(screen.getByRole('button', { name: /Começar treino/ }));
     await waitFor(() => expect(screen.getByTestId('where').textContent).toMatch(/^\/sessao\//));
+  });
+});
+
+describe('Ficha: easier version', () => {
+  beforeEach(async () => {
+    await db.exercises.bulkPut([
+      { id: 'e0', slug: 'barra-fixa', name: 'Barra fixa', muscle_group: 'Costas', equipment: 'Peso do corpo', updated_at: '', deleted_at: null, server_seq: 9 },
+      { id: 'pf', slug: 'puxada-frontal', name: 'Puxada frontal', muscle_group: 'Costas', equipment: 'Máquina', updated_at: '', deleted_at: null, server_seq: 10 },
+    ]);
+    for (const day of ['2026-01-01', '2026-01-03']) {
+      const id = await startSession('r1');
+      await logSet({ sessionId: id, exerciseId: 'e0', setIndex: 0, loadText: '0', repsText: '4', rir: 0 });
+      await finishSession(id, null);
+      await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
+    }
+  });
+
+  it('offers the easier version and swaps it only after confirming', async () => {
+    at('/treino/ficha/r1');
+    fireEvent.click(await screen.findByRole('button', { name: /Trocar por Puxada frontal/ }));
+    expect(screen.getByText('Trocar Barra fixa por Puxada frontal só nesta ficha? O histórico continua guardado.')).toBeTruthy();
+    expect((await db.routine_exercises.get('re0'))!.exercise_id).toBe('e0');
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar' }));
+    await waitFor(async () => expect((await db.routine_exercises.get('re0'))!.exercise_id).toBe('pf'));
+    const list = await screen.findByRole('list', { name: 'Exercícios da ficha' });
+    await waitFor(() => expect(within(list).getAllByRole('listitem')[0].textContent).toContain('Puxada frontal'));
+  });
+
+  it('can be dismissed with Cancelar', async () => {
+    at('/treino/ficha/r1');
+    fireEvent.click(await screen.findByRole('button', { name: /Trocar por Puxada frontal/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByText(/só nesta ficha/)).toBeNull();
+    expect((await db.routine_exercises.get('re0'))!.exercise_id).toBe('e0');
   });
 });

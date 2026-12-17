@@ -76,3 +76,13 @@ export function estimateMinutes(items: Array<{ sets: number; restSeconds: number
   const seconds = items.reduce((n, i) => n + i.sets * (45 + i.restSeconds), 0);
   return Math.max(5, Math.round(seconds / 60 / 5) * 5);
 }
+
+/** Troca o exercício de um item da ficha e mantém séries, repetições, descanso e posição. */
+export async function swapExercise(routineExerciseId: string, exerciseId: string): Promise<void> {
+  const row = await db.routine_exercises.get(routineExerciseId);
+  if (!row || row.deleted_at !== null) throw new Error('Exercício da ficha não encontrado');
+  await saveRow('routine_exercises', {
+    id: row.id, routine_id: row.routine_id, exercise_id: exerciseId, position: row.position,
+    sets: row.sets, reps_min: row.reps_min, reps_max: row.reps_max, rest_seconds: row.rest_seconds,
+  });
+}
