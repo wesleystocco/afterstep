@@ -200,3 +200,7 @@
 .home__poster-word:last-child { margin-right: 0; }
 .app-shell .home__hero h2.home__poster--long { font-size: 44px; }
 .home__poster .home__poster-word { animation: none; white-space: nowrap; }
+/* Sequência de semanas que bateram o plano: selo laranja ao lado do título. */
+.home__streak { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; margin-left: 8px; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  font-size: 12px; font-weight: 600; color: var(--orange); background: rgba(255, 156, 85, 0.12); border: 1px solid rgba(255, 156, 85, 0.3); }
+.home__week-count { white-space: nowrap; }

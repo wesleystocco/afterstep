@@ -308,3 +308,15 @@ describe('HOME order', () => {
     }
   });
 });
+
+describe('Week streak on HOME', () => {
+  it('shows how many weeks in a row hit the plan', async () => {
+    await saveRow('routines', { id: 'r1', name: 'Treino A', day_of_week: 1, origin: 'manual', position: 0 });
+    const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(12, 0, 0, 0); return d.toISOString(); };
+    for (const [i, n] of [7, 14].entries()) {
+      await db.workout_sessions.put({ id: `w${i}`, user_id: 'u1', routine_id: 'r1', routine_name: 'Treino A', status: 'finished', started_at: ago(n), ended_at: ago(n), rating: null, updated_at: '', deleted_at: null, server_seq: null, dirty: 0 });
+    }
+    renderHome();
+    expect(await screen.findByText('2 semanas seguidas')).toBeTruthy();
+  });
+});

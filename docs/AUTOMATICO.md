@@ -79,6 +79,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **HOME reordenada:** treino de hoje, check-in, coach, semana, Rewind, plano, água/nutrição, corpo, últimos treinos. O que muda o treino de hoje fica colado nele. Rewind na HOME só com 4+ treinos no mês ou na semana em que o mês fechou (em Evolução aparece sempre). No desktop a grade preenche buracos (dense): coach e check-in ao lado do treino.
 - **Rewind como imagem:** o Compartilhar manda um PNG 1080×1920 (story) desenhado no aparelho, com treinos em fonte de cartaz, minutos, repetições, recordes (ou kg), exercício do mês e a barra de regiões. Sem suporte a arquivo, cai no texto. Botão "Baixar imagem" para o computador.
 - **Peso do corpo no volume:** flexão conta ~64% do peso, barra fixa 100%, mergulho no banco 50% (prancha e abdominal ficam de fora). Vale no resumo do treino, nos últimos treinos da HOME, no total do Perfil e no Rewind. Só com a permissão de medidas. **Percentuais provisórios, para um profissional revisar** (`src/coach/bodyweight.ts`).
+- **Sequência de semanas:** no cartão Semana da HOME, selo "3 semanas seguidas" quando a pessoa bate os dias do plano por 2+ semanas seguidas (meta = dias com ficha; sem plano por dia, os dias por semana do perfil). A semana atual não quebra a sequência enquanto corre. Também: "1 de 1 treino" no singular.
 
 ## Registro
 
@@ -112,3 +113,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 12h10: hierarquia da HOME, conferida em 375 px e 1440 px.
 - 17/12/2026 12h40: Rewind compartilha imagem de story.
 - 17/12/2026 13h10: peso do corpo conta no volume de flexão e barra fixa.
+- 17/12/2026 13h35: sequência de semanas na HOME.

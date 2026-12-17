@@ -23,7 +23,7 @@ import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
 import { CardioToday } from '../coach/CardioToday';
 import { RewindCard } from '../rewind/RewindCard';
-import { recentSessions, weekOverview } from './week';
+import { recentSessions, weekOverview, weekStreak } from './week';
 import { db } from '../db/local';
 import { PlanCta } from '../coach/PlanCta';
 import { PlanReviewCard } from '../coach/PlanReviewCard';
@@ -45,7 +45,11 @@ async function load() {
   const water = nutritionEnabled(profile)
     ? { total: sumMl(await listWater()), goal: profile!.water_goal_ml }
     : null;
-  const week = weekOverview(routines, await db.workout_sessions.toArray());
+  const sessions = await db.workout_sessions.toArray();
+  const week = weekOverview(routines, sessions);
+  // Meta da semana: os dias com ficha no plano; sem plano por dia, os dias por semana do perfil.
+  const plannedDays = new Set(routines.flatMap((r) => (r.day_of_week === null ? [] : [r.day_of_week]))).size;
+  const streak = weekStreak(sessions, plannedDays || profile?.days_per_week || 3);
   const recent = await recentSessions(5);
   const checkInDue = isEnabled(profile, 'health') && !(await getCheckIn()) && !(await isSkipped());
   const body = bodyEnabled(profile) ? { latest: (await latestMeasurement()) ?? null } : null;
@@ -55,7 +59,7 @@ async function load() {
   const muscles = detail ? musclesOf(detail.items.map((i) => i.exercise.muscle_group)) : [];
   const photo = routine ? photoUrl(photoKey({ name: routine.name, place: profile?.train_place, muscles })) : null;
   return {
-    routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles, photo,
+    routine, detail, coach, active, water, week, streak, recent, checkInDue, body, food, muscles, photo,
     hasRoutines: routines.length > 0, routineDays: routines.flatMap((r) => (r.day_of_week === null ? [] : [r.day_of_week])), planAsked: profile?.session_minutes != null, planReview: await planReviewDue(),
   };
 }
@@ -177,7 +181,7 @@ export function Home() {
         </GlassCard>
       )}
 
-      <WeekCard days={week} />
+      <WeekCard days={week} streak={data.streak} />
 
       <RewindCard minWorkouts={4} />
       {data.planAsked && data.planReview && <PlanReviewCard />}

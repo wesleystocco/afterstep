@@ -31,6 +31,30 @@ export function weekOverview(routines: Routine[], sessions: WorkoutSession[], no
   });
 }
 
+/**
+ * Semanas seguidas (segunda a domingo) em que a pessoa treinou pelo menos `target` dias diferentes.
+ * A semana atual só entra quando já bateu a meta; enquanto corre, não quebra a sequência.
+ */
+export function weekStreak(sessions: WorkoutSession[], target: number, now: Date = new Date()): number {
+  const goal = Math.max(1, target);
+  const mondayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
+  const days = new Map<number, Set<string>>();
+  for (const s of sessions) {
+    if (s.status !== 'finished' || s.deleted_at !== null) continue;
+    const d = new Date(s.started_at);
+    const week = mondayOf(d);
+    days.set(week, (days.get(week) ?? new Set()).add(d.toDateString()));
+  }
+  const hit = (week: Date) => (days.get(week.getTime())?.size ?? 0) >= goal;
+  const week = new Date(mondayOf(now));
+  let streak = hit(week) ? 1 : 0;
+  for (;;) {
+    week.setDate(week.getDate() - 7);
+    if (!hit(week)) return streak;
+    streak += 1;
+  }
+}
+
 export interface RecentSession {
   id: string;
   routineName: string;

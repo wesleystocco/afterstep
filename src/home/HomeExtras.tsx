@@ -8,14 +8,15 @@ import type { RecentSession, WeekDay } from './week';
 
 const dayFmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
 
-export function WeekCard({ days }: { days: WeekDay[] }) {
+export function WeekCard({ days, streak = 0 }: { days: WeekDay[]; streak?: number }) {
   const planned = days.filter((d) => d.routineName).length;
   const done = days.filter((d) => d.done).length;
   return (
     <GlassCard className="home__card home__week">
       <div className="home__card-head">
         <strong className="home__week-title">Semana</strong>
-        <span className="form-note">{done} de {Math.max(planned, done)} treinos</span>
+        {streak >= 2 && <span className="home__streak"><Icon name="fire" size={14} weight="fill" />{streak} semanas seguidas</span>}
+        <span className="form-note home__week-count">{done} de {Math.max(planned, done)} {Math.max(planned, done) === 1 ? 'treino' : 'treinos'}</span>
       </div>
       <ol className="week-strip" aria-label="Sua semana">
         {days.map((d) => (

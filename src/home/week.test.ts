@@ -1,6 +1,6 @@
 import { db, resetLocalData, setMeta } from '../db/local';
 import type { Routine, WorkoutSession } from '../db/types';
-import { recentSessions, weekOverview } from './week';
+import { recentSessions, weekOverview, weekStreak } from './week';
 
 const routine = (id: string, name: string, day: number | null): Routine => ({
   id, user_id: 'u1', name, day_of_week: day, origin: 'manual', updated_at: '', deleted_at: null, server_seq: null, dirty: 0,
@@ -76,5 +76,22 @@ describe('recentSessions', () => {
   it('respects the limit', async () => {
     await db.workout_sessions.bulkPut([1, 2, 3].map((d) => session(`s${d}`, new Date(2026, 11, d, 18, 0), 30)));
     expect(await recentSessions(2)).toHaveLength(2);
+  });
+});
+
+describe('weekStreak', () => {
+  // Quarta, 16 de dezembro de 2026; a semana começa na segunda, 14.
+  const now = new Date(2026, 11, 16, 10, 0);
+  const on = (...days: Array<[number, number]>) => days.map(([m, d], i) => session(`s${i}`, new Date(2026, m, d, 18, 0), 40));
+
+  it('counts the weeks in a row that hit the target, with the running week not breaking it', () => {
+    const list = on([10, 30], [11, 2], [11, 7], [11, 9], [11, 11], [11, 14]);
+    expect(weekStreak(list, 2, now)).toBe(2);
+    expect(weekStreak([...list, ...on([11, 15]).map((s) => ({ ...s, id: 'extra' }))], 2, now)).toBe(3);
+  });
+  it('stops at a week below the target and counts each day once', () => {
+    expect(weekStreak(on([10, 23], [10, 25], [11, 7], [11, 9]), 2, now)).toBe(1);
+    expect(weekStreak(on([11, 7], [11, 7]), 2, now)).toBe(0);
+    expect(weekStreak([], 3, now)).toBe(0);
   });
 });
