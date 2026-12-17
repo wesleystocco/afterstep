@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SafetyNote } from '../coach/SafetyNote';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
-import { formatSuggestion, startValues, type Suggestion } from '../coach/rules';
+import { explain, formatSuggestion, startValues, type Suggestion } from '../coach/rules';
 import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
 import { burst } from '../fx/burst';
@@ -43,7 +43,8 @@ export function SessionScreen() {
   const [problem, setProblem] = useState<'load' | 'reps' | 'save' | null>(null);
   const [record, setRecord] = useState<string | null>(null);
   const recordRef = useRef<HTMLParagraphElement>(null);
-  const [suggestion, setSuggestion] = useState<{ text: string; reason: Suggestion['reason'] | 'met' } | null>(null);
+  const [suggestion, setSuggestion] = useState<{ text: string; why: string; reason: Suggestion['reason'] | 'met' } | null>(null);
+  const [whyOpen, setWhyOpen] = useState(false);
 
   useWakeLock();
 
@@ -88,7 +89,7 @@ export function SessionScreen() {
       const accepted = await getMeta<{ load: number; reps: number }>(`accepted:${item.exercise_id}`);
       const last = doneForItem.sort((a, b) => a.set_index - b.set_index).at(-1);
       const flags = readinessFlags(await activeCheckIn());
-      const { suggestion: sug } = await suggestionFor(item, flags);
+      const { suggestion: sug, perf } = await suggestionFor(item, flags);
       if (cancelled) return;
       const start = startValues(accepted, sug);
       const load = last?.load_kg ?? start?.load;
@@ -97,7 +98,9 @@ export function SessionScreen() {
       setRepsText(String(reps));
       // A dica acompanha o treino: se a última série já chegou na meta, diz que foi batida em vez de repetir o alvo.
       const met = sug && last && last.load_kg >= sug.load && last.reps >= sug.reps;
-      setSuggestion(sug ? (met ? { text: `Meta de hoje batida: ${formatSuggestion(sug)}`, reason: 'met' } : { text: suggestionLabel(sug), reason: sug.reason }) : null);
+      const why = sug ? explain(sug, perf ?? []) : '';
+      setSuggestion(sug ? (met ? { text: `Meta de hoje batida: ${formatSuggestion(sug)}`, why: `A meta de hoje era ${formatSuggestion(sug)} e você chegou lá. Nas próximas séries, mantenha a carga e a técnica.`, reason: 'met' } : { text: suggestionLabel(sug), why, reason: sug.reason }) : null);
+      setWhyOpen(false);
       setRir(null);
       setProblem(null);
     })();
@@ -195,7 +198,15 @@ export function SessionScreen() {
                 onClick={() => setRir(rir === n ? null : n)}>{n === 4 ? '4+' : n}</button>
             ))}
           </div>
-          {suggestion && <p className="session__tip" data-reason={suggestion.reason}><Icon name={suggestion.reason === 'met' ? 'check' : 'sparkle'} size={16} />{suggestion.text} <span className="badge">regras</span></p>}
+          {suggestion && (
+            <div className="session__coach">
+              {/* Tocar na dica abre o porquê: a regra que gerou a sugestão, em uma frase. */}
+              <button type="button" className="session__tip" data-reason={suggestion.reason} aria-expanded={whyOpen} onClick={() => setWhyOpen((v) => !v)}>
+                <Icon name={suggestion.reason === 'met' ? 'check' : 'sparkle'} size={16} />{suggestion.text} <span className="badge">{whyOpen ? 'fechar' : 'por quê?'}</span>
+              </button>
+              {whyOpen && <p className="session__why">{suggestion.why}</p>}
+            </div>
+          )}
           {problem === 'load' && <p className="form-error" role="alert">Informe a carga em kg (use 0 para peso do corpo).</p>}
           {problem === 'reps' && <p className="form-error" role="alert">Informe as repetições (número inteiro, no mínimo 1).</p>}
 

@@ -148,6 +148,22 @@ describe('Sessão: dica do Coach', () => {
     const tip = await screen.findByText(/Baixar para 55 kg × 8/);
     expect(tip.closest('.session__tip')!.getAttribute('data-reason')).toBe('reduce');
   });
+
+  it('explains the rule behind the tip when it is tapped', async () => {
+    let id = await plan();
+    for (const day of ['2026-01-01', '2026-01-03']) {
+      for (let k = 0; k < 2; k++) await logSet({ sessionId: id, exerciseId: 'e1', setIndex: k, loadText: '60', repsText: '6', rir: 0 });
+      await finishSession(id, null);
+      await db.workout_sessions.update(id, { started_at: `${day}T10:00:00.000Z` });
+      id = await startSession('r1');
+    }
+    at(`/sessao/${id}`);
+    const tip = (await screen.findByText(/Baixar para 55 kg × 8/)).closest('button')!;
+    expect(tip.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(tip);
+    expect(tip.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Nas duas últimas vezes ficou abaixo de 8 repetições. Baixe para 55 kg e capriche na técnica.')).toBeTruthy();
+  });
 });
 
 describe('Sessão: vibração', () => {
@@ -268,5 +284,7 @@ describe('Sessão: dica acompanha a série', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Concluir série' }));
     const tip = await screen.findByText(/Meta de hoje batida: 55 kg × 8/);
     expect(tip.closest('.session__tip')!.getAttribute('data-reason')).toBe('met');
+    fireEvent.click(tip.closest('button')!);
+    expect(screen.getByText('A meta de hoje era 55 kg × 8 e você chegou lá. Nas próximas séries, mantenha a carga e a técnica.')).toBeTruthy();
   });
 });

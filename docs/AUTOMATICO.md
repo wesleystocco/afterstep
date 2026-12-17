@@ -32,7 +32,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 11. [ ] **Rewind: tela de recordes do mês.** Em `src/rewind/rewind.ts`, contar as séries do mês que bateram a melhor marca anterior do exercício (usar `better` de `session/summary.ts`) e o maior salto de carga ("Supino reto: de 60 para 70 kg"). Nova tela entre o exercício do mês e a região. Teste em rewind.test.ts.
 12. [ ] **Rewind: compartilhar como imagem.** Desenhar o resumo num `canvas` 1080×1920 (fundo escuro, números na fonte de cartaz, cores da tela) e compartilhar o PNG com `navigator.share({ files })`; sem suporte, cair no texto como hoje. Nada de arquivo baixado da internet.
-13. [ ] **Coach: "por que essa sugestão?".** Na sessão, tocar na dica da carga abre uma linha explicando a regra usada (ex.: "Você fez 10 repetições nas duas últimas vezes: hora de subir 2,5 kg"). Texto vindo de `suggestNext` (campo novo `why`), com teste para cada motivo.
+13. [x] **Coach: "por que essa sugestão?".** Na sessão, tocar na dica da carga abre uma linha explicando a regra usada (ex.: "Você fez 10 repetições nas duas últimas vezes: hora de subir 2,5 kg"). Texto vindo de `suggestNext` (campo novo `why`), com teste para cada motivo.
 14. [ ] **Hierarquia da HOME.** Hoje são muitos cartões do mesmo peso. Ordem proposta: treino de hoje, Rewind (só na primeira semana do mês ou com 4+ treinos), coach, check-in, água/corpo/nutrição em uma linha compacta, últimos treinos. Conferir em 375 px e 1440 px.
 
 **Vercel no ar:** https://afterstep-eta.vercel.app (projeto "afterstep", time wes). Publicado em 17/12/2026 pela CLI já logada no PC: `VERCEL=1 npm run build`, copiar `dist` para uma pasta chamada `afterstep` e rodar `vercel deploy --prod --yes` dentro dela (sobe só o site pronto, sem código nem .env). Não atualiza sozinho: só republica assim ou depois que o dono ligar o GitHub na Vercel.
@@ -73,6 +73,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Rewind do mês** (inspirado no resumo do Spotify): telas em sequência, toque para avançar. Treinos e minutos (comparando com o mês anterior), repetições e kg ("o peso de N carros populares", 1 carro = 1 t), exercício do mês, região mais treinada (superiores, pernas, abdômen ou equilibrado quando ninguém passa de 10 pontos), dia preferido e um resumo com Compartilhar (texto). Na primeira semana do mês mostra o mês que fechou. Convite na HOME e em Evolução. Tudo calculado no aparelho, nada novo coletado.
 - **Evolução:** recordes mostram até 3 nomes e "e mais N". **Treino:** faixa da semana com nomes curtos.
 - **Primeira carga pelo peso do corpo** (pedido do dono: "os treinos têm que estar relacionados ao peso da pessoa"). Exercício nunca feito agora vem com carga: fração do peso (ex.: supino reto 0,4 × peso, leg press 1,0 ×, rosca martelo 0,08 × por halter), ajustada pelo físico (gordura ×0,85, definido ×1,1, atlético ×1,2) e arredondada para baixo no passo do equipamento. Aparece na sessão ("Primeira vez: 25 kg × 8 pelo seu peso"), na ficha, no cartão do coach da HOME e no resultado de Montar meu treino. Só usa o peso com a permissão de medidas ligada. **Números provisórios e conservadores, para um profissional revisar** (tabela em `src/coach/startLoad.ts`).
+- **Por que essa sugestão?** Na sessão, a dica do coach virou botão: tocar abre a regra em uma frase ("Nas duas últimas vezes ficou abaixo de 8 repetições..."). O selo "regras" ali virou "por quê?"/"fechar".
 
 ## Registro
 
@@ -100,3 +101,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 08h: Rewind do mês, recordes, faixa da semana, base da Vercel.
 - 17/12/2026 09h55: site publicado na Vercel (afterstep-eta.vercel.app), versão etapa-4.
 - 17/12/2026 10h40: primeira carga pelo peso do corpo.
+- 17/12/2026 11h: dica do coach explica a regra ao tocar.
