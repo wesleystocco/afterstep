@@ -37,6 +37,13 @@ describe('buildRewind', () => {
     expect(r.previousWorkouts).toBe(1);
   });
 
+  it('counts the exercises that beat their best load and the biggest jump of the month', () => {
+    // Recorde: carga acima da melhor de antes (supino 62,5 e 65, remada 55, agachamento 80). A primeira vez não conta.
+    expect(r.records).toBe(4);
+    // Salto: da melhor carga antes do mês (ou da primeira do mês) até a maior do mês.
+    expect(r.biggestJump).toEqual({ name: 'Agachamento livre', from: 70, to: 80 });
+  });
+
   it('finds the favorite exercise by number of sets', () => {
     expect(r.favorite).toEqual({ name: 'Supino reto', sets: 4 });
   });

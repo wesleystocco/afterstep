@@ -23,6 +23,10 @@ export interface Rewind {
   topMuscle: { name: string; sets: number } | null;
   /** Dia da semana mais treinado (0 = domingo), ou null. */
   bestDay: number | null;
+  /** Treinos-exercício do mês em que a carga passou da melhor de antes (a primeira vez não conta). */
+  records: number;
+  /** Maior subida de carga: da melhor antes do mês (ou da primeira do mês) até a maior do mês. */
+  biggestJump: { name: string; from: number; to: number } | null;
 }
 
 const UPPER = new Set(['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Antebraço', 'Trapézio']);
@@ -72,6 +76,7 @@ export function buildRewind(input: {
   const ranked = (Object.entries(split) as Array<[Focus, number]>).sort((a, b) => b[1] - a[1]);
   const focus = total === 0 ? null : (ranked[0][1] - ranked[1][1]) / total >= 0.1 ? ranked[0][0] : 'balanced' as const;
   const day = top(perDay);
+  const { records, biggestJump } = loadRecords(finished, input.sets, byId, year, month);
   return {
     year, month,
     workouts: mine.length,
@@ -84,7 +89,46 @@ export function buildRewind(input: {
     focus,
     topMuscle: muscle ? { name: muscle[0], sets: muscle[1] } : null,
     bestDay: day?.[0] ?? null,
+    records,
+    biggestJump,
   };
+}
+
+/** Percorre os treinos em ordem e compara a maior carga de cada exercício com a melhor até ali. */
+function loadRecords(
+  finished: WorkoutSession[], allSets: SetLog[], byId: Map<string, Exercise>, year: number, month: number,
+): Pick<Rewind, 'records' | 'biggestJump'> {
+  const bySession = new Map<string, Map<string, number>>();
+  for (const l of allSets) {
+    if (l.deleted_at !== null) continue;
+    const m = bySession.get(l.session_id) ?? new Map<string, number>();
+    m.set(l.exercise_id, Math.max(m.get(l.exercise_id) ?? 0, l.load_kg));
+    bySession.set(l.session_id, m);
+  }
+  const best = new Map<string, number>();
+  const start = new Map<string, number>();
+  const peak = new Map<string, number>();
+  let records = 0;
+  for (const s of [...finished].sort((a, b) => a.started_at.localeCompare(b.started_at))) {
+    const here = inMonth(s.started_at, year, month);
+    for (const [exercise, load] of bySession.get(s.id) ?? []) {
+      const before = best.get(exercise);
+      if (here) {
+        if (before !== undefined && load > before) records += 1;
+        if (!start.has(exercise)) start.set(exercise, before ?? load);
+        peak.set(exercise, Math.max(peak.get(exercise) ?? 0, load));
+      }
+      best.set(exercise, Math.max(before ?? 0, load));
+    }
+  }
+  let biggestJump: Rewind['biggestJump'] = null;
+  for (const [exercise, to] of peak) {
+    const from = start.get(exercise)!;
+    if (to > from && (!biggestJump || to - from > biggestJump.to - biggestJump.from)) {
+      biggestJump = { name: byId.get(exercise)?.name ?? 'Exercício', from, to };
+    }
+  }
+  return { records, biggestJump };
 }
 
 /** Na primeira semana do mês mostra o mês que fechou; depois, o mês até agora. */

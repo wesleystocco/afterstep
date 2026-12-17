@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { DAY_LONG } from '../train/days';
 import { Icon } from '../ui/icons';
 import { loadRewind, type Focus, type Rewind } from './rewind';
+import { formatKg } from '../lib/format';
 
 type Data = Rewind & { closed: boolean };
 
@@ -27,6 +28,9 @@ function compare(d: Data, prevName: string): string {
   if (diff < 0) return `${-diff} a menos que ${prevName}`;
   return `O mesmo que ${prevName}`;
 }
+
+/** "70 kg" sem deixar o kg sozinho na linha de baixo. */
+const kgTight = (n: number) => formatKg(n).replace(' ', '\u00a0');
 
 function slidesFor(d: Data): Slide[] {
   const name = monthName(d.year, d.month);
@@ -81,6 +85,19 @@ function slidesFor(d: Data): Slide[] {
       </>
     ),
   });
+  if (d.records > 0) out.push({
+    key: 'records', tone: 'orange',
+    body: (
+      <>
+        <span className="rewind__kicker">Mais pesado que antes</span>
+        <h2 className="rewind__big"><span>{d.records}</span> {d.records === 1 ? 'recorde' : 'recordes'}</h2>
+        <p className="rewind__sub">Vezes em que um exercício passou da sua melhor carga.</p>
+        {d.biggestJump && (
+          <p className="rewind__pill">Maior salto: {d.biggestJump.name}, de {kgTight(d.biggestJump.from)} para {kgTight(d.biggestJump.to)}.</p>
+        )}
+      </>
+    ),
+  });
   if (d.focus) {
     const label = `${FOCUS_LABEL.upper} ${pct(d.split.upper)}%, ${FOCUS_LABEL.lower} ${pct(d.split.lower)}%, ${FOCUS_LABEL.core} ${pct(d.split.core)}%`;
     out.push({
@@ -125,6 +142,7 @@ function Summary({ d, name }: { d: Data; name: string }) {
     `${d.workouts} treinos, ${int.format(d.minutes)} minutos`,
     `${int.format(d.reps)} repetições, ${int.format(d.volumeKg)} kg`,
     d.favorite ? `Exercício do mês: ${d.favorite.name}` : '',
+    d.records > 0 ? `${d.records} ${d.records === 1 ? 'recorde' : 'recordes'} de carga` : '',
   ].filter(Boolean).join('\n');
 
   async function share() {

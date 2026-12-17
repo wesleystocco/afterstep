@@ -6,7 +6,7 @@ import { RewindScreen } from './RewindScreen';
 const data: Rewind & { closed: boolean } = {
   year: 2026, month: 11, closed: false, workouts: 12, previousWorkouts: 9, minutes: 640, reps: 2480, volumeKg: 48250,
   favorite: { name: 'Supino reto', sets: 24 }, split: { upper: 60, lower: 30, core: 10 }, focus: 'upper',
-  topMuscle: { name: 'Peito', sets: 22 }, bestDay: 4,
+  topMuscle: { name: 'Peito', sets: 22 }, bestDay: 4, records: 5, biggestJump: { name: 'Supino reto', from: 60, to: 70 },
 };
 const at = (d = data) => render(<MemoryRouter><RewindScreen load={async () => d} /></MemoryRouter>);
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
@@ -24,6 +24,9 @@ describe('Rewind', () => {
     next();
     expect(screen.getByRole('heading', { name: 'Supino reto' })).toBeTruthy();
     next();
+    expect(screen.getByRole('heading', { name: '5 recordes' })).toBeTruthy();
+    expect(screen.getByText('Maior salto: Supino reto, de 60 kg para 70 kg.')).toBeTruthy();
+    next();
     expect(screen.getByRole('heading', { name: 'Mês de membros superiores' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Superiores 60%, inferiores 30%, abdômen 10%' })).toBeTruthy();
     next();
@@ -33,17 +36,28 @@ describe('Rewind', () => {
     expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeTruthy();
   });
 
+  it('shares the month with its records as text', async () => {
+    const share = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    at();
+    await screen.findByRole('heading', { name: 'Dezembro até agora' });
+    for (let k = 0; k < 7; k++) next();
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }));
+    expect(share).toHaveBeenCalledWith({ text: expect.stringContaining('5 recordes de carga') });
+    Reflect.deleteProperty(navigator, 'share');
+  });
+
   it('goes back and shows where it is', async () => {
     at();
     await screen.findByRole('heading', { name: 'Dezembro até agora' });
     next();
     fireEvent.click(screen.getByRole('button', { name: 'Anterior' }));
     expect(screen.getByRole('heading', { name: 'Dezembro até agora' })).toBeTruthy();
-    expect(screen.getByRole('progressbar', { name: 'Parte 1 de 7' })).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'Parte 1 de 8' })).toBeTruthy();
   });
 
   it('invites to train when the month has no workout yet', async () => {
-    at({ ...data, workouts: 0, favorite: null, focus: null, topMuscle: null, bestDay: null, split: { upper: 0, lower: 0, core: 0 } });
+    at({ ...data, workouts: 0, favorite: null, focus: null, topMuscle: null, bestDay: null, split: { upper: 0, lower: 0, core: 0 }, records: 0, biggestJump: null });
     expect(await screen.findByRole('heading', { name: 'Seu Rewind começa no primeiro treino' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ir para Treino' }).getAttribute('href')).toBe('/treino');
   });

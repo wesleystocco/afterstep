@@ -30,7 +30,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 9. [x] **Passada de acessibilidade nas telas novas.** Cadastro em dois passos, preferências no Perfil, Aeróbico da semana, Quando parar: foco visível no teclado, ordem de tab, nomes acessíveis, contraste do texto cinza sobre os fundos ciano e laranja (mínimo 4,5:1). Corrigir o que faltar, com teste quando for comportamento.
 10. [ ] **Conferir no desktop (1440 px).** Cadastro, Perfil, Montar meu treino e HOME com as partes novas. Ajustar só o que quebrar ou ficar estranho; anotar no Registro o que viu.
 
-11. [ ] **Rewind: tela de recordes do mês.** Em `src/rewind/rewind.ts`, contar as séries do mês que bateram a melhor marca anterior do exercício (usar `better` de `session/summary.ts`) e o maior salto de carga ("Supino reto: de 60 para 70 kg"). Nova tela entre o exercício do mês e a região. Teste em rewind.test.ts.
+11. [x] **Rewind: tela de recordes do mês.** Em `src/rewind/rewind.ts`, contar as séries do mês que bateram a melhor marca anterior do exercício (usar `better` de `session/summary.ts`) e o maior salto de carga ("Supino reto: de 60 para 70 kg"). Nova tela entre o exercício do mês e a região. Teste em rewind.test.ts.
 12. [ ] **Rewind: compartilhar como imagem.** Desenhar o resumo num `canvas` 1080×1920 (fundo escuro, números na fonte de cartaz, cores da tela) e compartilhar o PNG com `navigator.share({ files })`; sem suporte, cair no texto como hoje. Nada de arquivo baixado da internet.
 13. [x] **Coach: "por que essa sugestão?".** Na sessão, tocar na dica da carga abre uma linha explicando a regra usada (ex.: "Você fez 10 repetições nas duas últimas vezes: hora de subir 2,5 kg"). Texto vindo de `suggestNext` (campo novo `why`), com teste para cada motivo.
 14. [ ] **Hierarquia da HOME.** Hoje são muitos cartões do mesmo peso. Ordem proposta: treino de hoje, Rewind (só na primeira semana do mês ou com 4+ treinos), coach, check-in, água/corpo/nutrição em uma linha compacta, últimos treinos. Conferir em 375 px e 1440 px.
@@ -75,6 +75,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Primeira carga pelo peso do corpo** (pedido do dono: "os treinos têm que estar relacionados ao peso da pessoa"). Exercício nunca feito agora vem com carga: fração do peso (ex.: supino reto 0,4 × peso, leg press 1,0 ×, rosca martelo 0,08 × por halter), ajustada pelo físico (gordura ×0,85, definido ×1,1, atlético ×1,2) e arredondada para baixo no passo do equipamento. Aparece na sessão ("Primeira vez: 25 kg × 8 pelo seu peso"), na ficha, no cartão do coach da HOME e no resultado de Montar meu treino. Só usa o peso com a permissão de medidas ligada. **Números provisórios e conservadores, para um profissional revisar** (tabela em `src/coach/startLoad.ts`).
 - **Por que essa sugestão?** Na sessão, a dica do coach virou botão: tocar abre a regra em uma frase ("Nas duas últimas vezes ficou abaixo de 8 repetições..."). O selo "regras" ali virou "por quê?"/"fechar".
 - **Força relativa:** em Evolução, abaixo da carga máxima, "0,9× o seu peso" (peso mais recente, só com a permissão de medidas). Some abaixo de 0,3×.
+- **Rewind: recordes.** Nova tela depois do exercício do mês: quantas vezes um exercício passou da melhor carga de antes (a primeira vez não conta) e o maior salto ("Supino reto, de 60 kg para 70 kg"). Some quando não houve recorde. Também entra no texto do Compartilhar.
 
 ## Registro
 
@@ -104,3 +105,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 10h40: primeira carga pelo peso do corpo.
 - 17/12/2026 11h: dica do coach explica a regra ao tocar.
 - 17/12/2026 11h20: carga máxima comparada ao peso do corpo.
+- 17/12/2026 11h45: Rewind com recordes do mês.

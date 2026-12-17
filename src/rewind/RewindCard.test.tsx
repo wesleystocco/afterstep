@@ -5,7 +5,7 @@ import { RewindCard } from './RewindCard';
 
 const base: Rewind & { closed: boolean } = {
   year: 2026, month: 11, closed: false, workouts: 5, previousWorkouts: 2, minutes: 250, reps: 900, volumeKg: 20000,
-  favorite: null, split: { upper: 1, lower: 0, core: 0 }, focus: 'upper', topMuscle: null, bestDay: 1,
+  favorite: null, split: { upper: 1, lower: 0, core: 0 }, focus: 'upper', topMuscle: null, bestDay: 1, records: 0, biggestJump: null,
 };
 
 it('invites to the Rewind of the month with a teaser number', async () => {
