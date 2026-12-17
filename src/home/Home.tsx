@@ -26,6 +26,7 @@ import { RewindCard } from '../rewind/RewindCard';
 import { recentSessions, weekOverview, weekStreak } from './week';
 import { cachedGym } from '../gym/gym';
 import { GymMark } from '../gym/GymMark';
+import { OwnerMonthCard } from '../gym/OwnerMonthCard';
 import { db } from '../db/local';
 import { PlanCta } from '../coach/PlanCta';
 import { PlanReviewCard } from '../coach/PlanReviewCard';
@@ -187,6 +188,7 @@ export function Home() {
 
       <WeekCard days={week} streak={data.streak} />
 
+      {gym && <OwnerMonthCard gym={gym} />}
       <RewindCard minWorkouts={4} />
       {data.planAsked && data.planReview && <PlanReviewCard />}
 
