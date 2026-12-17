@@ -39,11 +39,14 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 15. [x] **Coach: volta depois de pausa.** Se o último treino do exercício foi há 14+ dias, a sugestão baixa ~10% (passo do equipamento) com motivo próprio ("Faz 3 semanas: volte com 55 kg e suba de novo"). Regra em `src/coach/rules.ts` (data da última vez vem de `recentPerformances`), com teste para 13 e 14 dias.
 16. [ ] **Rewind do ano.** Em dezembro (a partir do dia 15) e na primeira semana de janeiro, um card "Seu 2026" leva a `#/rewind/ano` com as mesmas telas somando o ano: treinos, repetições, kg, exercício do ano, mês mais forte e recordes. Reusar `buildRewind` com um intervalo de datas em vez de um mês.
-17. [ ] **Conquistas em Evolução.** Selos simples calculados no aparelho: primeiro treino, 10/50/100 treinos, 4 semanas seguidas (`weekStreak`), primeiro recorde, 1× o peso do corpo em algum exercício (`relativeText`). Grade de selos com os ainda bloqueados em cinza. Nada novo coletado.
+17. [x] **Conquistas em Evolução.** Selos simples calculados no aparelho: primeiro treino, 10/50/100 treinos, 4 semanas seguidas (`weekStreak`), primeiro recorde, 1× o peso do corpo em algum exercício (`relativeText`). Grade de selos com os ainda bloqueados em cinza. Nada novo coletado.
+18. [x] **Academias (white label).** Aluno entra por código ou QR, faz check-in, escolhe compartilhar treinos; professor vê quem compartilha e envia ficha; dono tem painel com números agregados, marca própria e QR da recepção; admin cria academia com plano. SQL 0009. Ver docs/COMERCIAL.md.
+19. [ ] **Resumo do mês para o dono.** Card "Dezembro na Academia X" na HOME de quem é dono, com engajamento e horário de pico do mês (reusa `gymOverview(30)`, nada novo no servidor). Só aparece online e só para o dono.
 
 ## Precisa do dono (não fazer sozinho)
 
-- Rodar no Supabase os SQL `0005_nutrition.sql`, `0006_foods_taco.sql`, `0007_plan_profile.sql` e `0008_goal_preferences.sql` (objetivo Reduzir gordura e preferências; sem ele, salvar o objetivo novo falha no servidor).
+- Rodar no Supabase o arquivo `supabase/RODAR_PENDENTES.sql` (junta 0005 a 0009: alimentos, plano, objetivo Reduzir gordura e academias). Pode rodar de novo sem estragar nada. Depois, `npm run test:rls`. Enquanto não rodar, o app avisa no Admin quais partes esperam o servidor e guarda tudo no aparelho.
+- Criar a primeira academia em Admin → Academias (depois do SQL). Antes de vender: contrato com a academia como controladora e a plataforma como operadora dos dados, revisado por advogado.
 - Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
 - Semana leve (deload) a cada tantas semanas: o texto base cita, mas muda o plano de todo mundo; decidir antes.
@@ -54,6 +57,14 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 ## Para você revisar
 
 Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está num commit separado e dá para desfazer.
+
+- **Academias, privacidade** (8dc3272, b2e047b): o dono nunca vê carga, medida, nutrição nem saúde, só contagens, nomes e datas. O professor vê treinos só de quem ligou "Compartilhar meus treinos com professores" (começa desligado) e, desses, data, ficha, séries e a maior carga.
+- **Uma academia por pessoa** (8dc3272): entrar em outra exige sair da atual. O dono não pode sair da própria academia.
+- **Vagas** (9c5f9c4): só alunos ocupam vaga; o código da academia vale enquanto houver vaga, e quem sai libera a dele. Os limites 100/300/500/1000 e os preços estão em docs/COMERCIAL.md.
+- **Marca** (8dc3272, b4a74b6): a cor da academia troca o limão em todo o app; cores com contraste menor que 7 contra o fundo são recusadas. Sem academia, continua o limão.
+- **Check-in na recepção** (6783d0b): um por pessoa a cada 3 horas; o QR abre o check-in, ou o cadastro com o código preenchido para quem não tem conta.
+- **"Sumidos"** (b4a74b6): aluno sem treino nem check-in há 14 dias ou mais.
+- **Biblioteca qrcode** (b4a74b6): instalada para desenhar o QR; só carrega dentro do painel do dono.
 
 - **Baixar a carga (item 2):** só depois de **duas** vezes seguidas abaixo do mínimo sem nada de sobra; uma vez ruim só mantém. Baixa ~10% arredondado para 2,5 kg (60 → 55 kg) e volta para o mínimo de repetições. O check-in nunca desfaz a redução (subiria a carga). Texto: "Nas duas últimas vezes ficou abaixo de 8 repetições. Baixe para 55 kg e capriche na técnica."
 - **Passo pelo equipamento (item 3):** barra, máquina, cabo e equipamento desconhecido sobem 2,5 kg; halter e halteres sobem 1 kg (em academia com halteres de 2 em 2 kg isso não existe: se for o seu caso, diga e eu troco para 2 kg). Peso do corpo não usa carga: +1 repetição quando todas as séries chegam ao mínimo com 2 de sobra, até o topo da faixa + 4; dali sugere uma versão mais difícil. Sem carga, a tela mostra "11 repetições" em vez de "0 kg × 11".
@@ -122,3 +133,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 13h10: peso do corpo conta no volume de flexão e barra fixa.
 - 17/12/2026 13h35: sequência de semanas na HOME.
 - 17/12/2026 13h10: base de alimentos no app, sincronização tolerante a SQL pendente, volta depois de pausa.
+- 17/12/2026 13h25: academias (tela do aluno, painel do dono, área do professor, aba Academias no admin), SQL pendente num arquivo só, documento comercial.
