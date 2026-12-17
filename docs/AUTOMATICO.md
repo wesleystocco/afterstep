@@ -42,13 +42,13 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 17. [x] **Conquistas em Evolução.** Selos simples calculados no aparelho: primeiro treino, 10/50/100 treinos, 4 semanas seguidas (`weekStreak`), primeiro recorde, 1× o peso do corpo em algum exercício (`relativeText`). Grade de selos com os ainda bloqueados em cinza. Nada novo coletado.
 18. [x] **Academias (white label).** Aluno entra por código ou QR, faz check-in, escolhe compartilhar treinos; professor vê quem compartilha e envia ficha; dono tem painel com números agregados, marca própria e QR da recepção; admin cria academia com plano. SQL 0009. Ver docs/COMERCIAL.md.
 19. [x] **Resumo do mês para o dono.** Card "Dezembro na Academia X" na HOME de quem é dono, com engajamento e horário de pico do mês (reusa `gymOverview(30)`, nada novo no servidor). Só aparece online e só para o dono.
-20. [ ] **Painel do dono no computador.** A partir de 1024 px, números à esquerda e gráficos à direita; lista de alunos em tabela. Conferir em 1440 px. Nada novo no servidor.
-21. [ ] **QR para imprimir.** Folha A4 com logo e nome da academia grandes, o QR no centro e "Aponte a câmera do celular"; hoje a impressão só esconde o resto da tela.
-22. [ ] **Acessibilidade das telas de academia.** Navegar por teclado no painel, na área do professor e no check-in; foco visível, abas com setas (padrão de tablist) e testes.
+20. [x] **Painel do dono no computador.** A partir de 1024 px, números à esquerda e gráficos à direita; lista de alunos em tabela. Conferir em 1440 px. Nada novo no servidor.
+21. [x] **QR para imprimir.** Folha A4 com logo e nome da academia grandes, o QR no centro e "Aponte a câmera do celular"; hoje a impressão só esconde o resto da tela.
+22. [x] **Acessibilidade das telas de academia.** Navegar por teclado no painel, na área do professor e no check-in; foco visível, abas com setas (padrão de tablist) e testes.
 
 ## Precisa do dono (não fazer sozinho)
 
-- Rodar no Supabase o arquivo `supabase/RODAR_PENDENTES.sql` (junta 0005 a 0009: alimentos, plano, objetivo Reduzir gordura e academias). Pode rodar de novo sem estragar nada. Depois, `npm run test:rls`. Enquanto não rodar, o app avisa no Admin quais partes esperam o servidor e guarda tudo no aparelho.
+- Rodar no Supabase o arquivo `supabase/TUDO.sql` (o banco inteiro, 0001 a 0010; serve no banco vazio e no atual, pode rodar de novo). No fim ele mostra uma CONFERÊNCIA: tudo deve dizer "ok". Depois, `npm run test:rls`. O que muda no banco de hoje é só a 0010 (acesso explícito às tabelas antigas).
 - Criar a primeira academia em Admin → Academias (depois do SQL). Antes de vender: contrato com a academia como controladora e a plataforma como operadora dos dados, revisado por advogado.
 - Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
@@ -60,6 +60,12 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 ## Para você revisar
 
 Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está num commit separado e dá para desfazer.
+
+- **HOME no computador** (1dff768): em faixas que sempre fecham a largura. Treino do dia 2/3 com check-in e coach 1/3; semana inteira; atalhos em 2 colunas; Água, Nutrição e Corpo lado a lado com a mesma altura (entre 960 e 1179 px, dois em cima e Corpo deitado embaixo). No celular, o selo de sincronização ficou curto ("Offline · 1"); a frase inteira fica no toque longo e no leitor de tela.
+- **Ficha sem "manual"** (f87c49f): a etiqueta só aparece quando a ficha veio do professor ou das regras.
+- **Prévia da folha A4** (f87c49f): na Recepção do painel, no computador, a folha aparece inclinada ao lado do QR, como papel. É a mesma que sai na impressora.
+- **Botões de texto** (f87c49f): "Tornar professor", "Remover", "Sair da academia" e afins agora são discretos (14 px). Antes usavam o estilo do "×" do editor, com 22 px e coral.
+- **0010_grants** (dcf823b): acesso do app às tabelas antigas escrito no SQL, sem depender do padrão do Supabase.
 
 - **Academias, privacidade** (8dc3272, b2e047b): o dono nunca vê carga, medida, nutrição nem saúde, só contagens, nomes e datas. O professor vê treinos só de quem ligou "Compartilhar meus treinos com professores" (começa desligado) e, desses, data, ficha, séries e a maior carga. O dono não abre a área do professor; se ele também dá aula, usa uma segunda conta como professor.
 - **Uma academia por pessoa** (8dc3272): entrar em outra exige sair da atual. O dono não pode sair da própria academia.
@@ -138,3 +144,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 13h10: base de alimentos no app, sincronização tolerante a SQL pendente, volta depois de pausa.
 - 17/12/2026 13h25: academias (tela do aluno, painel do dono, área do professor, aba Academias no admin), SQL pendente num arquivo só, documento comercial.
 - 17/12/2026 13h45: card do dono na HOME, Rewind do ano, área do professor fechada para o dono, revisão do SQL 0009.
+- 17/12/2026 15h: HOME do computador refeita em faixas alinhadas (a reclamação do print). Conferi todas as telas em 1440, 1024 e 375 px. Painel do dono no computador, folha A4 do QR, abas acessíveis (setas, Home/End), `supabase/TUDO.sql` com conferência, testado num Postgres de verdade (vazio, de novo e no estado atual: 78 itens ok). 624 testes passam, publicado na Vercel. `test:rls` 28/28 com o convite novo.
