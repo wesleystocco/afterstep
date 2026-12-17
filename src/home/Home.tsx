@@ -67,11 +67,21 @@ function musclesOf(groups: string[]): string[] {
   return [...count.keys()].sort((x, y) => count.get(y)! - count.get(x)!);
 }
 
-/** Nome do treino letra a letra, para a entrada em cascata (o texto lido continua o nome inteiro). */
+/**
+ * Nome do treino letra a letra, para a entrada em cascata (o texto lido continua o nome inteiro).
+ * As letras ficam agrupadas por palavra, então a linha só quebra entre palavras.
+ */
 function Poster({ text }: { text: string }) {
+  let n = 0;
+  const words = text.split(/\s+/).filter(Boolean);
+  const long = Math.max(...words.map((w) => w.length)) > 9;
   return (
-    <h2 className="home__poster" aria-label={text}>
-      {[...text].map((c, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${i * 28}ms` }}>{c}</span>)}
+    <h2 className={`home__poster${long ? ' home__poster--long' : ''}`} aria-label={text}>
+      {words.map((w, wi) => (
+        <span key={wi} className="home__poster-word" aria-hidden="true">
+          {[...w].map((c, i) => <span key={i} style={{ animationDelay: `${n++ * 28}ms` }}>{c}</span>)}
+        </span>
+      ))}
     </h2>
   );
 }

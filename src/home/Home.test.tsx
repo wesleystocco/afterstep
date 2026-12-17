@@ -199,6 +199,9 @@ describe('Treino de hoje on HOME', () => {
     expect(within(nums).getByText('exercícios')).toBeTruthy();
     expect(within(nums).getByText('1')).toBeTruthy();
     expect(within(nums).getByText('minutos')).toBeTruthy();
+    // O nome só quebra entre palavras: cada palavra é um bloco que não se parte.
+    const poster = screen.getByRole('heading', { name: 'Treino B' });
+    expect([...poster.querySelectorAll('.home__poster-word')].map((w) => w.textContent)).toEqual(['Treino', 'B']);
   });
 });
 

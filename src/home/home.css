@@ -195,3 +195,8 @@
 .plan-review__later { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
 .plan-review__later:hover { color: var(--text, #fff); }
 .plan-review__later:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 8px; }
+/* Palavras inteiras no cartaz: quebra só entre palavras; palavra muito longa usa corpo menor. */
+.home__poster-word { display: inline-block; white-space: nowrap; margin-right: 0.22em; }
+.home__poster-word:last-child { margin-right: 0; }
+.app-shell .home__hero h2.home__poster--long { font-size: 44px; }
+.home__poster .home__poster-word { animation: none; white-space: nowrap; }
