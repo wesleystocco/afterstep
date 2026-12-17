@@ -136,3 +136,4 @@
 .ficha__history li:first-child strong { color: var(--lime); }
 .ficha__history strong { font-family: var(--font-display); color: var(--chalk); font-variant-numeric: tabular-nums; }
 .ficha__history small { color: var(--muted); }
+.badge--coach { color: var(--void); background: var(--lime); }

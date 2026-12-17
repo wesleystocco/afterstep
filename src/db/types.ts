@@ -39,7 +39,7 @@ export interface Exercise {
 export interface Routine extends SyncRow {
   name: string;
   day_of_week: number | null;
-  origin: 'regras' | 'manual';
+  origin: 'regras' | 'manual' | 'professor';
   position: number;
 }
 

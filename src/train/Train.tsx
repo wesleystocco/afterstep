@@ -89,7 +89,7 @@ export function Train() {
                 <strong>{s.routine.name}</strong>
                 <div className="form-note">{s.exercises} ex · {s.sets} séries · {s.minutes} min</div>
               </div>
-              <span className="badge">{s.routine.origin === 'regras' ? 'regras' : 'manual'}</span>
+              <span className={`badge${s.routine.origin === 'professor' ? ' badge--coach' : ''}`}>{s.routine.origin === 'professor' ? 'do professor' : s.routine.origin === 'regras' ? 'regras' : 'manual'}</span>
               <Icon name="chevron-right" size={18} />
             </GlassCard>
           </Link>
