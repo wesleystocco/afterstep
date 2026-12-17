@@ -77,3 +77,10 @@
   background: rgba(72, 201, 222, 0.07); border: 1px solid rgba(72, 201, 222, 0.25); }
 .planb__cardio .planb__day { width: 40px; height: 40px; background: #48c9de; }
 .planb__cardio strong { flex: 1; font-family: var(--font-display); }
+
+/* Aeróbico do dia nos cartões de descanso (Treino e HOME). */
+.cardio-today { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 16px;
+  background: rgba(72, 201, 222, 0.08); border: 1px solid rgba(72, 201, 222, 0.25); color: var(--text); text-align: left; }
+.cardio-today svg { color: #48c9de; flex: none; margin-top: 2px; }
+.cardio-today span { display: grid; gap: 2px; }
+.cardio-today small { color: var(--muted); font-size: 12px; }

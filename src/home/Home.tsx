@@ -21,6 +21,7 @@ import { foodTotals, listDay } from '../nutrition/nutrition';
 import { localDay } from '../water/water';
 import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
+import { CardioToday } from '../coach/CardioToday';
 import { recentSessions, weekOverview } from './week';
 import { db } from '../db/local';
 import { PlanCta } from '../coach/PlanCta';
@@ -54,7 +55,7 @@ async function load() {
   const photo = routine ? photoUrl(photoKey({ name: routine.name, place: profile?.train_place, muscles })) : null;
   return {
     routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles, photo,
-    hasRoutines: routines.length > 0, planAsked: profile?.session_minutes != null, planReview: await planReviewDue(),
+    hasRoutines: routines.length > 0, routineDays: routines.flatMap((r) => (r.day_of_week === null ? [] : [r.day_of_week])), planAsked: profile?.session_minutes != null, planReview: await planReviewDue(),
   };
 }
 
@@ -139,6 +140,7 @@ export function Home() {
           <span className="eyebrow">TREINO DE HOJE</span>
           <h2>{data.hasRoutines ? 'Dia de descanso' : 'Sem fichas ainda'}</h2>
           <Link to="/treino">{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha'}</Link>
+          <CardioToday day={new Date().getDay()} routineDays={data.routineDays} />
         </GlassCard>
       )}
 

@@ -1,4 +1,4 @@
-import type { Activity, Goal, Preferences } from '../db/types';
+import type { Activity, Goal, Preferences, Profile } from '../db/types';
 import { WEEKDAYS } from './plan';
 
 /**
@@ -31,7 +31,8 @@ const roundTo5 = (n: number) => Math.round(n / 5) * 5;
 const spread = <T,>(items: T[], n: number): T[] =>
   n >= items.length ? items : Array.from({ length: n }, (_, i) => items[Math.floor((i * items.length) / n)]);
 
-export function cardioPlan(input: { goal: Goal; days: number; preferences?: Preferences | null }): CardioPlan {
+/** strengthDays: os dias que já têm ficha; sem eles, os dias padrão do plano para essa quantidade de treinos. */
+export function cardioPlan(input: { goal: Goal; days: number; preferences?: Preferences | null; strengthDays?: number[] }): CardioPlan {
   const prefs = input.preferences ?? {};
   const secondary = prefs.secondary_goal ?? null;
   let minutes = BASE_MINUTES[input.goal];
@@ -42,7 +43,7 @@ export function cardioPlan(input: { goal: Goal; days: number; preferences?: Pref
   const activity: Activity = allowed[0] ?? 'caminhada';
 
   const days = Math.min(6, Math.max(2, Math.round(input.days)));
-  const strength = WEEKDAYS[days];
+  const strength = input.strengthDays?.length ? input.strengthDays : WEEKDAYS[days];
   const free = WEEK_ORDER.filter((d) => !strength.includes(d));
   const count = Math.min(5, Math.max(2, Math.round(minutes / MINUTES_PER_SESSION)));
   const each = roundTo5(minutes / count);
@@ -61,4 +62,16 @@ export function cardioPlan(input: { goal: Goal; days: number; preferences?: Pref
   reasons.push('Ritmo moderado: dá para conversar, mas não para cantar.');
   const sessions = [...onFree, ...after].sort((x, y) => WEEK_ORDER.indexOf(x.day) - WEEK_ORDER.indexOf(y.day));
   return { activity, minutesPerWeek: minutes, sessions, reasons };
+}
+
+/** O aeróbico de hoje (0 = domingo) para quem tem objetivo, ou null. routineDays: dias com ficha marcada. */
+export function cardioToday(
+  profile: Pick<Profile, 'goal' | 'days_per_week' | 'preferences'> | undefined | null,
+  day: number,
+  routineDays: number[],
+): { activity: Activity; minutes: number; afterStrength: boolean } | null {
+  if (!profile?.goal) return null;
+  const plan = cardioPlan({ goal: profile.goal, days: profile.days_per_week ?? 3, preferences: profile.preferences, strengthDays: routineDays });
+  const s = plan.sessions.find((x) => x.day === day);
+  return s ? { activity: plan.activity, minutes: s.minutes, afterStrength: s.afterStrength } : null;
 }

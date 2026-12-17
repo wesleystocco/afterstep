@@ -52,6 +52,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Últimas vezes na ficha:** cada exercício que já tem treino encerrado ganha "Últimas vezes", fechado por padrão; abre as 5 últimas com data, melhor série e quantas séries.
 - **Objetivos e preferências (base do treinador):** novo objetivo **Reduzir gordura** (10 a 15 repetições, descanso 15 s mais curto, abdominal no fim; o físico não soma por cima). O cadastro ganhou um segundo passo, que dá para pular: segundo objetivo, atividades de que gosta para o aeróbico e "prefiro evitar impacto". No Perfil dá para mudar tudo isso a qualquer hora, e ao trocar o objetivo aparece "Refazer o plano com o novo objetivo". Montar meu treino mostra o **Aeróbico da semana**: minutos pelo objetivo (150 para Reduzir gordura e Saúde, 180 Condicionamento, 60 Hipertrofia e Força, 120 se o segundo objetivo for aeróbico), a atividade de que você gosta (sem corrida, esporte ou dança/luta se evita impacto; caminhada se nenhuma), nos dias livres primeiro e depois do treino se faltar dia. Precisa rodar a migração **0008** no Supabase antes de publicar.
 - **Regra do físico continua como estava** (gordura acumulada ou IMC 30+ mexe em repetições e descanso). Seu texto diz que peso e biotipo não devem ser regra; antes você tinha pedido o plano conforme o físico. Fica para você decidir: posso tirar e deixar só o objetivo mandar.
+- **Aeróbico do dia na HOME e em Treino:** no dia de descanso aparece "Bicicleta, 40 min" com o ritmo (dá para conversar, mas não para cantar); quando não sobra dia livre, aparece no cartão do treino como "depois do treino". Usa os dias que já têm ficha, não os do modelo.
 
 ## Registro
 
@@ -71,3 +72,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 06h: dica do Coach reconhece meta batida dentro do treino.
 - 17/12/2026 06h: histórico do exercício na ficha.
 - 17/12/2026 06h: objetivos e preferências no cadastro e no Perfil, objetivo Reduzir gordura, aeróbico da semana (migração 0008).
+- 17/12/2026 07h: aeróbico do dia nos cartões de HOME e Treino.

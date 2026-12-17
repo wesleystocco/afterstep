@@ -272,3 +272,17 @@ describe('4-week plan review on HOME', () => {
     expect(screen.queryByRole('region', { name: '4 semanas de plano' })).toBeNull();
   });
 });
+
+describe('Aeróbico on the rest day card', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('shows the cardio of the day when today has no routine', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 15, 9)); // terça-feira
+    await saveProfile({ goal: 'emagrecimento', days_per_week: 3, preferences: { likes: ['natacao'] } });
+    await saveRow('routines', { id: 'r1', name: 'A', day_of_week: 1, origin: 'regras', position: 0 });
+    renderHome();
+    expect(await screen.findByRole('heading', { name: 'Dia de descanso' })).toBeTruthy();
+    expect((await screen.findByRole('note', { name: 'Aeróbico de hoje' })).textContent).toContain('Natação, 40 min');
+  });
+});

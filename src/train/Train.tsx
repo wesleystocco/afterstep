@@ -11,6 +11,7 @@ import { Screen } from '../ui/Screen';
 import { DAY_LONG, DAY_SHORT, WEEK_ORDER } from './days';
 import { estimateMinutes, listRoutines, totalSets } from './routines';
 import { PlanCta } from '../coach/PlanCta';
+import { CardioToday } from '../coach/CardioToday';
 import './train.css';
 
 interface Summary { routine: Routine; exercises: number; sets: number; minutes: number }
@@ -30,6 +31,7 @@ export function Train() {
   const today = new Date().getDay();
   const todays = summaries.find((s) => s.routine.day_of_week === today);
   const navigate = useNavigate();
+  const routineDays = summaries.flatMap((s) => (s.routine.day_of_week === null ? [] : [s.routine.day_of_week]));
 
   return (
     <Screen title="Treino">
@@ -60,6 +62,7 @@ export function Train() {
           <Button className="btn--cta today-card__go" onClick={async () => navigate(`/sessao/${await startSession(todays.routine.id)}`)}>
             Começar treino<span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
           </Button>
+          <CardioToday day={today} routineDays={routineDays} />
         </GlassCard>
       ) : (
         <GlassCard className="today-card today-card--rest">
@@ -67,6 +70,7 @@ export function Train() {
           <span className="eyebrow">HOJE · {DAY_LONG[today].toUpperCase()}</span>
           <h2>Dia de descanso</h2>
           <p className="form-note">Recuperar também faz parte do treino.</p>
+          <CardioToday day={today} routineDays={routineDays} />
         </GlassCard>
       )}
 

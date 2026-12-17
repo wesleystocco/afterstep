@@ -1,4 +1,4 @@
-import { cardioPlan } from './cardio';
+import { cardioPlan, cardioToday } from './cardio';
 
 describe('cardioPlan', () => {
   it('sets the weekly minutes by goal, and an aerobic secondary goal lifts strength goals', () => {
@@ -43,4 +43,21 @@ describe('cardioPlan', () => {
 it('lists the cardio days in week order, Monday first', () => {
   const p = cardioPlan({ goal: 'emagrecimento', days: 5, preferences: null });
   expect(p.sessions.map((s) => s.day)).toEqual([1, 3, 6, 0]);
+});
+
+it('uses the days that really have a routine when the person set them', () => {
+  // Fichas em ter e qui: o aeróbico vai para os outros dias.
+  const p = cardioPlan({ goal: 'saude', days: 3, preferences: null, strengthDays: [2, 4] });
+  expect(p.sessions.map((s) => s.day)).toEqual([1, 3, 5, 6]);
+  expect(p.sessions.every((s) => !s.afterStrength)).toBe(true);
+});
+
+describe('cardioToday', () => {
+  it('returns the session of the day, or nothing without a goal or on a day without cardio', () => {
+    const profile = { goal: 'emagrecimento' as const, days_per_week: 3, preferences: { likes: ['natacao' as const] } };
+    expect(cardioToday(profile, 2, [])).toEqual({ activity: 'natacao', minutes: 40, afterStrength: false });
+    expect(cardioToday(profile, 1, [])).toBeNull();
+    expect(cardioToday({ goal: null, days_per_week: 3, preferences: null }, 2, [])).toBeNull();
+    expect(cardioToday(undefined, 2, [])).toBeNull();
+  });
 });
