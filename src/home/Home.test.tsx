@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
-import { db, resetLocalData, setMeta } from '../db/local';
+import { db, getMeta, resetLocalData, setMeta } from '../db/local';
+import { saveRow } from '../db/repo';
 import { defaultConsent, saveProfile, setNutritionConsent } from '../profile/profile';
 import { addWater, setWaterGoalMl } from '../water/water';
 import { Home } from './Home';
@@ -240,5 +241,34 @@ describe('Montar meu treino on HOME', () => {
     renderHome();
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('link', { name: /Montar meu treino/ })).toBeNull();
+  });
+});
+
+describe('4-week plan review on HOME', () => {
+  beforeEach(async () => {
+    await saveProfile({ session_minutes: 45 });
+    await saveRow('routines', { id: 'r1', name: 'Puxar', day_of_week: null, origin: 'regras', position: 0 });
+    await setMeta('plan_built_at', '2026-01-01T12:00:00.000Z');
+  });
+
+  it('asks to rebuild the plan after 4 weeks and links to Montar meu treino', async () => {
+    renderHome();
+    const card = await screen.findByRole('region', { name: '4 semanas de plano' });
+    expect(within(card).getByRole('link', { name: 'Refazer o plano' }).getAttribute('href')).toBe('/treino/montar');
+  });
+
+  it('goes away with Agora não', async () => {
+    renderHome();
+    const card = await screen.findByRole('region', { name: '4 semanas de plano' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Agora não' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: '4 semanas de plano' })).toBeNull());
+    expect(await getMeta('plan_review_dismissed_at')).toBeTruthy();
+  });
+
+  it('is absent while the plan is recent', async () => {
+    await setMeta('plan_built_at', new Date().toISOString());
+    renderHome();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('region', { name: '4 semanas de plano' })).toBeNull();
   });
 });

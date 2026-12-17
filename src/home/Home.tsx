@@ -24,6 +24,8 @@ import { coachCard, greeting, pickToday } from './today';
 import { recentSessions, weekOverview } from './week';
 import { db } from '../db/local';
 import { PlanCta } from '../coach/PlanCta';
+import { PlanReviewCard } from '../coach/PlanReviewCard';
+import { planReviewDue } from '../coach/review';
 import { joinPt, MuscleMap } from './MuscleMap';
 import { photoKey, photoUrl } from './photos';
 import './home.css';
@@ -52,7 +54,7 @@ async function load() {
   const photo = routine ? photoUrl(photoKey({ name: routine.name, place: profile?.train_place, muscles })) : null;
   return {
     routine, detail, coach, active, water, week, recent, checkInDue, body, food, muscles, photo,
-    hasRoutines: routines.length > 0, planAsked: profile?.session_minutes != null,
+    hasRoutines: routines.length > 0, planAsked: profile?.session_minutes != null, planReview: await planReviewDue(),
   };
 }
 
@@ -139,6 +141,8 @@ export function Home() {
           <Link to="/treino">{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha'}</Link>
         </GlassCard>
       )}
+
+      {data.planAsked && data.planReview && <PlanReviewCard />}
 
       {!data.planAsked && <PlanCta text={data.hasRoutines ? 'Ajuste a semana ao seu corpo, objetivo e tempo' : undefined} />}
 

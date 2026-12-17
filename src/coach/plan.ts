@@ -1,6 +1,7 @@
 import { db, newId } from '../db/local';
 import { saveRow, softDelete } from '../db/repo';
 import type { BodyType, Exercise, Goal, TrainPlace } from '../db/types';
+import { markPlanBuilt } from './review';
 import { repRangeFor, type TemplateRoutine } from './templates';
 
 /**
@@ -160,4 +161,5 @@ export async function applyPlan(routines: TemplateRoutine[]): Promise<void> {
       });
     }
   }
+  await markPlanBuilt();
 }

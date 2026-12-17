@@ -1,5 +1,6 @@
 import { db, newId } from '../db/local';
 import { saveRow } from '../db/repo';
+import { markPlanBuilt } from './review';
 import type { Goal } from '../db/types';
 
 export function repRangeFor(goal: Goal): { min: number; max: number } {
@@ -67,4 +68,5 @@ export async function seedTemplateRoutines(goal: Goal): Promise<void> {
       });
     }
   }
+  await markPlanBuilt();
 }

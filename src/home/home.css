@@ -185,3 +185,13 @@
   .home__hero:has(.home__hero-photo) .home__hero-map { width: 76px; height: 128px; right: 18px; top: 18px; }
   .home__hero:has(.home__hero-photo) .muscles { max-height: 114px; }
 }
+
+/* 4 semanas de plano: refazer Montar meu treino. */
+.plan-review { display: grid; grid-template-columns: 64px 1fr; gap: 12px 14px; align-items: center; border-color: rgba(183, 243, 77, 0.3); }
+.plan-review__text h2 { margin: 0 0 2px; font-family: var(--font-display); font-size: 18px; }
+.plan-review__text p { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.plan-review__actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.plan-review__go { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.plan-review__later { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.plan-review__later:hover { color: var(--text, #fff); }
+.plan-review__later:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 8px; }

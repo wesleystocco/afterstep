@@ -1,4 +1,4 @@
-import { db, resetLocalData, setMeta } from '../db/local';
+import { db, getMeta, resetLocalData, setMeta } from '../db/local';
 import { saveRow } from '../db/repo';
 import { applyPlan, buildPlan, type PlanInput } from './plan';
 import { library } from './testLibrary';
@@ -104,5 +104,15 @@ describe('applyPlan', () => {
     const newOnes = live.filter((r) => r.origin === 'regras').map((r) => r.id);
     const items = (await db.routine_exercises.toArray()).filter((i) => newOnes.includes(i.routine_id) && i.deleted_at === null);
     expect(items.length).toBe(10);
+  });
+});
+
+describe('applyPlan: build date', () => {
+  it('records when the plan was built, for the 4-week review', async () => {
+    await resetLocalData();
+    await setMeta('user_id', 'u1');
+    await db.exercises.bulkPut(library);
+    await applyPlan(plan({ days: 2 }).routines);
+    expect(await getMeta<string>('plan_built_at')).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 });
