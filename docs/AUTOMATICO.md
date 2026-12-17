@@ -26,7 +26,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 5. [x] **Reavaliar a cada 4 semanas.** Na HOME, quando as fichas de origem `regras` tiverem 28 dias ou mais, mostrar um cartão "4 semanas de plano: quer refazer Montar meu treino?" que leva a `/treino/montar`. Some ao montar de novo ou ao dispensar.
 6. [x] **Acabamento visual.** Evolução, Água e Nutrição com a mesma linguagem da HOME nova (números grandes na fonte de cartaz, uma entrada animada só, respeitando movimento reduzido). Conferir no navegador em 375 px e 1440 px.
 7. [x] **Força como segundo objetivo.** Em `src/coach/plan.ts`, quando `preferences.secondary_goal` for `forca` e o objetivo principal não for, o primeiro exercício de cada ficha fica em 5 a 8 repetições com descanso de 150 s; linha em Por que assim: "Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições." `buildPlan` passa a receber as preferências (PlanBuilder já as carrega). Teste em plan.test.ts.
-8. [ ] **Som no fim do descanso (opcional).** Chave no Perfil "Som no fim do descanso", guardada só no aparelho (`setMeta`), desligada por padrão. Quando ligada, no mesmo ponto em que hoje vibra (`haptic('warn')` em SessionScreen), tocar um bipe curto gerado com Web Audio (OscillatorNode, sem arquivo novo). Teste com AudioContext falso.
+8. [x] **Som no fim do descanso (opcional).** Chave no Perfil "Som no fim do descanso", guardada só no aparelho (`setMeta`), desligada por padrão. Quando ligada, no mesmo ponto em que hoje vibra (`haptic('warn')` em SessionScreen), tocar um bipe curto gerado com Web Audio (OscillatorNode, sem arquivo novo). Teste com AudioContext falso.
 9. [ ] **Passada de acessibilidade nas telas novas.** Cadastro em dois passos, preferências no Perfil, Aeróbico da semana, Quando parar: foco visível no teclado, ordem de tab, nomes acessíveis, contraste do texto cinza sobre os fundos ciano e laranja (mínimo 4,5:1). Corrigir o que faltar, com teste quando for comportamento.
 10. [ ] **Conferir no desktop (1440 px).** Cadastro, Perfil, Montar meu treino e HOME com as partes novas. Ajustar só o que quebrar ou ficar estranho; anotar no Registro o que viu.
 
@@ -61,6 +61,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Aeróbico do dia na HOME e em Treino:** no dia de descanso aparece "Bicicleta, 40 min" com o ritmo (dá para conversar, mas não para cantar); quando não sobra dia livre, aparece no cartão do treino como "depois do treino". Usa os dias que já têm ficha, não os do modelo.
 - **Aviso fixo "Quando parar":** no fim de Montar meu treino e, fechado, embaixo de Concluir série. Dor no peito, tontura, falta de ar fora do normal, coração muito acelerado ou irregular: parar e, se não passar, procurar atendimento. Não pergunta nem guarda nada. O texto é meu; vale passar pela revisão jurídica junto com o resto.
 - **Força como segundo objetivo:** o primeiro exercício de cada ficha fica em 5 a 8 repetições com 150 s de descanso; o resto segue o objetivo principal. Os outros segundos objetivos só mexem no aeróbico.
+- **Som no fim do descanso:** chave no Perfil, desligada por padrão e guardada só no aparelho. Bipe curto de 880 Hz feito na hora (sem arquivo). O navegador só libera som depois de um toque, então ele é liberado no toque de Concluir série.
 
 ## Registro
 
@@ -83,3 +84,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 07h: aeróbico do dia nos cartões de HOME e Treino.
 - 17/12/2026 07h: aviso Quando parar no plano e na sessão.
 - 17/12/2026 07h: item 7, força como segundo objetivo.
+- 17/12/2026 08h: item 8, som opcional no fim do descanso.

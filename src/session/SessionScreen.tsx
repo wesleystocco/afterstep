@@ -7,6 +7,8 @@ import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
 import { burst } from '../fx/burst';
 import { haptic } from '../fx/haptics';
+import { beep, REST_SOUND_KEY, unlockAudio } from '../fx/beep';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useWakeLock } from '../fx/wakelock';
 import { formatDuration } from '../lib/format';
 import { Button } from '../ui/Button';
@@ -58,12 +60,15 @@ export function SessionScreen() {
     return () => clearInterval(t);
   }, []);
 
-  // Fim do descanso: vibra (no Android) para avisar a próxima série mesmo com o celular no bolso. Pular não vibra.
+  const sound = useLiveQuery(async () => (await getMeta<boolean>(REST_SOUND_KEY)) === true, [], false);
+
+  // Fim do descanso: vibra (no Android) e, se a pessoa ligou no Perfil, bipa. Pular não avisa.
   useEffect(() => {
     if (restEnds === null || now < restEnds) return;
     setRestEnds(null);
     haptic('warn');
-  }, [now, restEnds]);
+    if (sound) beep();
+  }, [now, restEnds, sound]);
 
   const items = view?.items ?? [];
   const sets = view?.sets ?? [];
@@ -121,6 +126,7 @@ export function SessionScreen() {
       if (!res.ok) return setProblem(res.error);
       setProblem(null);
       haptic('success');
+      if (sound) unlockAudio();
       setRecord(await isNewRecord(res.log) ? `${String(res.log.load_kg).replace('.', ',')} kg × ${res.log.reps}` : null);
       const t = Date.now();
       setNow(t);

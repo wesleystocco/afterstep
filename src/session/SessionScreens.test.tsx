@@ -148,6 +148,23 @@ describe('Sessão: vibração', () => {
     await screen.findByRole('timer', { name: 'Descanso' });
   }
 
+  it('beeps when the rest runs out only if the sound is turned on', async () => {
+    const { fakeAudio } = await import('../fx/fakeAudio');
+    const audio = fakeAudio();
+    try {
+      await setMeta('rest_sound', true);
+      await doSet();
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(Date.now() + 91_000);
+      await waitFor(() => expect(screen.queryByRole('timer', { name: 'Descanso' })).toBeNull(), { timeout: 2500 });
+      expect(audio.started).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+      audio.restore();
+      (await import('../fx/beep')).resetBeep();
+    }
+  });
+
   it('vibrates when a set is saved and again when the rest runs out, not when it is skipped', async () => {
     const vibrate = vi.fn(() => true);
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate });

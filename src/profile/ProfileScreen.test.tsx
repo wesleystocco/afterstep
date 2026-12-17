@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { resetLocalData, setMeta } from '../db/local';
+import { getMeta, resetLocalData, setMeta } from '../db/local';
 import { defaultConsent, getProfile, saveProfile } from './profile';
 import { ProfileScreen } from './ProfileScreen';
 
@@ -15,7 +15,7 @@ it('Perfil leads to the Privacidade screen instead of keeping its own switches',
   const link = await screen.findByRole('link', { name: /Privacidade e permissões/ });
   expect(link.getAttribute('href')).toBe('/privacidade');
   // Só a preferência de impacto é chave aqui; as permissões ficam em Privacidade.
-  expect(screen.queryAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual(['Prefiro evitar impacto (saltos e corrida)']);
+  expect(screen.queryAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual(['Prefiro evitar impacto (saltos e corrida)', 'Som no fim do descanso']);
 });
 
 it('opens with the initials of the name and the person\'s workout numbers', async () => {
@@ -54,4 +54,13 @@ it('changes the goal and the preferences any time, and offers to redo the plan',
   await vi.waitFor(async () => expect((await getProfile())?.preferences?.likes).toEqual(['natacao']));
   fireEvent.click(screen.getByRole('switch', { name: /Prefiro evitar impacto/ }));
   await vi.waitFor(async () => expect((await getProfile())?.preferences).toMatchObject({ likes: ['natacao'], avoid_impact: true }));
+});
+
+it('turns the rest-end sound on for this device only', async () => {
+  render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+  const sw = await screen.findByRole('switch', { name: 'Som no fim do descanso' });
+  expect(sw.getAttribute('aria-checked')).toBe('false');
+  fireEvent.click(sw);
+  await vi.waitFor(async () => expect(await getMeta('rest_sound')).toBe(true));
+  await vi.waitFor(() => expect(screen.getByRole('switch', { name: 'Som no fim do descanso' }).getAttribute('aria-checked')).toBe('true'));
 });

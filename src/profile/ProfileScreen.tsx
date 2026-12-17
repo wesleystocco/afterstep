@@ -13,7 +13,9 @@ import pkg from '../../package.json';
 import { getProfile, saveProfile } from './profile';
 import { GOAL_OPTIONS } from './goals';
 import { PreferencesForm } from './PreferencesForm';
-import { db } from '../db/local';
+import { db, getMeta, setMeta } from '../db/local';
+import { REST_SOUND_KEY } from '../fx/beep';
+import { Toggle } from '../ui/Toggle';
 import { formatVolume } from '../lib/format';
 
 const initials = (name: string | null | undefined, email: string | null | undefined): string => {
@@ -37,6 +39,7 @@ export function ProfileScreen() {
   const navigate = useNavigate();
   const profile = useLiveQuery(async () => (await getProfile()) ?? null, []);
   const stats = useLiveQuery(loadStats, []);
+  const sound = useLiveQuery(async () => (await getMeta<boolean>(REST_SOUND_KEY)) === true, [], false);
   const [name, setName] = useState('');
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
@@ -98,6 +101,13 @@ export function ProfileScreen() {
         )}
         <PreferencesForm goal={profile?.goal ?? null} value={profile?.preferences ?? {}} onChange={(preferences) => update({ preferences })} />
         {saved && <p className="form-note" role="status">Salvo</p>}
+      </GlassCard>
+
+      <GlassCard className="profile__device">
+        <div className="prefs__impact">
+          <span>Som no fim do descanso<small className="form-note">Só neste aparelho</small></span>
+          <Toggle label="Som no fim do descanso" checked={sound} onChange={(v) => setMeta(REST_SOUND_KEY, v)} />
+        </div>
       </GlassCard>
 
       <Link to="/privacidade" className="plain-link">
