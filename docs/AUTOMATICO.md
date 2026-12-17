@@ -44,6 +44,7 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Acabamento (item 6):** **Água não mexi**, porque é a tela que você elogiou. **Nutrição:** "Restam 1.469 kcal" quebrava em duas linhas; agora o número vem grande na fonte de cartaz com "kcal restantes" embaixo, e o número do anel também. As barras de proteína, carboidrato e gordura ficavam vazias sem meta; agora mostram a parte das calorias do dia que veio de cada uma ("69 g · 30%"). **Evolução:** números grandes na fonte de cartaz, e o cartão de peso diz quanto mudou no período ("−1,1 kg em 3 semanas") em cinza, sem dizer se é bom ou ruim. Não pus animação nova: o gráfico já desenha ao abrir.
 - **Ronda extra:** a dica do Coach durante o treino era um texto cinza pequeno; virou uma faixa com borda (verde normal, **laranja quando é para baixar a carga**, lilás quando vem do check-in). Treino e Corpo passaram a usar a fonte de cartaz nos números e no nome do treino, como a HOME; "83,2 cm" não quebra mais de linha. Check-in e Perfil ficaram como estavam: estão limpos e funcionais.
 - **Correções da revisão:** (1) depois de baixar a carga, a carga nova ganha duas chances antes de baixar de novo; antes ia 60 → 55 → 50 em sessões seguidas. (2) Um "Aceitar" antigo na HOME prendia a sessão numa carga velha para sempre; agora, se a sugestão mudou desde o aceite, vale a sugestão nova.
+- **Abertura mais leve:** as telas (menos entrada, cadastro e HOME) agora carregam sob demanda e são baixadas em segundo plano 1,2 s depois que o app abre. O JavaScript inicial caiu de 290 para 235 KB comprimidos (cerca de 19%). O CSS continua inteiro e idêntico ao de antes (conferi byte a byte), para nenhuma tela perder estilo. Ganho modesto; se notar qualquer tela piscando ao trocar de aba, é este o commit a reverter.
 
 ## Registro
 
@@ -56,3 +57,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 06h: item 6 feito. Nutrição e Evolução ajustadas, conferidas em 375 e 1440 px sem nada vazando da tela.
 - 17/12/2026 06h: ronda extra. Dica do Coach com destaque por motivo (sessão), números de cartaz em Treino, Ficha e Corpo.
 - 17/12/2026 06h: revisão própria. Duas correções na lógica do Coach (redução em cascata e aceite antigo).
+- 17/12/2026 06h: telas sob demanda com pré-carregamento (JS inicial -19%), CSS idêntico ao anterior.
