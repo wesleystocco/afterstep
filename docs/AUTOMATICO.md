@@ -37,6 +37,10 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 **Vercel no ar:** https://afterstep-eta.vercel.app (projeto "afterstep", time wes). Publicado em 17/12/2026 pela CLI já logada no PC: `VERCEL=1 npm run build`, copiar `dist` para uma pasta chamada `afterstep` e rodar `vercel deploy --prod --yes` dentro dela (sobe só o site pronto, sem código nem .env). Não atualiza sozinho: só republica assim ou depois que o dono ligar o GitHub na Vercel.
 
+15. [ ] **Coach: volta depois de pausa.** Se o último treino do exercício foi há 14+ dias, a sugestão baixa ~10% (passo do equipamento) com motivo próprio ("Faz 3 semanas: volte com 55 kg e suba de novo"). Regra em `src/coach/rules.ts` (data da última vez vem de `recentPerformances`), com teste para 13 e 14 dias.
+16. [ ] **Rewind do ano.** Em dezembro (a partir do dia 15) e na primeira semana de janeiro, um card "Seu 2026" leva a `#/rewind/ano` com as mesmas telas somando o ano: treinos, repetições, kg, exercício do ano, mês mais forte e recordes. Reusar `buildRewind` com um intervalo de datas em vez de um mês.
+17. [ ] **Conquistas em Evolução.** Selos simples calculados no aparelho: primeiro treino, 10/50/100 treinos, 4 semanas seguidas (`weekStreak`), primeiro recorde, 1× o peso do corpo em algum exercício (`relativeText`). Grade de selos com os ainda bloqueados em cinza. Nada novo coletado.
+
 ## Precisa do dono (não fazer sozinho)
 
 - Rodar no Supabase os SQL `0005_nutrition.sql`, `0006_foods_taco.sql`, `0007_plan_profile.sql` e `0008_goal_preferences.sql` (objetivo Reduzir gordura e preferências; sem ele, salvar o objetivo novo falha no servidor).
