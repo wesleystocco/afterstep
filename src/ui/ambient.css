@@ -1,4 +1,4 @@
-@property --amb-a { syntax: '<color>'; inherits: true; initial-value: rgba(var(--lime-rgb), 0.2); }
+@property --amb-a { syntax: '<color>'; inherits: true; initial-value: rgba(183, 243, 77, 0.2); }
 @property --amb-b { syntax: '<color>'; inherits: true; initial-value: rgba(155, 123, 255, 0.16); }
 @property --amb-c { syntax: '<color>'; inherits: true; initial-value: rgba(72, 201, 222, 0.08); }
 
