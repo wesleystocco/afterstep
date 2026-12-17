@@ -136,6 +136,14 @@ describe('Sessão: dica do Coach', () => {
     await waitFor(() => expect((screen.getByRole('textbox', { name: 'Carga (kg)' }) as HTMLInputElement).value).toBe('27,5'));
   });
 
+  it('points to Corpo when a first load could come from a weight not registered yet', async () => {
+    const id = await plan();
+    await db.exercises.update('e1', { slug: 'remada-curvada' });
+    at(`/sessao/${id}`);
+    const link = await screen.findByRole('link', { name: 'Corpo' });
+    expect(link.getAttribute('href')).toBe('/corpo');
+  });
+
   it('tells to lower the load after two hard sessions, marked for its own look', async () => {
     let id = await plan();
     for (const day of ['2026-01-01', '2026-01-03']) {

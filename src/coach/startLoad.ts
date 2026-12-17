@@ -18,6 +18,10 @@ export const START_RATIO: Readonly<Record<string, number>> = {
 /** O mesmo peso rende força diferente: mais gordura começa mais leve, físico atlético um pouco mais pesado. */
 export const BODY_FACTOR: Readonly<Record<BodyType, number>> = { gordura: 0.85, normal: 1, definido: 1.1, atletico: 1.2 };
 
+/** O exercício tem carga inicial pelo peso, se o peso for conhecido. */
+export const couldStartFromWeight = (slug: string | undefined, equipment: string | null | undefined): boolean =>
+  !!slug && !!START_RATIO[slug] && stepFor(equipment) > 0;
+
 /** Primeira carga pelo peso do corpo, arredondada para baixo no passo do equipamento. Null quando não dá para calcular. */
 export function startingLoad(
   slug: string, equipment: string | null | undefined, bodyKg: number | null | undefined, bodyType?: BodyType | null,

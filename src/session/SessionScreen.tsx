@@ -3,6 +3,7 @@ import { SafetyNote } from '../coach/SafetyNote';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { explain, formatSuggestion, startValues, type Suggestion } from '../coach/rules';
+import { couldStartFromWeight } from '../coach/startLoad';
 import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
 import { burst } from '../fx/burst';
@@ -45,6 +46,7 @@ export function SessionScreen() {
   const recordRef = useRef<HTMLParagraphElement>(null);
   const [suggestion, setSuggestion] = useState<{ text: string; why: string; reason: Suggestion['reason'] | 'met' } | null>(null);
   const [whyOpen, setWhyOpen] = useState(false);
+  const [weightHint, setWeightHint] = useState(false);
 
   useWakeLock();
 
@@ -101,6 +103,8 @@ export function SessionScreen() {
       const why = sug ? explain(sug, perf ?? []) : '';
       setSuggestion(sug ? (met ? { text: `Meta de hoje batida: ${formatSuggestion(sug)}`, why: `A meta de hoje era ${formatSuggestion(sug)} e você chegou lá. Nas próximas séries, mantenha a carga e a técnica.`, reason: 'met' } : { text: suggestionLabel(sug), why, reason: sug.reason }) : null);
       setWhyOpen(false);
+      // Sem histórico e sem peso conhecido: conta que o peso registrado vira carga inicial.
+      setWeightHint(!sug && !perf && couldStartFromWeight(item.exercise?.slug, item.exercise?.equipment));
       setRir(null);
       setProblem(null);
     })();
@@ -206,6 +210,9 @@ export function SessionScreen() {
               </button>
               {whyOpen && <p className="session__why">{suggestion.why}</p>}
             </div>
+          )}
+          {weightHint && (
+            <p className="session__hint">Primeira vez neste exercício. Com o seu peso em <Link to="/corpo">Corpo</Link>, o app sugere a carga inicial.</p>
           )}
           {problem === 'load' && <p className="form-error" role="alert">Informe a carga em kg (use 0 para peso do corpo).</p>}
           {problem === 'reps' && <p className="form-error" role="alert">Informe as repetições (número inteiro, no mínimo 1).</p>}
