@@ -10,6 +10,7 @@ import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
 import { Icon } from '../ui/icons';
 import { volumeContext, volumeKg } from '../coach/bodyweight';
+import { cachedGym } from '../gym/gym';
 import pkg from '../../package.json';
 import { getProfile, saveProfile } from './profile';
 import { GOAL_OPTIONS } from './goals';
@@ -41,6 +42,7 @@ export function ProfileScreen() {
   const navigate = useNavigate();
   const profile = useLiveQuery(async () => (await getProfile()) ?? null, []);
   const stats = useLiveQuery(loadStats, []);
+  const gym = useLiveQuery(cachedGym, []);
   const sound = useLiveQuery(async () => (await getMeta<boolean>(REST_SOUND_KEY)) === true, [], false);
   const [name, setName] = useState('');
   const [saved, setSaved] = useState(false);
@@ -112,6 +114,13 @@ export function ProfileScreen() {
         </div>
       </GlassCard>
 
+      <Link to="/academia" className="plain-link">
+        <GlassCard className="profile__privacy">
+          <span className="profile__privacy-icon" aria-hidden="true"><Icon name="gym" size={22} weight="duotone" /></span>
+          <span className="profile__privacy-text"><strong>{gym ? gym.name : 'Academia'}</strong><span className="form-note">{gym ? 'Check-in, professores e a sua academia' : 'Entrar com o código da sua academia'}</span></span>
+          <Icon name="chevron-right" size={18} />
+        </GlassCard>
+      </Link>
       <Link to="/privacidade" className="plain-link">
         <GlassCard className="glass--violet profile__privacy">
           <span className="profile__privacy-icon" aria-hidden="true"><Icon name="shield" size={22} weight="duotone" /></span>

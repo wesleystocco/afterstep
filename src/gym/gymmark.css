@@ -1,0 +1,2 @@
+.gym-mark { display: grid; place-items: center; flex: none; border-radius: 18px; object-fit: cover; background: rgba(255, 255, 255, 0.06); }
+.gym-mark--initial { font-family: var(--font-poster); font-weight: 800; color: var(--void); background: var(--lime); box-shadow: var(--glow-lime); }

@@ -204,3 +204,6 @@
 .home__streak { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; margin-left: 8px; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
   font-size: 12px; font-weight: 600; color: var(--orange); background: rgba(255, 156, 85, 0.12); border: 1px solid rgba(255, 156, 85, 0.3); }
 .home__week-count { white-space: nowrap; }
+/* Academia da pessoa: nome na cor da marca acima da data. */
+.home__gym { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--lime); text-decoration: none; }
+.home__gym .gym-mark { border-radius: 7px; box-shadow: none; }

@@ -24,6 +24,8 @@ import { coachCard, greeting, pickToday } from './today';
 import { CardioToday } from '../coach/CardioToday';
 import { RewindCard } from '../rewind/RewindCard';
 import { recentSessions, weekOverview, weekStreak } from './week';
+import { cachedGym } from '../gym/gym';
+import { GymMark } from '../gym/GymMark';
 import { db } from '../db/local';
 import { PlanCta } from '../coach/PlanCta';
 import { PlanReviewCard } from '../coach/PlanReviewCard';
@@ -93,6 +95,7 @@ function Poster({ text }: { text: string }) {
 export function Home() {
   const navigate = useNavigate();
   const data = useLiveQuery(load, []);
+  const gym = useLiveQuery(cachedGym, []);
   const [accepted, setAccepted] = useState(false);
   const now = new Date();
   const dateText = dateFmt.format(now).replace(/^./, (c) => c.toUpperCase());
@@ -105,6 +108,7 @@ export function Home() {
     <Screen>
       <header className="home__head">
         <div>
+          {gym && <Link to="/academia" className="home__gym"><GymMark gym={gym} size={22} />{gym.name}</Link>}
           <span className="form-note">{dateText}</span>
           <h1>{greeting(now.getHours())}</h1>
         </div>

@@ -1,0 +1,36 @@
+/* Academia: tudo usa a cor da marca (var(--lime)), que a academia troca. */
+.gym { display: grid; gap: 14px; }
+
+.gym-hero { display: flex; align-items: center; gap: 16px; padding: 18px; }
+.gym-hero__name { margin: 0 0 4px; font-family: var(--font-poster); font-size: 30px; line-height: 1; letter-spacing: 0.01em; color: var(--chalk); }
+.gym-role { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--lime); background: rgba(var(--lime-rgb), 0.12); }
+
+.gym-checkin .btn { width: 100%; min-height: 56px; font-size: 17px; gap: 10px; }
+.gym-checkin__done { display: flex; align-items: center; gap: 10px; margin: 0; padding: 16px 18px; border-radius: 18px; font-weight: 600;
+  color: var(--chalk); background: rgba(var(--lime-rgb), 0.12); border: 1px solid rgba(var(--lime-rgb), 0.4); }
+.gym-checkin__done svg { color: var(--lime); }
+
+.gym-links { display: grid; gap: 10px; }
+.gym-link { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; text-decoration: none;
+  color: var(--chalk); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+.gym-link > svg:first-child { color: var(--lime); }
+.gym-link span { display: grid; gap: 2px; }
+.gym-link small { font-size: 13px; color: var(--muted); }
+.gym-link:hover, .gym-link:focus-visible { border-color: rgba(var(--lime-rgb), 0.45); }
+
+.gym-share { padding: 16px; }
+.gym-share__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.gym-share__row > span { display: grid; gap: 4px; }
+
+.gym-leave { display: grid; gap: 8px; }
+.gym-leave__open { justify-self: center; margin-top: 6px; color: var(--muted); }
+
+.gym-join { display: grid; gap: 14px; }
+.gym-join__card { display: grid; gap: 12px; padding: 20px; }
+.gym-join__card h2 { margin: 0; font-family: var(--font-poster); font-size: 28px; line-height: 1.05; color: var(--chalk); }
+.gym-join__card p { margin: 0; }
+.gym-join__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: var(--lime); background: rgba(var(--lime-rgb), 0.12); }
+.gym-privacy { display: grid; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.gym-privacy p { margin: 0; }
+.gym-privacy svg { vertical-align: -3px; color: var(--lime); }
+.gym-privacy strong { color: var(--chalk); }

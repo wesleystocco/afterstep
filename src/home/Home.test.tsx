@@ -320,3 +320,12 @@ describe('Week streak on HOME', () => {
     expect(await screen.findByText('2 semanas seguidas')).toBeTruthy();
   });
 });
+
+describe('HOME of a gym member', () => {
+  it('shows the gym name, linking to its page', async () => {
+    await setMeta('gym', { id: 'g1', name: 'Academia Forte', brand_color: '#ff9c55', logo_url: null, role: 'student', share_training: false, join_code: null, plan: null, seat_limit: null });
+    renderHome();
+    const link = await screen.findByRole('link', { name: /Academia Forte/ });
+    expect(link.getAttribute('href')).toBe('/academia');
+  });
+});
