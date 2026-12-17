@@ -22,6 +22,7 @@ import { localDay } from '../water/water';
 import { getCheckIn, isSkipped } from '../checkin/checkin';
 import { coachCard, greeting, pickToday } from './today';
 import { CardioToday } from '../coach/CardioToday';
+import { RewindCard } from '../rewind/RewindCard';
 import { recentSessions, weekOverview } from './week';
 import { db } from '../db/local';
 import { PlanCta } from '../coach/PlanCta';
@@ -144,6 +145,7 @@ export function Home() {
         </GlassCard>
       )}
 
+      <RewindCard />
       {data.planAsked && data.planReview && <PlanReviewCard />}
 
       {!data.planAsked && <PlanCta text={data.hasRoutines ? 'Ajuste a semana ao seu corpo, objetivo e tempo' : undefined} />}

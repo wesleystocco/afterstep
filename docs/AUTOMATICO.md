@@ -63,6 +63,8 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Aviso fixo "Quando parar":** no fim de Montar meu treino e, fechado, embaixo de Concluir série. Dor no peito, tontura, falta de ar fora do normal, coração muito acelerado ou irregular: parar e, se não passar, procurar atendimento. Não pergunta nem guarda nada. O texto é meu; vale passar pela revisão jurídica junto com o resto.
 - **Força como segundo objetivo:** o primeiro exercício de cada ficha fica em 5 a 8 repetições com 150 s de descanso; o resto segue o objetivo principal. Os outros segundos objetivos só mexem no aeróbico.
 - **Som no fim do descanso:** chave no Perfil, desligada por padrão e guardada só no aparelho. Bipe curto de 880 Hz feito na hora (sem arquivo). O navegador só libera som depois de um toque, então ele é liberado no toque de Concluir série.
+- **Rewind do mês** (inspirado no resumo do Spotify): telas em sequência, toque para avançar. Treinos e minutos (comparando com o mês anterior), repetições e kg ("o peso de N carros populares", 1 carro = 1 t), exercício do mês, região mais treinada (superiores, pernas, abdômen ou equilibrado quando ninguém passa de 10 pontos), dia preferido e um resumo com Compartilhar (texto). Na primeira semana do mês mostra o mês que fechou. Convite na HOME e em Evolução. Tudo calculado no aparelho, nada novo coletado.
+- **Evolução:** recordes mostram até 3 nomes e "e mais N". **Treino:** faixa da semana com nomes curtos.
 
 ## Registro
 
@@ -87,3 +89,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 07h: item 7, força como segundo objetivo.
 - 17/12/2026 08h: item 8, som opcional no fim do descanso.
 - 17/12/2026 08h: item 9. Contraste medido no navegador: texto cinza no ciano 7,7:1, no laranja 7,7:1, título laranja 8,8:1 (mínimo 4,5). Foco de teclado já coberto pelo anel global. Corrigido: no cadastro, o foco vai para o título do passo 2.
+- 17/12/2026 08h: Rewind do mês, recordes, faixa da semana, base da Vercel.

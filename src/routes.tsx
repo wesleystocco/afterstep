@@ -28,6 +28,7 @@ import './ui/Stepper.css';
 import './body/body.css';
 import './privacy/privacy.css';
 import './nutrition/nutrition.css';
+import './rewind/rewind.css';
 import { RequireAdmin, RequireAuth } from './auth/AuthProvider';
 import { Login } from './auth/screens/Login';
 import { Signup } from './auth/screens/Signup';
@@ -58,7 +59,9 @@ const load = {
   PrivacyScreen: () => import('./privacy/PrivacyScreen'),
   NutritionScreen: () => import('./nutrition/NutritionScreen'),
   FoodSearch: () => import('./nutrition/FoodSearch'),
+  RewindScreen: () => import('./rewind/RewindScreen'),
 };
+const RewindScreen = lazy(() => load.RewindScreen().then((m) => ({ default: m.RewindScreen })));
 const Consent = lazy(() => load.Consent().then((m) => ({ default: m.Consent })));
 const LegalPage = lazy(() => load.LegalPage().then((m) => ({ default: m.LegalPage })));
 const Onboarding = lazy(() => load.Onboarding().then((m) => ({ default: m.Onboarding })));
@@ -107,6 +110,7 @@ export const routes: RouteObject[] = [
           { path: '/sessao/:id', element: page(<SessionScreen />) },
           { path: '/sessao/:id/encerrar', element: page(<Finish />) },
           { path: '/sessao/:id/resumo', element: page(<SummaryScreen />) },
+          { path: '/rewind', element: page(<RewindScreen />) },
           {
             element: <OnboardingGate />,
             children: [

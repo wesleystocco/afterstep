@@ -18,7 +18,8 @@ export interface Rewind {
   volumeKg: number;
   favorite: { name: string; sets: number } | null;
   split: Record<Focus, number>;
-  focus: Focus | null;
+  /** Região que liderou com 10 pontos de folga, 'balanced' quando ninguém liderou, null sem séries. */
+  focus: Focus | 'balanced' | null;
   topMuscle: { name: string; sets: number } | null;
   /** Dia da semana mais treinado (0 = domingo), ou null. */
   bestDay: number | null;
@@ -67,7 +68,9 @@ export function buildRewind(input: {
 
   const fav = top(perExercise);
   const muscle = top(perMuscle);
-  const focus = top(new Map(Object.entries(split).filter(([, v]) => v > 0)) as Map<Focus, number>);
+  const total = split.upper + split.lower + split.core;
+  const ranked = (Object.entries(split) as Array<[Focus, number]>).sort((a, b) => b[1] - a[1]);
+  const focus = total === 0 ? null : (ranked[0][1] - ranked[1][1]) / total >= 0.1 ? ranked[0][0] : 'balanced' as const;
   const day = top(perDay);
   return {
     year, month,
@@ -78,7 +81,7 @@ export function buildRewind(input: {
     volumeKg: sets.reduce((v, l) => v + l.load_kg * l.reps, 0),
     favorite: fav ? { name: byId.get(fav[0])?.name ?? 'Exercício', sets: fav[1] } : null,
     split,
-    focus: focus?.[0] ?? null,
+    focus,
     topMuscle: muscle ? { name: muscle[0], sets: muscle[1] } : null,
     bestDay: day?.[0] ?? null,
   };

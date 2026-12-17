@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { RewindCard } from '../rewind/RewindCard';
 import { m } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -72,6 +73,7 @@ export function Evolution() {
 
   return (
     <Screen title="Evolução" className="evo">
+      <RewindCard />
       <div className="evo__periods" role="group" aria-label="Período">
         {PERIODS.map((p) => (
           <button key={p} type="button" aria-pressed={p === period} className={`evo__period${p === period ? ' is-on' : ''}`} onClick={() => setPeriod(p)}>

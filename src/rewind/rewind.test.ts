@@ -47,6 +47,11 @@ describe('buildRewind', () => {
     expect(r.topMuscle).toEqual({ name: 'Peito', sets: 4 });
   });
 
+  it('calls the month balanced when no region leads by 10 points', () => {
+    const two = [set('d1', 'sup', 60, 10), set('d1', 'agc', 80, 6)];
+    expect(buildRewind({ sessions, sets: two, exercises: EX, year: 2026, month: 11 }).focus).toBe('balanced');
+  });
+
   it('names the weekday trained most', () => {
     expect(r.bestDay).toBe(4); // quinta
   });
