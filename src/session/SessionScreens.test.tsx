@@ -130,3 +130,45 @@ describe('Sessão: dica do Coach', () => {
     expect(tip.closest('.session__tip')!.getAttribute('data-reason')).toBe('reduce');
   });
 });
+
+describe('Sessão: vibração', () => {
+  async function doSet() {
+    const id = await plan();
+    at(`/sessao/${id}`);
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Carga (kg)' }), { target: { value: '60' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Repetições' }), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir série' }));
+    await screen.findByRole('timer', { name: 'Descanso' });
+  }
+
+  it('vibrates when a set is saved and again when the rest runs out, not when it is skipped', async () => {
+    const vibrate = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate });
+    try {
+      await doSet();
+      expect(vibrate).toHaveBeenLastCalledWith([12, 40, 18]);
+      // Só o relógio anda 91 s; o intervalo real da tela percebe no próximo tique.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(Date.now() + 91_000);
+      await waitFor(() => expect(screen.queryByRole('timer', { name: 'Descanso' })).toBeNull(), { timeout: 2500 });
+      expect(vibrate).toHaveBeenLastCalledWith([30, 30, 30]);
+      expect(vibrate).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+      Reflect.deleteProperty(navigator, 'vibrate');
+    }
+  });
+
+  it('stays quiet when the rest is skipped', async () => {
+    const vibrate = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate });
+    try {
+      await doSet();
+      fireEvent.click(screen.getByRole('button', { name: 'Pular descanso' }));
+      await waitFor(() => expect(screen.queryByRole('timer', { name: 'Descanso' })).toBeNull());
+      expect(vibrate).toHaveBeenCalledTimes(1);
+    } finally {
+      Reflect.deleteProperty(navigator, 'vibrate');
+    }
+  });
+});

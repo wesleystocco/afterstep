@@ -4,6 +4,7 @@ import { activeCheckIn, readinessFlags } from '../checkin/checkin';
 import { formatSuggestion, startValues, type Suggestion } from '../coach/rules';
 import { suggestionFor } from '../coach/suggest';
 import { getMeta } from '../db/local';
+import { haptic } from '../fx/haptics';
 import { formatDuration } from '../lib/format';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
@@ -40,6 +41,13 @@ export function SessionScreen() {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
+
+  // Fim do descanso: vibra (no Android) para avisar a próxima série mesmo com o celular no bolso. Pular não vibra.
+  useEffect(() => {
+    if (restEnds === null || now < restEnds) return;
+    setRestEnds(null);
+    haptic('warn');
+  }, [now, restEnds]);
 
   const items = view?.items ?? [];
   const sets = view?.sets ?? [];
@@ -94,6 +102,7 @@ export function SessionScreen() {
       const res = await logSet({ sessionId: id, exerciseId: item.exercise_id, setIndex, loadText, repsText, rir });
       if (!res.ok) return setProblem(res.error);
       setProblem(null);
+      haptic('success');
       const t = Date.now();
       setNow(t);
       setRestEnds(t + item.rest_seconds * 1000);
