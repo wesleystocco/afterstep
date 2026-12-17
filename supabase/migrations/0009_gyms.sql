@@ -69,6 +69,45 @@ drop policy if exists gym_checkins_own on public.gym_checkins;
 create policy gym_checkins_own on public.gym_checkins for select to authenticated using (user_id = auth.uid());
 grant select on public.gyms, public.gym_members, public.gym_checkins to authenticated;
 
+-- ---------- vagas: só alunos contam (dono e professores não ocupam vaga) ----------
+create or replace function public.gym_has_seat(p_gym uuid) returns boolean
+language sql security definer stable set search_path = public as $
+  select (select count(*) from public.gym_members where gym_id = p_gym and role = 'student')
+       < coalesce((select seat_limit from public.gyms where id = p_gym), 0);
+$;
+revoke execute on function public.gym_has_seat(uuid) from public, anon, authenticated;
+
+-- O código da academia vale enquanto houver vaga, não por número de cadastros:
+-- quem sai libera a vaga. Convites comuns seguem com o limite de usos de antes.
+create or replace function public.enforce_invite() returns trigger
+language plpgsql security definer set search_path = public as $
+declare
+  v_code text := upper(trim(coalesce(new.raw_user_meta_data ->> 'invite_code', '')));
+  v_gym uuid;
+begin
+  select gym_id into v_gym from public.invites where code = v_code and not revoked;
+  if v_gym is not null then
+    if not public.gym_has_seat(v_gym) then raise exception 'gym_full'; end if;
+    update public.invites set uses = uses + 1 where code = v_code;
+    return new;
+  end if;
+  update public.invites set uses = uses + 1
+   where code = v_code and not revoked and uses < max_uses;
+  if not found then
+    raise exception 'invite_invalid';
+  end if;
+  return new;
+end $;
+
+create or replace function public.check_invite(p_code text) returns boolean
+language sql security definer stable set search_path = public as $
+  select exists (
+    select 1 from public.invites i
+     where i.code = upper(trim(p_code)) and not i.revoked
+       and case when i.gym_id is not null then public.gym_has_seat(i.gym_id) else i.uses < i.max_uses end
+  );
+$;
+
 -- ---------- cadastro com o código da academia ----------
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -107,7 +146,7 @@ begin
    where g.join_code = upper(trim(p_code)) and not i.revoked;
   if v_gym.id is null then raise exception 'gym_code_invalid'; end if;
   if exists (select 1 from public.gym_members where user_id = auth.uid()) then raise exception 'already_in_gym'; end if;
-  if (select count(*) from public.gym_members where gym_id = v_gym.id) >= v_gym.seat_limit then raise exception 'gym_full'; end if;
+  if not public.gym_has_seat(v_gym.id) then raise exception 'gym_full'; end if;
   insert into public.gym_members (gym_id, user_id, role) values (v_gym.id, auth.uid(), 'student');
   return v_gym.id;
 end $$;

@@ -16,7 +16,7 @@ import './gym.css';
 import './owner.css';
 
 type Tab = 'overview' | 'members' | 'brand' | 'desk';
-const TABS: Array<[Tab, string]> = [['overview', 'Visão geral'], ['members', 'Alunos'], ['brand', 'Marca'], ['desk', 'Recepção']];
+const TABS: Array<[Tab, string]> = [['overview', 'Resumo'], ['members', 'Alunos'], ['brand', 'Marca'], ['desk', 'Recepção']];
 const PERIODS = [7, 30, 90] as const;
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const int = new Intl.NumberFormat('pt-BR');

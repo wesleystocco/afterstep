@@ -348,6 +348,8 @@ d('RLS e funcoes do banco', () => {
     expect((await A.client.rpc('admin_create_gym', { p_name: 'X', p_plan: 'pro', p_seats: 10, p_owner: A.id })).error?.message).toMatch(/forbidden/);
     expect((await A.client.rpc('join_gym', { p_code: 'NAOEXISTE' })).error?.message).toMatch(/gym_code_invalid/);
     expect((await A.client.rpc('gym_checkin')).error?.message).toMatch(/not_in_gym/);
+    // a contagem de vagas é interna: ninguém chama direto para sondar academias
+    expect((await A.client.rpc('gym_has_seat', { p_gym: randomUUID() })).error).not.toBeNull();
     expect((await A.client.from('gyms').select('id')).data).toEqual([]);
     expect((await A.client.from('gym_members').insert({ gym_id: randomUUID(), user_id: A.id, role: 'owner' })).error).not.toBeNull();
   });

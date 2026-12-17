@@ -1,0 +1,626 @@
+-- AFTERSTEP: atualizações pendentes do banco (0005_nutrition.sql, 0006_foods_taco.sql, 0007_plan_profile.sql, 0008_goal_preferences.sql, 0009_gyms.sql).
+-- Cole tudo no Supabase → SQL Editor → Run. Pode rodar de novo sem estragar nada:
+-- cada parte usa "if not exists", "or replace" ou "on conflict".
+-- Gerado por scripts/pending-sql.mjs; não edite à mão, edite os arquivos em supabase/migrations.
+
+-- ===================== 0005_nutrition.sql =====================
+-- AFTERSTEP: nutrição. Pode ser executado mais de uma vez sem erro.
+-- Executar no SQL Editor do Supabase ANTES de 0006_foods_taco.sql e antes de publicar a versão do app com Nutrição.
+
+-- Base de alimentos: global, só leitura para quem usa (como exercises). Valores por 100 g.
+create table if not exists public.foods (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  kcal numeric(6,1) not null check (kcal between 0 and 1000),
+  protein_g numeric(5,1) not null check (protein_g between 0 and 100),
+  carbs_g numeric(5,1) not null check (carbs_g between 0 and 100),
+  fat_g numeric(5,1) not null check (fat_g between 0 and 100),
+  source text not null,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+drop trigger if exists b_seq on public.foods;
+create trigger b_seq before insert or update on public.foods
+  for each row execute function public.sync_seq_stamp();
+
+alter table public.foods enable row level security;
+drop policy if exists foods_read on public.foods;
+create policy foods_read on public.foods for select to authenticated using (true);
+drop policy if exists foods_admin_write on public.foods;
+create policy foods_admin_write on public.foods for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+grant select on public.foods to authenticated;
+
+-- Refeições: cada registro guarda uma CÓPIA dos valores, então mudar a base nunca altera o histórico.
+create table if not exists public.meal_entries (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  day date not null,
+  meal text not null check (meal in ('cafe', 'almoco', 'lanche', 'jantar')),
+  name text not null check (char_length(name) between 1 and 120),
+  grams numeric(6,1) not null check (grams > 0 and grams <= 5000),
+  kcal numeric(7,1) not null check (kcal between 0 and 50000),
+  protein_g numeric(6,1) not null check (protein_g between 0 and 5000),
+  carbs_g numeric(6,1) not null check (carbs_g between 0 and 5000),
+  fat_g numeric(6,1) not null check (fat_g between 0 and 5000),
+  food_id uuid references public.foods(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  server_seq bigint
+);
+
+drop trigger if exists a_lww on public.meal_entries;
+create trigger a_lww before update on public.meal_entries
+  for each row execute function public.sync_lww();
+
+drop trigger if exists b_seq on public.meal_entries;
+create trigger b_seq before insert or update on public.meal_entries
+  for each row execute function public.sync_seq_stamp();
+
+alter table public.meal_entries enable row level security;
+
+drop policy if exists own_rows on public.meal_entries;
+create policy own_rows on public.meal_entries for all to authenticated
+  using (user_id = auth.uid() and public.is_active())
+  with check (user_id = auth.uid() and public.is_active());
+
+grant select, insert, update on public.meal_entries to authenticated;
+
+-- Metas digitadas pela própria pessoa (o app não prescreve). Vazias até ela preencher.
+alter table public.profiles
+  add column if not exists kcal_goal int check (kcal_goal between 500 and 10000),
+  add column if not exists protein_goal_g int check (protein_goal_g between 0 and 1000),
+  add column if not exists carbs_goal_g int check (carbs_goal_g between 0 and 1000),
+  add column if not exists fat_goal_g int check (fat_goal_g between 0 and 1000);
+
+grant update (kcal_goal, protein_goal_g, carbs_goal_g, fat_goal_g) on public.profiles to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===================== 0006_foods_taco.sql =====================
+-- AFTERSTEP: base de alimentos (143 itens) da TACO 4ª edição, NEPA/UNICAMP, 2011. Valores por 100 g.
+-- Gerado por scripts/import-taco.mjs a partir do PDF oficial. Não editar à mão.
+-- Executar no SQL Editor do Supabase DEPOIS de 0005_nutrition.sql. Pode ser executado mais de uma vez.
+
+insert into public.foods (slug, name, kcal, protein_g, carbs_g, fat_g, source) values
+  ('arroz-branco-cozido', 'Arroz branco, cozido', 128, 2.5, 28.1, 0.2, 'TACO 4ª ed.: Arroz, tipo 1, cozido'),
+  ('arroz-integral-cozido', 'Arroz integral, cozido', 124, 2.6, 25.8, 1, 'TACO 4ª ed.: Arroz, integral, cozido'),
+  ('aveia-flocos', 'Aveia em flocos', 394, 13.9, 66.6, 8.5, 'TACO 4ª ed.: Aveia, flocos, crua'),
+  ('pao-frances', 'Pão francês', 300, 8, 58.6, 3.1, 'TACO 4ª ed.: Pão, trigo, francês'),
+  ('pao-forma-integral', 'Pão de forma integral', 253, 9.4, 49.9, 3.7, 'TACO 4ª ed.: Pão, trigo, forma, integral'),
+  ('torrada', 'Torrada de pão francês', 377, 10.5, 74.6, 3.3, 'TACO 4ª ed.: Torrada, pão francês'),
+  ('pao-de-queijo', 'Pão de queijo, assado', 363, 5.1, 34.2, 24.6, 'TACO 4ª ed.: Pão, de queijo, assado'),
+  ('biscoito-cream-cracker', 'Biscoito cream cracker', 432, 10.1, 68.7, 14.4, 'TACO 4ª ed.: Biscoito, salgado, cream cracker'),
+  ('biscoito-maisena', 'Biscoito maisena', 443, 8.1, 75.2, 12, 'TACO 4ª ed.: Biscoito, doce, maisena'),
+  ('cuscuz-milho', 'Cuscuz de milho, cozido', 113, 2.2, 25.3, 0.7, 'TACO 4ª ed.: Cuscuz, de milho, cozido com sal'),
+  ('pipoca', 'Pipoca com óleo, sem sal', 448, 9.9, 70.3, 15.9, 'TACO 4ª ed.: Pipoca, com óleo de soja, sem sal'),
+  ('macarrao-cru', 'Macarrão de trigo, cru', 371, 10, 77.9, 1.3, 'TACO 4ª ed.: Macarrão, trigo, cru'),
+  ('macarrao-instantaneo', 'Macarrão instantâneo', 436, 8.8, 62.4, 17.2, 'TACO 4ª ed.: Macarrão, instantâneo'),
+  ('fuba', 'Fubá de milho', 353, 7.2, 78.9, 1.9, 'TACO 4ª ed.: Milho, fubá, cru'),
+  ('polenta', 'Polenta pré-cozida', 103, 2.3, 23.3, 0.3, 'TACO 4ª ed.: Polenta, pré-cozida'),
+  ('farinha-mandioca-torrada', 'Farinha de mandioca, torrada', 365, 1.2, 89.2, 0.3, 'TACO 4ª ed.: Farinha, de mandioca, torrada'),
+  ('farofa', 'Farofa de mandioca, temperada', 406, 2.1, 80.3, 9.1, 'TACO 4ª ed.: Mandioca, farofa, temperada'),
+  ('farinha-trigo', 'Farinha de trigo', 360, 9.8, 75.1, 1.4, 'TACO 4ª ed.: Farinha, de trigo'),
+  ('cereal-matinal-milho', 'Cereal matinal de milho', 365, 7.2, 83.8, 1, 'TACO 4ª ed.: Cereal matinal, milho'),
+  ('bolo-chocolate', 'Bolo de chocolate', 410, 6.2, 54.7, 18.5, 'TACO 4ª ed.: Bolo, pronto, chocolate'),
+  ('batata-doce-cozida', 'Batata-doce, cozida', 77, 0.6, 18.4, 0.1, 'TACO 4ª ed.: Batata, doce, cozida'),
+  ('batata-cozida', 'Batata inglesa, cozida', 52, 1.2, 11.9, 0, 'TACO 4ª ed.: Batata, inglesa, cozida'),
+  ('batata-frita', 'Batata frita', 267, 5, 35.6, 13.1, 'TACO 4ª ed.: Batata, inglesa, frita'),
+  ('mandioca-cozida', 'Mandioca, cozida', 125, 0.6, 30.1, 0.3, 'TACO 4ª ed.: Mandioca, cozida'),
+  ('nhoque', 'Nhoque de batata, cozido', 181, 5.9, 36.8, 1.9, 'TACO 4ª ed.: Nhoque, batata, cozido'),
+  ('abobora-cabotia-cozida', 'Abóbora cabotiá, cozida', 48, 1.4, 10.8, 0.7, 'TACO 4ª ed.: Abóbora, cabotian, cozida'),
+  ('abobrinha-cozida', 'Abobrinha, cozida', 15, 1.1, 3, 0.2, 'TACO 4ª ed.: Abobrinha, italiana, cozida'),
+  ('alface-americana', 'Alface americana', 9, 0.6, 1.7, 0.1, 'TACO 4ª ed.: Alface, americana, crua'),
+  ('alface-crespa', 'Alface crespa', 11, 1.3, 1.7, 0.2, 'TACO 4ª ed.: Alface, crespa, crua'),
+  ('beterraba-cozida', 'Beterraba, cozida', 32, 1.3, 7.2, 0.1, 'TACO 4ª ed.: Beterraba, cozida'),
+  ('brocolis-cozido', 'Brócolis, cozido', 25, 2.1, 4.4, 0.5, 'TACO 4ª ed.: Brócolis, cozido'),
+  ('cenoura-cozida', 'Cenoura, cozida', 30, 0.8, 6.7, 0.2, 'TACO 4ª ed.: Cenoura, cozida'),
+  ('cenoura-crua', 'Cenoura, crua', 34, 1.3, 7.7, 0.2, 'TACO 4ª ed.: Cenoura, crua'),
+  ('chuchu-cozido', 'Chuchu, cozido', 19, 0.4, 4.8, 0, 'TACO 4ª ed.: Chuchu, cozido'),
+  ('couve-refogada', 'Couve, refogada', 90, 1.7, 8.7, 6.6, 'TACO 4ª ed.: Couve, manteiga, refogada'),
+  ('couve-flor-cozida', 'Couve-flor, cozida', 19, 1.2, 3.9, 0.3, 'TACO 4ª ed.: Couve-flor, cozida'),
+  ('cebola-crua', 'Cebola, crua', 39, 1.7, 8.9, 0.1, 'TACO 4ª ed.: Cebola, crua'),
+  ('pepino', 'Pepino', 10, 0.9, 2, 0, 'TACO 4ª ed.: Pepino, cru'),
+  ('pimentao-verde', 'Pimentão verde', 21, 1.1, 4.9, 0.2, 'TACO 4ª ed.: Pimentão, verde, cru'),
+  ('repolho', 'Repolho', 17, 0.9, 3.9, 0.1, 'TACO 4ª ed.: Repolho, branco, cru'),
+  ('rucula', 'Rúcula', 13, 1.8, 2.2, 0.1, 'TACO 4ª ed.: Rúcula, crua'),
+  ('tomate', 'Tomate', 15, 1.1, 3.1, 0.2, 'TACO 4ª ed.: Tomate, com semente, cru'),
+  ('vagem', 'Vagem, crua', 25, 1.8, 5.3, 0.2, 'TACO 4ª ed.: Vagem, crua'),
+  ('abacate', 'Abacate', 96, 1.2, 6, 8.4, 'TACO 4ª ed.: Abacate, cru'),
+  ('abacaxi', 'Abacaxi', 48, 0.9, 12.3, 0.1, 'TACO 4ª ed.: Abacaxi, cru'),
+  ('acai-polpa', 'Açaí, polpa', 58, 0.8, 6.2, 3.9, 'TACO 4ª ed.: Açaí, polpa, congelada'),
+  ('acerola', 'Acerola', 33, 0.9, 8, 0.2, 'TACO 4ª ed.: Acerola, crua'),
+  ('banana-prata', 'Banana-prata', 98, 1.3, 26, 0.1, 'TACO 4ª ed.: Banana, prata, crua'),
+  ('banana-nanica', 'Banana-nanica', 92, 1.4, 23.8, 0.1, 'TACO 4ª ed.: Banana, nanica, crua'),
+  ('goiaba', 'Goiaba vermelha', 54, 1.1, 13, 0.4, 'TACO 4ª ed.: Goiaba, vermelha, com casca, crua'),
+  ('kiwi', 'Kiwi', 51, 1.3, 11.5, 0.6, 'TACO 4ª ed.: Kiwi, cru'),
+  ('laranja-pera', 'Laranja-pera', 37, 1, 8.9, 0.1, 'TACO 4ª ed.: Laranja, pêra, crua'),
+  ('suco-laranja', 'Suco de laranja-pera', 33, 0.7, 7.6, 0.1, 'TACO 4ª ed.: Laranja, pêra, suco'),
+  ('maca', 'Maçã com casca', 63, 0.2, 16.6, 0.2, 'TACO 4ª ed.: Maçã, Argentina, com casca, crua'),
+  ('mamao-formosa', 'Mamão formosa', 45, 0.8, 11.6, 0.1, 'TACO 4ª ed.: Mamão, Formosa, cru'),
+  ('mamao-papaia', 'Mamão papaia', 40, 0.5, 10.4, 0.1, 'TACO 4ª ed.: Mamão, Papaia, cru'),
+  ('manga', 'Manga Tommy', 51, 0.9, 12.8, 0.2, 'TACO 4ª ed.: Manga, Tommy Atkins, crua'),
+  ('maracuja', 'Maracujá', 68, 2, 12.3, 2.1, 'TACO 4ª ed.: Maracujá, cru'),
+  ('melancia', 'Melancia', 33, 0.9, 8.1, 0, 'TACO 4ª ed.: Melancia, crua'),
+  ('melao', 'Melão', 29, 0.7, 7.5, 0, 'TACO 4ª ed.: Melão, cru'),
+  ('mexerica', 'Mexerica', 37, 0.7, 9.3, 0.1, 'TACO 4ª ed.: Mexerica, Rio, crua'),
+  ('morango', 'Morango', 30, 0.9, 6.8, 0.3, 'TACO 4ª ed.: Morango, cru'),
+  ('pera', 'Pera', 61, 0.2, 16.1, 0.2, 'TACO 4ª ed.: Pêra, Park, crua'),
+  ('uva', 'Uva Itália', 53, 0.7, 13.6, 0.2, 'TACO 4ª ed.: Uva, Itália, crua'),
+  ('azeite-oliva', 'Azeite de oliva extra virgem', 884, 0, 0, 100, 'TACO 4ª ed.: Azeite, de oliva, extra virgem'),
+  ('oleo-soja', 'Óleo de soja', 884, 0, 0, 100, 'TACO 4ª ed.: Óleo, de soja'),
+  ('manteiga', 'Manteiga com sal', 726, 0.4, 0.1, 82.4, 'TACO 4ª ed.: Manteiga, com sal'),
+  ('margarina', 'Margarina com sal', 596, 0, 0, 67.4, 'TACO 4ª ed.: Margarina, com óleo hidrogenado, com sal (65% de lipídeos)'),
+  ('atum-oleo', 'Atum em conserva no óleo', 166, 26.2, 0, 6, 'TACO 4ª ed.: Atum, conserva em óleo'),
+  ('salmao-grelhado', 'Salmão grelhado', 243, 26.1, 0, 14.5, 'TACO 4ª ed.: Salmão, sem pele, fresco, grelhado'),
+  ('peixe-branco-grelhado', 'Abadejo, filé grelhado', 130, 27.6, 0, 1.3, 'TACO 4ª ed.: Abadejo, filé, congelado, grelhado'),
+  ('merluza-assada', 'Merluza, filé assado', 122, 26.6, 0, 0.9, 'TACO 4ª ed.: Merluza, filé, assado'),
+  ('camarao-cru', 'Camarão, cru', 47, 10, 0, 0.5, 'TACO 4ª ed.: Camarão, Rio Grande, grande, cru'),
+  ('carne-moida', 'Carne moída (acém), cozida', 212, 26.7, 0, 10.9, 'TACO 4ª ed.: Carne, bovina, acém, moído, cozido'),
+  ('contra-file-grelhado', 'Contrafilé sem gordura, grelhado', 194, 35.9, 0, 4.5, 'TACO 4ª ed.: Carne, bovina, contra-filé, sem gordura, grelhado'),
+  ('file-mignon-grelhado', 'Filé-mignon, grelhado', 220, 32.8, 0, 8.8, 'TACO 4ª ed.: Carne, bovina, filé mingnon, sem gordura, grelhado'),
+  ('patinho-grelhado', 'Patinho, grelhado', 219, 35.9, 0, 7.3, 'TACO 4ª ed.: Carne, bovina, patinho, sem gordura, grelhado'),
+  ('picanha-grelhada', 'Picanha com gordura, grelhada', 289, 26.4, 0, 19.5, 'TACO 4ª ed.: Carne, bovina, picanha, com gordura, grelhada'),
+  ('lagarto-cozido', 'Lagarto, cozido', 222, 32.9, 0, 9.1, 'TACO 4ª ed.: Carne, bovina, lagarto, cozido'),
+  ('coxao-mole-cozido', 'Coxão mole, cozido', 219, 32.4, 0, 8.9, 'TACO 4ª ed.: Carne, bovina, coxão mole, sem gordura, cozido'),
+  ('costela-assada', 'Costela bovina, assada', 373, 28.8, 0, 27.7, 'TACO 4ª ed.: Carne, bovina, costela, assada'),
+  ('frango-peito-grelhado', 'Peito de frango grelhado', 159, 32, 0, 2.5, 'TACO 4ª ed.: Frango, peito, sem pele, grelhado'),
+  ('frango-peito-cru', 'Peito de frango cru', 119, 21.5, 0, 3, 'TACO 4ª ed.: Frango, peito, sem pele, cru'),
+  ('frango-peito-cozido', 'Peito de frango cozido', 163, 31.5, 0, 3.2, 'TACO 4ª ed.: Frango, peito, sem pele, cozido'),
+  ('frango-coxa-cozida', 'Coxa de frango sem pele, cozida', 167, 26.9, 0, 5.8, 'TACO 4ª ed.: Frango, coxa, sem pele, cozida'),
+  ('frango-sobrecoxa-assada', 'Sobrecoxa sem pele, assada', 233, 29.2, 0, 12, 'TACO 4ª ed.: Frango, sobrecoxa, sem pele, assada'),
+  ('frango-milanesa', 'Filé de frango à milanesa', 221, 28.5, 7.5, 7.8, 'TACO 4ª ed.: Frango, filé, à milanesa'),
+  ('coxinha', 'Coxinha de frango', 283, 9.6, 34.5, 11.8, 'TACO 4ª ed.: Coxinha de frango, frita'),
+  ('hamburguer-grelhado', 'Hambúrguer bovino, grelhado', 210, 13.2, 11.3, 12.4, 'TACO 4ª ed.: Hambúrguer, bovino, grelhado'),
+  ('linguica-frango', 'Linguiça de frango, grelhada', 244, 18.2, 0, 18.4, 'TACO 4ª ed.: Lingüiça, frango, grelhada'),
+  ('linguica-porco', 'Linguiça de porco, grelhada', 296, 23.2, 0, 21.9, 'TACO 4ª ed.: Lingüiça, porco, grelhada'),
+  ('lombo-porco-assado', 'Lombo de porco, assado', 210, 35.7, 0, 6.4, 'TACO 4ª ed.: Porco, lombo, assado'),
+  ('bisteca-grelhada', 'Bisteca de porco, grelhada', 280, 28.9, 0, 17.4, 'TACO 4ª ed.: Porco, bisteca, grelhada'),
+  ('presunto', 'Presunto sem capa de gordura', 94, 14.3, 2.1, 2.7, 'TACO 4ª ed.: Presunto, sem capa de gordura'),
+  ('mortadela', 'Mortadela', 269, 12, 5.8, 21.6, 'TACO 4ª ed.: Mortadela'),
+  ('peru-assado', 'Peru, assado', 163, 26.2, 0, 5.7, 'TACO 4ª ed.: Peru, congelado, assado'),
+  ('iogurte-natural', 'Iogurte natural', 51, 4.1, 1.9, 3, 'TACO 4ª ed.: Iogurte, natural'),
+  ('iogurte-desnatado', 'Iogurte natural desnatado', 41, 3.8, 5.8, 0.3, 'TACO 4ª ed.: Iogurte, natural, desnatado'),
+  ('iogurte-morango', 'Iogurte sabor morango', 70, 2.7, 9.7, 2.3, 'TACO 4ª ed.: Iogurte, sabor morango'),
+  ('leite-achocolatado', 'Leite achocolatado', 83, 2.1, 14.2, 2.2, 'TACO 4ª ed.: Leite, de vaca, achocolatado'),
+  ('leite-integral-po', 'Leite integral em pó', 497, 25.4, 39.2, 26.9, 'TACO 4ª ed.: Leite, de vaca, integral, pó'),
+  ('queijo-minas-frescal', 'Queijo minas frescal', 264, 17.4, 3.2, 20.2, 'TACO 4ª ed.: Queijo, minas, frescal'),
+  ('mucarela', 'Queijo muçarela', 330, 22.6, 3, 25.2, 'TACO 4ª ed.: Queijo, mozarela'),
+  ('parmesao', 'Queijo parmesão', 453, 35.6, 1.7, 33.5, 'TACO 4ª ed.: Queijo, parmesão'),
+  ('queijo-prato', 'Queijo prato', 360, 22.7, 1.9, 29.1, 'TACO 4ª ed.: Queijo, prato'),
+  ('ricota', 'Ricota', 140, 12.6, 3.8, 8.1, 'TACO 4ª ed.: Queijo, ricota'),
+  ('creme-de-leite', 'Creme de leite', 221, 1.5, 4.5, 22.5, 'TACO 4ª ed.: Creme de Leite'),
+  ('leite-condensado', 'Leite condensado', 313, 7.7, 57, 6.7, 'TACO 4ª ed.: Leite, condensado'),
+  ('cafe', 'Café coado', 9, 0.7, 1.5, 0.1, 'TACO 4ª ed.: Café, infusão 10%'),
+  ('agua-de-coco', 'Água de coco', 22, 0, 5.3, 0, 'TACO 4ª ed.: Coco, água de'),
+  ('refrigerante-cola', 'Refrigerante de cola', 34, 0, 8.7, 0, 'TACO 4ª ed.: Refrigerante, tipo cola'),
+  ('refrigerante-guarana', 'Refrigerante de guaraná', 39, 0, 10, 0, 'TACO 4ª ed.: Refrigerante, tipo guaraná'),
+  ('isotonico', 'Bebida isotônica', 26, 0, 6.4, 0, 'TACO 4ª ed.: Bebida isotônica, sabores variados'),
+  ('ovo-cozido', 'Ovo cozido', 146, 13.3, 0.6, 9.5, 'TACO 4ª ed.: Ovo, de galinha, inteiro, cozido/10minutos'),
+  ('ovo-frito', 'Ovo frito', 240, 15.6, 1.2, 18.6, 'TACO 4ª ed.: Ovo, de galinha, inteiro, frito'),
+  ('ovo-cru', 'Ovo inteiro, cru', 143, 13, 1.6, 8.9, 'TACO 4ª ed.: Ovo, de galinha, inteiro, cru'),
+  ('clara-cozida', 'Clara de ovo, cozida', 59, 13.4, 0, 0.1, 'TACO 4ª ed.: Ovo, de galinha, clara, cozida/10minutos'),
+  ('omelete-queijo', 'Omelete de queijo', 268, 15.6, 0.4, 22, 'TACO 4ª ed.: Omelete, de queijo'),
+  ('acucar', 'Açúcar refinado', 387, 0.3, 99.5, 0, 'TACO 4ª ed.: Açúcar, refinado'),
+  ('mel', 'Mel', 309, 0, 84, 0, 'TACO 4ª ed.: Mel, de abelha'),
+  ('chocolate-meio-amargo', 'Chocolate meio amargo', 475, 4.9, 62.4, 29.9, 'TACO 4ª ed.: Chocolate, meio amargo'),
+  ('doce-de-leite', 'Doce de leite', 306, 5.5, 59.5, 6, 'TACO 4ª ed.: Doce, de leite, cremoso'),
+  ('achocolatado-po', 'Achocolatado em pó', 401, 4.2, 91.2, 2.2, 'TACO 4ª ed.: Achocolatado, pó'),
+  ('maionese', 'Maionese', 302, 0.6, 7.9, 30.5, 'TACO 4ª ed.: Maionese, tradicional com ovos'),
+  ('feijoada', 'Feijoada', 117, 8.7, 11.6, 6.5, 'TACO 4ª ed.: Feijoada'),
+  ('feijao-tropeiro', 'Feijão tropeiro', 152, 10.2, 19.6, 6.8, 'TACO 4ª ed.: Feijão tropeiro mineiro'),
+  ('macarrao-bolonhesa', 'Macarrão à bolonhesa', 120, 4.9, 22.5, 0.9, 'TACO 4ª ed.: Macarrão, molho bolognesa'),
+  ('yakisoba', 'Yakisoba', 113, 7.5, 18.3, 2.6, 'TACO 4ª ed.: Yakisoba'),
+  ('tabule', 'Tabule', 57, 2, 10.6, 1.2, 'TACO 4ª ed.: Tabule'),
+  ('feijao-carioca', 'Feijão carioca, cozido', 76, 4.8, 13.6, 0.5, 'TACO 4ª ed.: Feijão, carioca, cozido'),
+  ('feijao-preto', 'Feijão preto, cozido', 77, 4.5, 14, 0.5, 'TACO 4ª ed.: Feijão, preto, cozido'),
+  ('lentilha', 'Lentilha, cozida', 93, 6.3, 16.3, 0.5, 'TACO 4ª ed.: Lentilha, cozida'),
+  ('grao-de-bico-cru', 'Grão-de-bico, cru', 355, 21.2, 57.9, 5.4, 'TACO 4ª ed.: Grão-de-bico, cru'),
+  ('ervilha', 'Ervilha enlatada', 74, 4.6, 13.4, 0.4, 'TACO 4ª ed.: Ervilha, enlatada, drenada'),
+  ('tofu', 'Tofu', 64, 6.6, 2.1, 4, 'TACO 4ª ed.: Soja, queijo (tofu)'),
+  ('amendoim', 'Amendoim torrado', 606, 22.5, 18.7, 54, 'TACO 4ª ed.: Amendoim, torrado, salgado'),
+  ('bebida-soja', 'Bebida de soja', 39, 2.4, 4.3, 1.6, 'TACO 4ª ed.: Soja, extrato solúvel, natural, fluido'),
+  ('castanha-caju', 'Castanha-de-caju', 570, 18.5, 29.1, 46.3, 'TACO 4ª ed.: Castanha-de-caju, torrada, salgada'),
+  ('castanha-para', 'Castanha-do-pará', 643, 14.5, 15.1, 63.5, 'TACO 4ª ed.: Castanha-do-Brasil, crua'),
+  ('amendoa', 'Amêndoa torrada', 581, 18.6, 29.5, 47.3, 'TACO 4ª ed.: Amêndoa, torrada, salgada'),
+  ('noz', 'Noz', 620, 14, 18.4, 59.4, 'TACO 4ª ed.: Noz, crua'),
+  ('linhaca', 'Linhaça', 495, 14.1, 43.3, 32.3, 'TACO 4ª ed.: Linhaça, semente'),
+  ('coco', 'Coco', 406, 3.7, 10.4, 42, 'TACO 4ª ed.: Coco, cru')
+on conflict (slug) do update set name = excluded.name, kcal = excluded.kcal, protein_g = excluded.protein_g,
+  carbs_g = excluded.carbs_g, fat_g = excluded.fat_g, source = excluded.source, updated_at = now();
+
+-- ===================== 0007_plan_profile.sql =====================
+-- AFTERSTEP: corpo rápido e respostas de "Montar meu treino" no perfil.
+-- Altura e tipo de físico pertencem à permissão Medidas (o app só envia com ela ligada).
+-- Rodar depois de 0005 e 0006. Pode rodar de novo sem erro.
+
+alter table public.profiles
+  add column if not exists height_cm numeric(5,1) check (height_cm between 120 and 230),
+  add column if not exists body_type text check (body_type in ('gordura', 'normal', 'definido', 'atletico')),
+  add column if not exists session_minutes int check (session_minutes between 20 and 120),
+  add column if not exists train_place text check (train_place in ('academia', 'casa'));
+
+grant update (height_cm, body_type, session_minutes, train_place) on public.profiles to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===================== 0008_goal_preferences.sql =====================
+-- AFTERSTEP: objetivo "Reduzir gordura" e preferências do treino (objetivo secundário, atividades de que gosta, evitar impacto).
+-- Preferências não são dado de saúde: ninguém informa doença, dor ou remédio aqui.
+-- Rodar depois de 0007. Pode rodar de novo sem erro.
+
+alter table public.profiles drop constraint if exists profiles_goal_check;
+alter table public.profiles
+  add constraint profiles_goal_check check (goal in ('hipertrofia', 'forca', 'condicionamento', 'saude', 'emagrecimento'));
+
+alter table public.profiles
+  add column if not exists preferences jsonb check (preferences is null or jsonb_typeof(preferences) = 'object');
+
+grant update (preferences) on public.profiles to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===================== 0009_gyms.sql =====================
+-- AFTERSTEP: academias. Várias academias na mesma base, cada uma com marca, alunos, professores e dono.
+-- Executar no SQL Editor do Supabase DEPOIS de 0001 a 0008. Pode ser executado mais de uma vez.
+--
+-- Privacidade (LGPD):
+--   * O dono vê nome, papel, data de entrada e datas do último treino e do último check-in de cada membro,
+--     e números agregados. Nunca vê cargas, medidas, nutrição ou dados de saúde.
+--   * O professor só vê os treinos (data, ficha, séries) de quem ligou "Compartilhar treinos com professores".
+--   * Medidas, nutrição e check-in de saúde nunca saem da conta da pessoa.
+
+-- ---------- tabelas ----------
+create table if not exists public.gyms (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 80),
+  brand_color text not null default '#b7f34d' check (brand_color ~ '^#[0-9a-fA-F]{6}$'),
+  logo_url text check (logo_url is null or (logo_url ~ '^https://' and char_length(logo_url) <= 500)),
+  plan text not null default 'pro' check (plan in ('start', 'pro', 'business', 'enterprise')),
+  seat_limit int not null default 300 check (seat_limit between 1 and 100000),
+  join_code text not null unique,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.gym_members (
+  gym_id uuid not null references public.gyms(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'student' check (role in ('student', 'coach', 'owner')),
+  share_training boolean not null default false,
+  joined_at timestamptz not null default now(),
+  primary key (gym_id, user_id)
+);
+-- Uma academia por pessoa (simplifica marca, painel e cobrança por aluno).
+create unique index if not exists gym_members_one_gym on public.gym_members(user_id);
+
+create table if not exists public.gym_checkins (
+  id bigint generated always as identity primary key,
+  gym_id uuid not null references public.gyms(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  checked_at timestamptz not null default now()
+);
+create index if not exists gym_checkins_gym_time on public.gym_checkins(gym_id, checked_at);
+create index if not exists gym_checkins_user_time on public.gym_checkins(user_id, checked_at);
+
+-- O código da academia também é um convite de cadastro: quem cria a conta com ele já entra como aluno.
+alter table public.invites add column if not exists gym_id uuid references public.gyms(id) on delete cascade;
+
+-- Fichas enviadas por um professor.
+alter table public.routines drop constraint if exists routines_origin_check;
+alter table public.routines add constraint routines_origin_check check (origin in ('regras', 'manual', 'professor'));
+
+-- ---------- RLS: leitura só do que é da própria pessoa; o resto passa pelas funções abaixo ----------
+alter table public.gyms enable row level security;
+alter table public.gym_members enable row level security;
+alter table public.gym_checkins enable row level security;
+
+create or replace function public.my_gym() returns uuid
+language sql security definer stable set search_path = public as $$
+  select gym_id from public.gym_members where user_id = auth.uid();
+$$;
+
+create or replace function public.my_gym_role() returns text
+language sql security definer stable set search_path = public as $$
+  select role from public.gym_members where user_id = auth.uid();
+$$;
+
+drop policy if exists gyms_read on public.gyms;
+create policy gyms_read on public.gyms for select to authenticated using (id = public.my_gym() or public.is_admin());
+drop policy if exists gym_members_own on public.gym_members;
+create policy gym_members_own on public.gym_members for select to authenticated using (user_id = auth.uid());
+drop policy if exists gym_checkins_own on public.gym_checkins;
+create policy gym_checkins_own on public.gym_checkins for select to authenticated using (user_id = auth.uid());
+grant select on public.gyms, public.gym_members, public.gym_checkins to authenticated;
+
+-- ---------- vagas: só alunos contam (dono e professores não ocupam vaga) ----------
+create or replace function public.gym_has_seat(p_gym uuid) returns boolean
+language sql security definer stable set search_path = public as $
+  select (select count(*) from public.gym_members where gym_id = p_gym and role = 'student')
+       < coalesce((select seat_limit from public.gyms where id = p_gym), 0);
+$;
+revoke execute on function public.gym_has_seat(uuid) from public, anon, authenticated;
+
+-- O código da academia vale enquanto houver vaga, não por número de cadastros:
+-- quem sai libera a vaga. Convites comuns seguem com o limite de usos de antes.
+create or replace function public.enforce_invite() returns trigger
+language plpgsql security definer set search_path = public as $
+declare
+  v_code text := upper(trim(coalesce(new.raw_user_meta_data ->> 'invite_code', '')));
+  v_gym uuid;
+begin
+  select gym_id into v_gym from public.invites where code = v_code and not revoked;
+  if v_gym is not null then
+    if not public.gym_has_seat(v_gym) then raise exception 'gym_full'; end if;
+    update public.invites set uses = uses + 1 where code = v_code;
+    return new;
+  end if;
+  update public.invites set uses = uses + 1
+   where code = v_code and not revoked and uses < max_uses;
+  if not found then
+    raise exception 'invite_invalid';
+  end if;
+  return new;
+end $;
+
+create or replace function public.check_invite(p_code text) returns boolean
+language sql security definer stable set search_path = public as $
+  select exists (
+    select 1 from public.invites i
+     where i.code = upper(trim(p_code)) and not i.revoked
+       and case when i.gym_id is not null then public.gym_has_seat(i.gym_id) else i.uses < i.max_uses end
+  );
+$;
+
+-- ---------- cadastro com o código da academia ----------
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  v_code text := upper(trim(coalesce(new.raw_user_meta_data ->> 'invite_code', '')));
+  v_gym uuid;
+begin
+  insert into public.profiles (id, invite_code) values (new.id, v_code);
+  select gym_id into v_gym from public.invites where code = v_code;
+  if v_gym is not null then
+    insert into public.gym_members (gym_id, user_id, role) values (v_gym, new.id, 'student') on conflict do nothing;
+  end if;
+  return new;
+end $$;
+
+-- ---------- aluno ----------
+create or replace function public.my_gym_info() returns table (
+  id uuid, name text, brand_color text, logo_url text, role text, share_training boolean,
+  join_code text, plan text, seat_limit int
+) language sql security definer stable set search_path = public as $$
+  select g.id, g.name, g.brand_color, g.logo_url, m.role, m.share_training,
+         case when m.role in ('owner', 'coach') then g.join_code end,
+         case when m.role = 'owner' then g.plan end,
+         case when m.role = 'owner' then g.seat_limit end
+    from public.gym_members m join public.gyms g on g.id = m.gym_id
+   where m.user_id = auth.uid();
+$$;
+
+create or replace function public.join_gym(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_gym public.gyms;
+begin
+  if auth.uid() is null or not public.is_active() then raise exception 'not_authenticated'; end if;
+  select g.* into v_gym from public.gyms g
+    join public.invites i on i.gym_id = g.id and i.code = g.join_code
+   where g.join_code = upper(trim(p_code)) and not i.revoked;
+  if v_gym.id is null then raise exception 'gym_code_invalid'; end if;
+  if exists (select 1 from public.gym_members where user_id = auth.uid()) then raise exception 'already_in_gym'; end if;
+  if not public.gym_has_seat(v_gym.id) then raise exception 'gym_full'; end if;
+  insert into public.gym_members (gym_id, user_id, role) values (v_gym.id, auth.uid(), 'student');
+  return v_gym.id;
+end $$;
+
+create or replace function public.leave_gym() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.my_gym_role() = 'owner' then raise exception 'owner_cannot_leave'; end if;
+  delete from public.gym_members where user_id = auth.uid();
+end $$;
+
+create or replace function public.gym_set_sharing(p_share boolean) returns void
+language sql security definer set search_path = public as $$
+  update public.gym_members set share_training = p_share where user_id = auth.uid();
+$$;
+
+-- Check-in na academia. Com o código do QR da recepção, prova que a pessoa leu o QR de lá.
+-- Um check-in a cada 3 horas: repetir devolve o horário do anterior.
+create or replace function public.gym_checkin(p_code text default null) returns timestamptz
+language plpgsql security definer set search_path = public as $$
+declare v_gym uuid := public.my_gym(); v_last timestamptz;
+begin
+  if v_gym is null then raise exception 'not_in_gym'; end if;
+  if p_code is not null and not exists (select 1 from public.gyms where id = v_gym and join_code = upper(trim(p_code))) then
+    raise exception 'gym_code_invalid';
+  end if;
+  select max(checked_at) into v_last from public.gym_checkins where user_id = auth.uid() and checked_at > now() - interval '3 hours';
+  if v_last is not null then return v_last; end if;
+  insert into public.gym_checkins (gym_id, user_id) values (v_gym, auth.uid()) returning checked_at into v_last;
+  return v_last;
+end $$;
+
+-- ---------- dono ----------
+create or replace function public.gym_overview(p_days int default 30) returns json
+language plpgsql security definer stable set search_path = public as $$
+declare v_gym uuid := public.my_gym(); v_from timestamptz := now() - make_interval(days => greatest(1, least(p_days, 366)));
+begin
+  if coalesce(public.my_gym_role(), '') <> 'owner' then raise exception 'forbidden'; end if;
+  return (
+    with m as (select * from public.gym_members where gym_id = v_gym),
+    w as (select s.user_id, s.started_at from public.workout_sessions s join m on m.user_id = s.user_id
+           where s.status = 'finished' and s.deleted_at is null and s.started_at >= v_from),
+    c as (select checked_at, user_id from public.gym_checkins where gym_id = v_gym and checked_at >= v_from)
+    select json_build_object(
+      'members', (select count(*) from m),
+      'students', (select count(*) from m where role = 'student'),
+      'coaches', (select count(*) from m where role = 'coach'),
+      'new_members', (select count(*) from m where joined_at >= v_from),
+      'active', (select count(distinct u) from (select user_id u from w union select user_id from c) a),
+      'workouts', (select count(*) from w),
+      'checkins', (select count(*) from c),
+      'by_hour', (select json_agg(coalesce(n, 0) order by h) from generate_series(0, 23) h
+                   left join (select extract(hour from checked_at at time zone 'America/Sao_Paulo')::int hh, count(*) n from c group by 1) x on x.hh = h),
+      'by_weekday', (select json_agg(coalesce(n, 0) order by d) from generate_series(0, 6) d
+                   left join (select extract(dow from checked_at at time zone 'America/Sao_Paulo')::int dd, count(*) n from c group by 1) y on y.dd = d)
+    )
+  );
+end $$;
+
+create or replace function public.gym_members_list() returns table (
+  user_id uuid, name text, role text, joined_at timestamptz, last_workout_at timestamptz, last_checkin_at timestamptz
+) language plpgsql security definer stable set search_path = public as $$
+declare v_gym uuid := public.my_gym();
+begin
+  if coalesce(public.my_gym_role(), '') <> 'owner' then raise exception 'forbidden'; end if;
+  return query
+    select m.user_id, coalesce(p.display_name, 'Sem nome'), m.role, m.joined_at,
+           (select max(s.started_at) from public.workout_sessions s
+             where s.user_id = m.user_id and s.status = 'finished' and s.deleted_at is null),
+           (select max(k.checked_at) from public.gym_checkins k where k.user_id = m.user_id and k.gym_id = v_gym)
+      from public.gym_members m join public.profiles p on p.id = m.user_id
+     where m.gym_id = v_gym
+     order by m.joined_at desc;
+end $$;
+
+create or replace function public.gym_set_role(p_user uuid, p_role text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(public.my_gym_role(), '') <> 'owner' then raise exception 'forbidden'; end if;
+  if p_role not in ('student', 'coach') then raise exception 'role_invalid'; end if;
+  update public.gym_members set role = p_role
+   where gym_id = public.my_gym() and user_id = p_user and role <> 'owner';
+end $$;
+
+create or replace function public.gym_remove_member(p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(public.my_gym_role(), '') <> 'owner' then raise exception 'forbidden'; end if;
+  delete from public.gym_members where gym_id = public.my_gym() and user_id = p_user and role <> 'owner';
+end $$;
+
+create or replace function public.gym_update_brand(p_name text, p_color text, p_logo_url text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(public.my_gym_role(), '') <> 'owner' then raise exception 'forbidden'; end if;
+  update public.gyms set name = trim(p_name), brand_color = lower(p_color), logo_url = nullif(trim(coalesce(p_logo_url, '')), '')
+   where id = public.my_gym();
+end $$;
+
+-- Troca o código (ex.: vazou). O antigo deixa de valer para cadastro e para entrar.
+create or replace function public.gym_rotate_code() returns text
+language plpgsql security definer set search_path = public as $$
+declare v_gym public.gyms; v_code text := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+begin
+  if coalesce(public.my_gym_role(), '') <> 'owner' then raise exception 'forbidden'; end if;
+  select * into v_gym from public.gyms where id = public.my_gym();
+  update public.invites set revoked = true where gym_id = v_gym.id;
+  insert into public.invites (code, max_uses, gym_id) values (v_code, v_gym.seat_limit, v_gym.id);
+  update public.gyms set join_code = v_code where id = v_gym.id;
+  return v_code;
+end $$;
+
+-- ---------- professor ----------
+create or replace function public.coach_students() returns table (
+  user_id uuid, name text, last_workout_at timestamptz, workouts_30d bigint
+) language plpgsql security definer stable set search_path = public as $$
+begin
+  if coalesce(public.my_gym_role(), '') not in ('coach', 'owner') then raise exception 'forbidden'; end if;
+  return query
+    select m.user_id, coalesce(p.display_name, 'Sem nome'),
+           (select max(s.started_at) from public.workout_sessions s where s.user_id = m.user_id and s.status = 'finished' and s.deleted_at is null),
+           (select count(*) from public.workout_sessions s where s.user_id = m.user_id and s.status = 'finished'
+              and s.deleted_at is null and s.started_at >= now() - interval '30 days')
+      from public.gym_members m join public.profiles p on p.id = m.user_id
+     where m.gym_id = public.my_gym() and m.share_training and m.user_id <> auth.uid()
+     order by 3 desc nulls last;
+end $$;
+
+create or replace function public.coach_student_workouts(p_student uuid, p_limit int default 10) returns table (
+  started_at timestamptz, routine_name text, sets bigint, best_load numeric
+) language plpgsql security definer stable set search_path = public as $$
+begin
+  if coalesce(public.my_gym_role(), '') not in ('coach', 'owner') then raise exception 'forbidden'; end if;
+  if not exists (select 1 from public.gym_members where gym_id = public.my_gym() and user_id = p_student and share_training) then
+    raise exception 'not_shared';
+  end if;
+  return query
+    select s.started_at, s.routine_name,
+           (select count(*) from public.set_logs l where l.session_id = s.id and l.deleted_at is null),
+           (select max(l.load_kg) from public.set_logs l where l.session_id = s.id and l.deleted_at is null)
+      from public.workout_sessions s
+     where s.user_id = p_student and s.status = 'finished' and s.deleted_at is null
+     order by s.started_at desc limit greatest(1, least(p_limit, 50));
+end $$;
+
+-- Copia uma ficha do próprio professor para o aluno. O aluno recebe na próxima sincronização.
+create or replace function public.coach_send_routine(p_routine uuid, p_student uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_new uuid := gen_random_uuid(); v_src public.routines;
+begin
+  if coalesce(public.my_gym_role(), '') not in ('coach', 'owner') then raise exception 'forbidden'; end if;
+  if not exists (select 1 from public.gym_members where gym_id = public.my_gym() and user_id = p_student and share_training) then
+    raise exception 'not_shared';
+  end if;
+  select * into v_src from public.routines where id = p_routine and user_id = auth.uid() and deleted_at is null;
+  if v_src.id is null then raise exception 'routine_not_found'; end if;
+  insert into public.routines (id, user_id, name, day_of_week, origin, position, updated_at)
+    values (v_new, p_student, v_src.name, null, 'professor', 0, now());
+  insert into public.routine_exercises (id, user_id, routine_id, exercise_id, position, sets, reps_min, reps_max, rest_seconds, updated_at)
+    select gen_random_uuid(), p_student, v_new, e.exercise_id, e.position, e.sets, e.reps_min, e.reps_max, e.rest_seconds, now()
+      from public.routine_exercises e where e.routine_id = p_routine and e.deleted_at is null;
+  return v_new;
+end $$;
+
+-- ---------- administrador da plataforma ----------
+create or replace function public.admin_create_gym(p_name text, p_plan text, p_seats int, p_owner uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_gym uuid; v_code text := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  insert into public.gyms (name, plan, seat_limit, join_code) values (trim(p_name), p_plan, p_seats, v_code) returning id into v_gym;
+  insert into public.invites (code, max_uses, gym_id) values (v_code, p_seats, v_gym);
+  delete from public.gym_members where user_id = p_owner;
+  insert into public.gym_members (gym_id, user_id, role) values (v_gym, p_owner, 'owner');
+  return v_code;
+end $$;
+
+create or replace function public.admin_list_gyms() returns table (
+  id uuid, name text, plan text, seat_limit int, members bigint, join_code text, created_at timestamptz
+) language plpgsql security definer stable set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  return query select g.id, g.name, g.plan, g.seat_limit,
+                      (select count(*) from public.gym_members m where m.gym_id = g.id), g.join_code, g.created_at
+                 from public.gyms g order by g.created_at desc;
+end $$;
+
+create or replace function public.admin_update_gym_plan(p_gym uuid, p_plan text, p_seats int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  update public.gyms set plan = p_plan, seat_limit = p_seats where id = p_gym;
+  update public.invites set max_uses = greatest(uses, p_seats) where gym_id = p_gym and not revoked;
+end $$;
+
+revoke execute on function public.my_gym(), public.my_gym_role(), public.my_gym_info(), public.join_gym(text),
+  public.leave_gym(), public.gym_set_sharing(boolean), public.gym_checkin(text), public.gym_overview(int),
+  public.gym_members_list(), public.gym_set_role(uuid, text), public.gym_remove_member(uuid),
+  public.gym_update_brand(text, text, text), public.gym_rotate_code(), public.coach_students(),
+  public.coach_student_workouts(uuid, int), public.coach_send_routine(uuid, uuid),
+  public.admin_create_gym(text, text, int, uuid), public.admin_list_gyms(), public.admin_update_gym_plan(uuid, text, int)
+  from public, anon;
+grant execute on function public.my_gym(), public.my_gym_role(), public.my_gym_info(), public.join_gym(text),
+  public.leave_gym(), public.gym_set_sharing(boolean), public.gym_checkin(text), public.gym_overview(int),
+  public.gym_members_list(), public.gym_set_role(uuid, text), public.gym_remove_member(uuid),
+  public.gym_update_brand(text, text, text), public.gym_rotate_code(), public.coach_students(),
+  public.coach_student_workouts(uuid, int), public.coach_send_routine(uuid, uuid),
+  public.admin_create_gym(text, text, int, uuid), public.admin_list_gyms(), public.admin_update_gym_plan(uuid, text, int)
+  to authenticated;
+
+notify pgrst, 'reload schema';

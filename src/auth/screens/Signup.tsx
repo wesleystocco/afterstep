@@ -5,13 +5,15 @@ import { Field } from '../../ui/Field';
 import { GlassCard } from '../../ui/GlassCard';
 import { Screen } from '../../ui/Screen';
 import { authMessage, signUpWithInvite } from '../auth';
+import { clearPendingGymCode, pendingGymCode } from '../../gym/pending';
 import { AuthHero } from './AuthHero';
 
 export function Signup() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
+  const fromGym = pendingGymCode();
+  const [code, setCode] = useState(fromGym ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -21,13 +23,16 @@ export function Signup() {
     setError(null);
     const res = await signUpWithInvite(email.trim(), password, code.trim());
     setBusy(false);
-    if (res.ok) navigate('/', { replace: true });
+    if (res.ok) {
+      clearPendingGymCode();
+      navigate(fromGym && code.trim().toUpperCase() === fromGym ? '/academia' : '/', { replace: true });
+    }
     else setError(authMessage[res.reason]);
   }
 
   return (
     <Screen className="auth">
-      <AuthHero subtitle="O acesso é por convite durante o beta." />
+      <AuthHero subtitle={fromGym ? 'Sua academia usa o AFTERSTEP. O código dela já está preenchido.' : 'O acesso é por convite durante o beta.'} />
       <GlassCard className="glass--hero">
         <h1 className="screen__title">Criar conta</h1>
         <form onSubmit={submit}>

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { rememberGymCode } from '../gym/pending';
 import { getMeta } from '../db/local';
 import { adoptUser } from './auth';
 import { supabase } from '../lib/supabase';
@@ -68,8 +69,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function RequireAuth() {
   const { status } = useAuth();
+  const location = useLocation();
   if (status === 'loading') return <p className="form-note" style={{ padding: 24 }}>Carregando…</p>;
-  if (status === 'signedOut') return <Navigate to="/entrar" replace />;
+  if (status === 'signedOut') {
+    rememberGymCode(location.pathname);
+    return <Navigate to="/entrar" replace />;
+  }
   return <Outlet />;
 }
 

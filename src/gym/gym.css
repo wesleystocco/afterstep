@@ -1,5 +1,5 @@
 /* Academia: tudo usa a cor da marca (var(--lime)), que a academia troca. */
-.gym { display: grid; gap: 14px; }
+.gym { display: grid; gap: 14px; align-content: start; }
 
 .gym-hero { display: flex; align-items: center; gap: 16px; padding: 18px; }
 .gym-hero__name { margin: 0 0 4px; font-family: var(--font-poster); font-size: 30px; line-height: 1; letter-spacing: 0.01em; color: var(--chalk); }

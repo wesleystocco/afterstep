@@ -5,6 +5,7 @@ import { Field } from '../../ui/Field';
 import { GlassCard } from '../../ui/GlassCard';
 import { Screen } from '../../ui/Screen';
 import { authMessage, signIn } from '../auth';
+import { afterSignIn } from '../../gym/pending';
 import { AuthHero } from './AuthHero';
 
 export function Login() {
@@ -23,7 +24,7 @@ export function Login() {
     sessionStorage.removeItem('afterstep:disabled');
     const res = await signIn(email.trim(), password);
     setBusy(false);
-    if (res.ok) navigate('/', { replace: true });
+    if (res.ok) navigate(afterSignIn(), { replace: true });
     else setError(authMessage[res.reason]);
   }
 
