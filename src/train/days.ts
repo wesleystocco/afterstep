@@ -11,6 +11,9 @@ const SHORT: Record<string, string> = {
 export function shortRoutineName(name: string): string {
   const trimmed = name.trim();
   if (trimmed.length <= 5) return trimmed;
+  // "Treino B" virava "Trei B": a palavra genérica não diz nada, o que vem depois dela sim.
+  const rest = trimmed.replace(/^(treino|ficha)\s+((de|do|da)\s+)?/i, '');
+  if (rest && rest !== trimmed) return shortRoutineName(rest.charAt(0).toUpperCase() + rest.slice(1));
   const words = trimmed.split(/\s+/);
   const last = words[words.length - 1];
   const suffix = words.length > 1 && /^[A-Z0-9]$/i.test(last) ? last : '';

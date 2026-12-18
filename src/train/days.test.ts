@@ -8,7 +8,11 @@ describe('shortRoutineName', () => {
 
   it('keeps short names and cuts other long ones to their first word', () => {
     expect(shortRoutineName('Peito')).toBe('Peito');
-    expect(shortRoutineName('Treino de braço')).toBe('Trei');
+    expect(shortRoutineName('Treino de braço')).toBe('Braço');
     expect(shortRoutineName('Costas e bíceps 2')).toBe('Cost 2');
+  });
+
+  it('drops the generic word Treino or Ficha instead of cutting it to Trei', () => {
+    expect(['Treino B', 'Treino A', 'Ficha 2', 'Treino de pernas'].map(shortRoutineName)).toEqual(['B', 'A', '2', 'Pern']);
   });
 });
