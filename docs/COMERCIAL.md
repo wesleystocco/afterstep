@@ -8,11 +8,11 @@ Este documento separa o que **já funciona** do que **ainda não existe**. Só v
 
 | Quem | O que faz no app | Onde |
 |---|---|---|
-| Aluno | Entra pelo código ou QR da academia, treina com a ficha do dia (carga sugerida pela última sessão, pausa, volta de pausa), registra água, check-in de bem-estar, medidas e alimentação (base TACO com 143 alimentos, sem internet), vê evolução, recordes e conquistas. Faz check-in na recepção lendo o QR. Escolhe se compartilha os treinos com os professores e pode sair da academia quando quiser. | Perfil → Academia |
-| Professor | Vê só os alunos que ligaram o compartilhamento: treinos dos últimos 30 dias, últimas sessões (data, ficha, séries, maior carga). Envia uma ficha pronta para o aluno, que aparece no Treino marcada como "do professor". | Academia → Área do professor |
+| Aluno | Entra pelo código ou QR da academia, treina com a ficha do dia (carga sugerida pela última sessão, pausa, volta de pausa), registra água, check-in de bem-estar, medidas e alimentação (base TACO e ~110 comidas e bebidas do dia a dia, bebidas em ml, sem internet), vê evolução, recordes e conquistas. Faz check-in na recepção lendo o QR. Escolhe se compartilha os treinos com os professores e pode sair da academia quando quiser. | Perfil → Academia |
+| Professor | Vê só os alunos que ligaram o compartilhamento: treinos dos últimos 30 dias, últimas sessões (data, ficha, séries, maior carga). Envia uma ficha pronta para o aluno, que aparece no Treino marcada como "do professor", e um cardápio de exemplo (não é prescrição). Atende um aluno por vez no dia: outro professor vê "Fulano está atendendo hoje". | Academia → Área do professor |
 | Dono | Engajamento (quantos membros usaram o app no período), vagas do plano, treinos, check-ins, novos membros, horários e dias de pico, lista de quem sumiu há 14 dias ou mais, transformar aluno em professor, remover membro, trocar nome, cor e logo, QR da recepção para imprimir, trocar o código se vazar. | Academia → Painel da academia |
 
-O administrador da plataforma (você) cria cada academia no Admin → Academias, escolhe o plano e a conta do dono.
+O administrador da plataforma (você) cria cada academia no Admin → Academias e escolhe o plano. Sai um convite de dono de 1 uso: a pessoa se cadastra com ele e vira dona só daquela academia. O dono cria os convites de professor e de aluno; o professor, só os de aluno.
 
 Se o dono também dá aula, ele usa uma segunda conta como professor: a conta de dono nunca abre os treinos dos alunos.
 
@@ -22,7 +22,7 @@ Cargas, medidas, peso, alimentação, check-in de bem-estar e qualquer dado de s
 
 ## Marca própria
 
-Nome, cor e logo mudam sem gerar outro app: o aluno vê a cor da academia em todos os botões, gráficos e destaques assim que o app sincroniza. Cores escuras demais são recusadas porque ficariam ilegíveis no fundo escuro. Logo por endereço https; sem logo, o app usa a inicial do nome.
+Nome, paleta e logo mudam sem gerar outro app: o aluno vê a cor da academia em todos os botões, gráficos e destaques assim que o app sincroniza. São 8 paletas prontas, todas legíveis no fundo escuro. A logo é enviada pelo próprio painel e reduzida no aparelho; sem logo, o app usa a inicial do nome.
 
 ## Planos
 
