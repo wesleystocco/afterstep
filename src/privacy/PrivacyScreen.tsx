@@ -18,7 +18,7 @@ import './privacy.css';
 
 type Category = 'health' | 'body' | 'nutrition';
 const PURPOSES: Array<{ key: OptionalKey; title: string; text: string; icon: IconName; deletes?: Category; unavailable?: boolean }> = [
-  { key: 'health', title: 'Dados de saúde', text: 'Check-ins de sono, energia e dor', icon: 'heart', deletes: 'health' },
+  { key: 'health', title: 'Dados de saúde', text: 'Check-ins de sono, energia e dor; se você fuma ou bebe', icon: 'heart', deletes: 'health' },
   { key: 'body', title: 'Medidas corporais', text: 'Peso, medidas e avaliações', icon: 'ruler', deletes: 'body' },
   { key: 'nutrition', title: 'Nutrição', text: 'Refeições, metas e água', icon: 'droplet', deletes: 'nutrition' },
   { key: 'photos', title: 'Fotos de progresso', text: 'Indisponível nesta versão', icon: 'camera', unavailable: true },

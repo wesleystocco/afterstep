@@ -16,6 +16,10 @@ export type ProfilePatch = {
   session_minutes?: number | null;
   train_place?: Profile['train_place'];
   preferences?: Profile['preferences'];
+  sex?: Profile['sex'];
+  birth_year?: number | null;
+  fitness?: Profile['fitness'];
+  habits?: Profile['habits'];
   consent?: Profile['consent'];
   last_sync_at?: string;
   last_seen_at?: string;
@@ -155,6 +159,10 @@ async function syncProfile(remote: Remote): Promise<boolean> {
       session_minutes: server.session_minutes ?? current?.session_minutes ?? null,
       train_place: server.train_place ?? current?.train_place ?? null,
       preferences: server.preferences ?? current?.preferences ?? null,
+      sex: server.sex ?? current?.sex ?? null,
+      birth_year: server.birth_year ?? current?.birth_year ?? null,
+      fitness: server.fitness ?? current?.fitness ?? null,
+      habits: server.habits ?? current?.habits ?? null,
       consent: server.consent ?? null,
       dirty: 0,
       updated_at: current?.updated_at ?? nowIso(),
@@ -184,6 +192,11 @@ function planPatch(p: Profile): ProfilePatch {
   const body = isEnabled(p, 'body');
   if (p.height_cm !== undefined && (body || p.height_cm === null)) out.height_cm = p.height_cm;
   if (p.body_type !== undefined && (body || p.body_type === null)) out.body_type = p.body_type;
+  if (p.sex !== undefined) out.sex = p.sex ?? null;
+  if (p.birth_year !== undefined) out.birth_year = p.birth_year ?? null;
+  if (p.fitness !== undefined) out.fitness = p.fitness ?? null;
+  // Fumo e álcool são dado de saúde: só com Dados de saúde; apagar (null) sempre viaja.
+  if (p.habits !== undefined && (isEnabled(p, 'health') || p.habits === null)) out.habits = p.habits;
   return out;
 }
 

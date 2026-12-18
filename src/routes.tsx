@@ -44,6 +44,7 @@ const load = {
   Consent: () => import('./profile/Consent'),
   LegalPage: () => import('./profile/LegalPage'),
   Onboarding: () => import('./profile/Onboarding'),
+  AboutYou: () => import('./profile/AboutYou'),
   Ficha: () => import('./train/Ficha'),
   FichaEdit: () => import('./train/FichaEdit'),
   PlanBuilder: () => import('./coach/PlanBuilder'),
@@ -72,6 +73,7 @@ const RewindScreen = lazy(() => load.RewindScreen().then((m) => ({ default: m.Re
 const Consent = lazy(() => load.Consent().then((m) => ({ default: m.Consent })));
 const LegalPage = lazy(() => load.LegalPage().then((m) => ({ default: m.LegalPage })));
 const Onboarding = lazy(() => load.Onboarding().then((m) => ({ default: m.Onboarding })));
+const AboutYou = lazy(() => load.AboutYou().then((m) => ({ default: m.AboutYou })));
 const Ficha = lazy(() => load.Ficha().then((m) => ({ default: m.Ficha })));
 const FichaEdit = lazy(() => load.FichaEdit().then((m) => ({ default: m.FichaEdit })));
 const PlanBuilder = lazy(() => load.PlanBuilder().then((m) => ({ default: m.PlanBuilder })));
@@ -120,6 +122,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/consentimento', element: page(<Consent />) },
           { path: '/bem-vindo', element: page(<Onboarding />) },
+          { path: '/sobre-voce', element: page(<AboutYou />) },
           { path: '/sessao/:id', element: page(<SessionScreen />) },
           { path: '/sessao/:id/encerrar', element: page(<Finish />) },
           { path: '/sessao/:id/resumo', element: page(<SummaryScreen />) },

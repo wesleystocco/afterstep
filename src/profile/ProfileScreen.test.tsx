@@ -110,3 +110,18 @@ it('Perfil leads to "Como o app funciona"', async () => {
   const link = await screen.findByRole('link', { name: /Como o app funciona/ });
   expect(link.getAttribute('href')).toBe('/ajuda');
 });
+
+describe('Sobre você no Perfil', () => {
+  it('shows sex, age, fitness and focus, and hides habits without Dados de saúde', async () => {
+    const { saveProfile } = await import('./profile');
+    await saveProfile({ sex: 'feminino', birth_year: new Date().getFullYear() - 30, fitness: 'baixo', preferences: { focus: 'inferiores' }, habits: { smoker: true } });
+    render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+    const card = (await screen.findByRole('heading', { name: 'Sobre você' })).closest('.about-card') as HTMLElement;
+    expect(card.textContent).toContain('Mulher');
+    expect(card.textContent).toContain('30 anos');
+    expect(card.textContent).toContain('Começando');
+    expect(card.textContent).toContain('Inferiores');
+    expect(card.textContent).not.toContain('Fuma');
+    expect(screen.getByRole('link', { name: 'Editar sobre você' })).toBeTruthy();
+  });
+});

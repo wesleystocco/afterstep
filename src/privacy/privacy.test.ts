@@ -124,3 +124,10 @@ describe('deleting Medidas', () => {
     expect(p).toMatchObject({ height_cm: null, body_type: null, session_minutes: 45 });
   });
 });
+
+it('deleting health data also clears smoking and alcohol answers', async () => {
+  await setOptional('health', true);
+  await saveProfile({ habits: { smoker: true, alcohol: 'frequente' } });
+  await deleteCategory('health');
+  expect((await getProfile())?.habits).toBeNull();
+});

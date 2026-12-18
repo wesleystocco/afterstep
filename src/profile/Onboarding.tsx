@@ -27,7 +27,7 @@ export function Onboarding() {
     setError(null);
     const res = await completeOnboarding(goal, undefined, withPrefs ? prefs : null);
     setBusy(false);
-    if (res === 'ok') navigate('/treino/montar', { replace: true });
+    if (res === 'ok') navigate('/sobre-voce', { replace: true, state: { from: '/treino/montar', mode: 'new' } });
     else setError('Sem internet: conecte-se uma vez para baixar a biblioteca de exercícios.');
   }
 

@@ -467,3 +467,35 @@ describe('plan and quick body fields on the profile', () => {
     expect(await db.profile.get('u1')).toMatchObject({ height_cm: 182, body_type: 'atletico', session_minutes: 60, train_place: 'academia' });
   });
 });
+
+describe('about-you fields on the profile', () => {
+  const lastPatch = () => remote.profilePatches.find((p) => 'display_name' in p)!;
+
+  it('sends sex, birth year and fitness once set, and brings them back from the server', async () => {
+    const { saveProfile, defaultConsent } = await import('../profile/profile');
+    await saveProfile({ consent: defaultConsent(), sex: 'feminino', birth_year: 1995, fitness: 'medio' });
+    await syncOnce(remote);
+    expect(lastPatch()).toMatchObject({ sex: 'feminino', birth_year: 1995, fitness: 'medio' });
+    await db.profile.clear();
+    remote.profile = { id: 'u1', sex: 'masculino', birth_year: 1988, fitness: 'alto', habits: { smoker: false } };
+    await syncOnce(remote);
+    const p = (await db.profile.toArray())[0];
+    expect(p).toMatchObject({ sex: 'masculino', birth_year: 1988, fitness: 'alto', habits: { smoker: false } });
+  });
+
+  it('sends habits only with Dados de saúde on, and clearing them always travels', async () => {
+    const { saveProfile, defaultConsent, setOptional } = await import('../profile/profile');
+    await saveProfile({ consent: defaultConsent(), habits: { smoker: true, alcohol: 'frequente' } });
+    await syncOnce(remote);
+    expect(lastPatch()).not.toHaveProperty('habits');
+    remote.profilePatches = [];
+    await setOptional('health', true);
+    await syncOnce(remote);
+    expect(lastPatch()).toMatchObject({ habits: { smoker: true, alcohol: 'frequente' } });
+    remote.profilePatches = [];
+    await setOptional('health', false);
+    await saveProfile({ habits: null });
+    await syncOnce(remote);
+    expect(lastPatch()).toMatchObject({ habits: null });
+  });
+});

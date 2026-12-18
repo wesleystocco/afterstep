@@ -16,6 +16,7 @@ import { getProfile, saveProfile } from './profile';
 import { GOAL_OPTIONS } from './goals';
 import { PreferencesForm } from './PreferencesForm';
 import { PhotoEditor } from './PhotoEditor';
+import { AboutCard } from './AboutCard';
 import { CoachProfileCard } from './CoachProfileCard';
 import { db, getMeta, setMeta } from '../db/local';
 import { REST_SOUND_KEY } from '../fx/beep';
@@ -102,6 +103,8 @@ export function ProfileScreen() {
         <PreferencesForm goal={profile?.goal ?? null} value={profile?.preferences ?? {}} onChange={(preferences) => update({ preferences })} />
         {saved && <p className="form-note" role="status">Salvo</p>}
       </GlassCard>
+
+      <AboutCard profile={profile} />
 
       {gym?.role === 'coach' && <CoachProfileCard />}
 

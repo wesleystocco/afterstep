@@ -22,7 +22,11 @@ describe('nextOnboardingStep', () => {
     expect(nextOnboardingStep(undefined)).toBe('consent');
     expect(nextOnboardingStep({ ...base, goal: null, consent: null })).toBe('consent');
     expect(nextOnboardingStep({ ...base, goal: null, consent: defaultConsent() })).toBe('goal');
-    expect(nextOnboardingStep({ ...base, goal: 'forca', consent: defaultConsent() })).toBe('done');
+    expect(nextOnboardingStep({ ...base, goal: 'forca', consent: defaultConsent() })).toBe('about');
+    const about = { sex: 'feminino' as const, birth_year: 1995, fitness: 'medio' as const };
+    expect(nextOnboardingStep({ ...base, goal: 'forca', consent: defaultConsent(), ...about })).toBe('done');
+    // Quem já tinha conta antes destas perguntas também passa por elas, sem perder nada.
+    expect(nextOnboardingStep({ ...base, goal: 'forca', consent: defaultConsent(), ...about, fitness: null })).toBe('about');
   });
 });
 

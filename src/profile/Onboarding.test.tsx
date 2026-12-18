@@ -37,7 +37,7 @@ describe('Onboarding', () => {
     fireEvent.click(screen.getByRole('switch', { name: /Prefiro evitar impacto/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/treino/montar'));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/sobre-voce'));
     expect(await getProfile()).toMatchObject({
       goal: 'emagrecimento',
       preferences: { secondary_goal: 'hipertrofia', likes: ['bicicleta', 'natacao'], avoid_impact: true },
@@ -48,7 +48,7 @@ describe('Onboarding', () => {
     fireEvent.click(screen.getByRole('radio', { name: /^Força/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Pular' }));
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/treino/montar'));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/sobre-voce'));
     expect((await getProfile())?.goal).toBe('forca');
   });
 });

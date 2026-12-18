@@ -39,6 +39,9 @@ export async function deleteCategory(cat: 'health' | 'nutrition' | 'body'): Prom
     await saveRow('check_ins', { ...r, sleep: null, energy: null, soreness: null, mood: null });
     await softDelete('check_ins', r.id);
   }
+  // Fumo e álcool (Sobre você) também são dado de saúde.
+  const p = await getProfile();
+  if (p?.habits != null) await saveProfile({ habits: null });
   return rows.length;
 }
 

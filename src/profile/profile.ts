@@ -20,7 +20,7 @@ export async function getProfile(): Promise<Profile | undefined> {
 }
 
 export async function saveProfile(
-  patch: Partial<Pick<Profile, 'display_name' | 'goal' | 'days_per_week' | 'consent' | 'water_goal_ml' | 'kcal_goal' | 'protein_goal_g' | 'carbs_goal_g' | 'fat_goal_g' | 'height_cm' | 'body_type' | 'session_minutes' | 'train_place' | 'preferences'>>,
+  patch: Partial<Pick<Profile, 'display_name' | 'goal' | 'days_per_week' | 'consent' | 'water_goal_ml' | 'kcal_goal' | 'protein_goal_g' | 'carbs_goal_g' | 'fat_goal_g' | 'height_cm' | 'body_type' | 'session_minutes' | 'train_place' | 'preferences' | 'sex' | 'birth_year' | 'fitness' | 'habits'>>,
 ): Promise<Profile> {
   const userId = await getMeta<string>('user_id');
   if (!userId) throw new Error('Nenhum usuário conectado');
@@ -33,10 +33,19 @@ export async function saveProfile(
   return saved;
 }
 
-export function nextOnboardingStep(p: Profile | undefined): 'consent' | 'goal' | 'done' {
+export function nextOnboardingStep(p: Profile | undefined): 'consent' | 'goal' | 'about' | 'done' {
   if (!p?.consent) return 'consent';
   if (!p.goal) return 'goal';
+  if (!aboutDone(p)) return 'about';
   return 'done';
+}
+
+/** Sexo, ano de nascimento e condicionamento respondidos. Altura, peso e hábitos são opcionais. */
+export const aboutDone = (p: Profile | undefined): boolean => !!p?.sex && !!p.birth_year && !!p.fitness;
+
+/** Idade aproximada pelo ano de nascimento (sem dia e mês, de propósito). */
+export function ageFrom(birthYear: number | null | undefined, today = new Date()): number | null {
+  return birthYear ? today.getFullYear() - birthYear : null;
 }
 
 export type OptionalKey = 'health' | 'body' | 'nutrition' | 'photos' | 'learning' | 'stats';

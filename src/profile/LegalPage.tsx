@@ -14,6 +14,9 @@ export function LegalPage({ kind }: { kind: 'termos' | 'privacidade' }) {
         <>
           <p>Guardamos seus dados no seu aparelho e em um banco de dados na nuvem, ligados à sua conta. O administrador do teste
             vê apenas e-mail, datas e contagens. Check-in, medidas e nutrição ficam desligados até você permitir.</p>
+          <p>Em "Sobre você" guardamos sexo, ano de nascimento, condicionamento e foco do treino para ajustar treino e
+            fórmulas. Altura e peso só com a permissão Medidas; se você fuma ou bebe, só com a permissão Dados de saúde, e
+            sempre com a opção "Prefiro não dizer". Academia, professor e administrador não veem nada disso.</p>
           <p>Se você entrar numa academia pelo app: o professor só vê seus treinos (data, ficha, séries e maior carga) se você
             ligar "Compartilhar meus treinos com professores", e pode desligar quando quiser. O dono da academia vê nome, foto,
             datas e contagens; ele nunca vê carga, medidas, nutrição nem check-in.</p>

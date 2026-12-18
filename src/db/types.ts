@@ -11,10 +11,22 @@ export interface Preferences {
   secondary_goal?: Goal | null;
   likes?: Activity[];
   avoid_impact?: boolean;
+  focus?: TrainFocus;
 }
 /** Como a pessoa descreve o próprio físico no corpo rápido. */
 export type BodyType = 'gordura' | 'normal' | 'definido' | 'atletico';
 export type TrainPlace = 'academia' | 'casa';
+export type Sex = 'feminino' | 'masculino';
+/** Condicionamento físico pelas três perguntas de "Sobre você" (só o nível é guardado). */
+export type Fitness = 'baixo' | 'medio' | 'alto';
+/** Onde o treino põe mais volume. Começa pelo sexo e a pessoa troca quando quiser. */
+export type TrainFocus = 'inferiores' | 'superiores' | 'equilibrado';
+export type Alcohol = 'nao' | 'as_vezes' | 'frequente';
+/** Hábitos (dado de saúde): só com a permissão Dados de saúde. null em cada campo = prefiro não dizer. */
+export interface Habits {
+  smoker?: boolean | null;
+  alcohol?: Alcohol | null;
+}
 
 export interface SyncRow {
   id: string;
@@ -169,6 +181,11 @@ export interface Profile {
   train_place?: TrainPlace | null;
   /** Objetivo secundário e preferências (cadastro e Perfil). */
   preferences?: Preferences | null;
+  /** Sobre você: perguntado a todos, também a quem tinha conta antes. */
+  sex?: Sex | null;
+  birth_year?: number | null;
+  fitness?: Fitness | null;
+  habits?: Habits | null;
   consent: Consent | null;
   dirty: 0 | 1;
   updated_at: string;

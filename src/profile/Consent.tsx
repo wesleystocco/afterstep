@@ -11,7 +11,7 @@ import './profile.css';
 type Optional = keyof ConsentValue['optional'];
 
 const OPTIONS: Array<{ key: Optional; title: string; text: string }> = [
-  { key: 'health', title: 'Dados de saúde', text: 'Check-ins de sono, energia e dor' },
+  { key: 'health', title: 'Dados de saúde', text: 'Check-ins de sono, energia e dor; se você fuma ou bebe' },
   { key: 'body', title: 'Medidas corporais', text: 'Peso, medidas e avaliações' },
   { key: 'nutrition', title: 'Nutrição', text: 'Alimentos, metas e água' },
   { key: 'photos', title: 'Fotos de progresso', text: 'Só para você, em área privada' },
