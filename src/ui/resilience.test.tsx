@@ -43,3 +43,15 @@ describe('OfflineBanner', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
+
+describe('ErrorBoundary after a new version', () => {
+  it('says a new version came out when a screen could not be downloaded', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    function Stale(): never { throw new TypeError('Failed to fetch dynamically imported module: /assets/Ficha-abc.js'); }
+    render(<ErrorBoundary><Stale /></ErrorBoundary>);
+    expect(screen.getByText('Saiu uma versão nova do app')).toBeTruthy();
+    expect(screen.getByText('Recarregue para continuar. Seus dados continuam salvos neste aparelho.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Recarregar' })).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+});
