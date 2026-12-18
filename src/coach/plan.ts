@@ -93,7 +93,15 @@ const SPLITS: Record<number, { label: string; sessions: Array<[string, Kind]> }>
 export const WEEKDAYS: Record<number, number[]> = { 2: [2, 5], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
 
 const HOME_EQUIPMENT = new Set(['Peso do corpo', 'Halteres', 'Halter']);
-const ISOLATION = new Set(['crucifixo', 'crossover', 'elevacao-lateral', 'elevacao-frontal', 'face-pull', 'cadeira-extensora', 'mesa-flexora', 'cadeira-abdutora']);
+const ISOLATION = new Set([
+  'crucifixo', 'crossover', 'elevacao-lateral', 'elevacao-frontal', 'face-pull', 'cadeira-extensora', 'mesa-flexora', 'cadeira-abdutora',
+  // 0014
+  'voador', 'crossover-baixo', 'pullover', 'pulldown-braco-reto', 'elevacao-lateral-cabo', 'elevacao-lateral-maquina', 'crucifixo-inverso',
+  'voador-inverso', 'cadeira-adutora', 'cadeira-flexora', 'flexora-em-pe', 'coice-cabo', 'gluteo-maquina', 'coice-quatro-apoios',
+  'abducao-cabo', 'abducao-deitada',
+]);
+/** Exercícios por tempo: não cabem numa faixa de repetições. */
+const ISOMETRIC = new Set(['prancha', 'prancha-lateral', 'agachamento-parede']);
 const SMALL_GROUPS = new Set(['Bíceps', 'Tríceps', 'Panturrilha', 'Core']);
 /** Ordem de preferência dentro de cada músculo: básicos primeiro, prancha por último (repetições não cabem nela). */
 const PREFERRED = [
@@ -154,6 +162,9 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
   const restExtra = senior ? PEOPLE.restFrom60 : over40 ? PEOPLE.restFrom40 : 0;
 
   const seenKind = new Map<Kind, number>();
+  // Com foco, a semana tem vários dias do mesmo lado: cada músculo gira pela semana inteira, para o dia de glúteos
+  // não repetir o Inferior A. Sem foco, a rotação continua por tipo de sessão, como sempre foi.
+  const weekUse = new Map<string, number>();
   const routines: TemplateRoutine[] = split.sessions.map(([name, kind], s) => {
     const variant = seenKind.get(kind) ?? 0;
     seenKind.set(kind, variant + 1);
@@ -163,7 +174,16 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
       if (picks.length >= count) break;
       const options = (byMuscle.get(muscle) ?? []).filter((e) => !used.has(e.slug));
       if (options.length === 0) continue;
-      const pick = options[variant % options.length];
+      let pick = options[variant % options.length];
+      if (focus) {
+        const n = weekUse.get(muscle) ?? 0;
+        weekUse.set(muscle, n + 1);
+        const pool = options.filter((e) => !ISOMETRIC.has(e.slug));
+        const list = pool.length > 0 ? pool : options;
+        const rotated = [...list.slice(n % list.length), ...list.slice(0, n % list.length)];
+        // A ficha abre com um exercício grande; isolados ficam para depois.
+        pick = (picks.length === 0 ? rotated.find((e) => !ISOLATION.has(e.slug)) : undefined) ?? rotated[0];
+      }
       used.add(pick.slug);
       picks.push(pick);
     }
@@ -194,8 +214,8 @@ export function buildPlan(input: PlanInput, library: Exercise[]): PlanResult {
     ...(focus ? [focus === 'inferiores' ? 'Foco em inferiores: mais pernas e glúteos na semana.' : 'Foco em superiores: mais peito, costas e braços na semana.'] : []),
     PLACE_TEXT[input.place],
     lean
-      ? `${goalTitle(input.goal)}: ${min} a ${max} repetições, descanso 15 s mais curto e abdominal no fim.`
-      : `${goalTitle(input.goal)}: ${min} a ${max} repetições por série.`,
+      ? `${goalTitle(input.goal)}: ${repsMin} a ${repsMax} repetições, descanso 15 s mais curto e abdominal no fim.`
+      : `${goalTitle(input.goal)}: ${repsMin} a ${repsMax} repetições por série.`,
   ];
   if (heavyFirst) reasons.push('Força como segundo objetivo: o primeiro exercício de cada ficha fica pesado, 5 a 8 repetições.');
   if (physique && input.bodyType === 'gordura') reasons.push('Físico com gordura acumulada: duas repetições a mais, descanso 15 s mais curto e abdominal no fim.');
