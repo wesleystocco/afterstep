@@ -41,6 +41,16 @@ describe('suggestionFor', () => {
     expect(perf).toBeNull();
     expect(suggestion).toEqual({ load: 25, reps: 8, reason: 'start', bodyKg: 67 });
   });
+  it('starts a woman lighter on the first time, by the same rule as the plan', async () => {
+    await db.exercises.put({ ...exercise, slug: 'supino-reto' });
+    item = (await getRoutineWithExercises(routineId))!.items[0];
+    await saveMeasurement({ weightKg: 67, source: 'Manual' });
+    await setOptional('body', true);
+    const { saveProfile } = await import('../profile/profile');
+    await saveProfile({ sex: 'feminino' });
+    const { suggestion } = await suggestionFor(item, []);
+    expect(suggestion?.load).toBeLessThan(25);
+  });
   it('leaves body weight out while the body data permission is off', async () => {
     await db.exercises.put({ ...exercise, slug: 'supino-reto' });
     item = (await getRoutineWithExercises(routineId))!.items[0];

@@ -1,11 +1,11 @@
 import { latestMeasurement } from '../body/body';
 import { db } from '../db/local';
-import { bodyEnabled, getProfile } from '../profile/profile';
+import { ageFrom, bodyEnabled, getProfile } from '../profile/profile';
 import type { Exercise } from '../db/types';
 import { exerciseHistory, recentPerformances } from '../session/session';
 import type { RoutineItem } from '../train/routines';
 import { applyReadiness, suggestNext, type PerfSet, type Suggestion } from './rules';
-import { startingLoad } from './startLoad';
+import { loadFactor, startingLoad } from './startLoad';
 import { needsEasier, variationOf, type Direction } from './variations';
 
 type SuggestItem = Pick<RoutineItem, 'exercise_id' | 'sets' | 'reps_min' | 'reps_max'> & {
@@ -30,7 +30,9 @@ async function firstLoad(slug: string | null, equipment: string | null | undefin
   if (!bodyEnabled(profile)) return null;
   const body = await latestMeasurement();
   if (!body) return null;
-  const load = startingLoad(slug, equipment, body.weight_kg, profile?.body_type);
+  const muscle = (await bySlug(slug))?.muscle_group ?? '';
+  const factor = loadFactor({ muscle, sex: profile?.sex, age: ageFrom(profile?.birth_year), fitness: profile?.fitness });
+  const load = startingLoad(slug, equipment, body.weight_kg, profile?.body_type, factor);
   return load === null ? null : { load, reps, reason: 'start', bodyKg: body.weight_kg };
 }
 

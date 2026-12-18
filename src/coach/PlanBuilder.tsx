@@ -5,7 +5,7 @@ import { latestMeasurement } from '../body/body';
 import { db } from '../db/local';
 import type { BodyType, Exercise, Goal, Preferences, TrainPlace } from '../db/types';
 import { GOAL_OPTIONS } from '../profile/goals';
-import { bodyEnabled, getProfile, saveProfile } from '../profile/profile';
+import { ageFrom, bodyEnabled, getProfile, saveProfile } from '../profile/profile';
 import { DAY_SHORT } from '../train/days';
 import { estimateMinutes } from '../train/routines';
 import { Button } from '../ui/Button';
@@ -14,7 +14,7 @@ import { Icon, type IconName } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { NeuralNet } from './NeuralNet';
 import { applyPlan, buildPlan, type PlanInput, type PlanResult } from './plan';
-import { ACTIVITY_LABEL, cardioPlan, type CardioPlan } from './cardio';
+import { ACTIVITY_LABEL, cardioPlan, easyStartFor, type CardioPlan, type EasyStart } from './cardio';
 import { SafetyNote } from './SafetyNote';
 import './plan.css';
 
@@ -65,6 +65,7 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
   const [prefs, setPrefs] = useState<Preferences | null>(null);
   const [cardio, setCardio] = useState<CardioPlan | null>(null);
   const [saving, setSaving] = useState(false);
+  const [easy, setEasy] = useState<EasyStart | undefined>();
 
   useEffect(() => {
     void (async () => {
@@ -83,7 +84,12 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
         bodyType: body ? p?.body_type ?? null : null,
         heightCm: body ? p?.height_cm ?? null : null,
         weightKg: weight,
+        sex: p?.sex ?? null,
+        age: ageFrom(p?.birth_year),
+        fitness: p?.fitness ?? null,
+        focus: p?.preferences?.focus ?? null,
       }));
+      setEasy(easyStartFor(p));
       setReady(true);
     })();
   }, []);
@@ -94,7 +100,7 @@ export function PlanBuilder({ animationMs = 3200 }: { animationMs?: number }) {
   function build() {
     const r = buildPlan({ ...input, secondary: prefs?.secondary_goal ?? null }, library);
     setResult(r);
-    setCardio(cardioPlan({ goal: input.goal, days: input.days, preferences: prefs }));
+    setCardio(cardioPlan({ goal: input.goal, days: input.days, preferences: prefs, easyStart: easy }));
     const ms = reducedMotion() ? 0 : animationMs;
     if (ms <= 0) { setStep('result'); return; }
     setStep('build');

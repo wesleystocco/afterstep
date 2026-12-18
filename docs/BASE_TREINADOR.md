@@ -84,3 +84,14 @@ Cada exercício deveria ter: padrão de movimento, músculos primários e secund
 ## Próximo passo sugerido pelo texto
 
 Um manual de decisão com regras no formato **SE → ENTÃO → POR QUÊ → PROGRESSÃO → REGRESSÃO → ALERTA**.
+
+## Por pessoa: sexo, idade, condicionamento e hábitos (18/12/2026)
+
+Respostas de "Sobre você". Sem resposta, o plano fica como era. Os números ficam em `src/coach/plan.ts` (`PEOPLE`), `startLoad.ts` (`loadFactor`) e `cardio.ts` (`EASY_FACTOR`).
+
+- **Foco do treino**: Inferiores ou Superiores trocam a divisão da semana (mais sessões de pernas e glúteos, ou de peito, costas e braços). Começa em Inferiores para mulher e Superiores para homem; a pessoa troca quando quiser. Equilibrado = divisão de sempre.
+- **Mulher**: duas repetições a mais (fora do objetivo Força) e 15 s a menos de descanso; em média, mulheres recuperam mais rápido entre séries. Carga inicial ×0,6 em peito, costas, ombros e braços e ×0,85 em pernas e glúteos, porque a força relativa de membros superiores é bem menor em média. O resto das regras vale igual.
+- **Idade**: menos de 18, nada de séries pesadas (10 a 15 repetições; 8 a 12 no objetivo Força) e carga ×0,7. De 40 a 59, +15 s de descanso nos exercícios grandes; a partir de 50, carga ×0,9. A partir de 60: até 3 séries, 10 repetições ou mais, +30 s de descanso nos grandes, máquinas e cabos primeiro e carga ×0,75.
+- **Condicionamento** (o que a pessoa faz hoje, não a idade): Começando = um exercício a menos, no máximo 3 séries, carga ×0,9. Bom = uma série a mais nos dois primeiros exercícios.
+- **Aeróbico começa em 70% da meta** e sobe aos poucos quando: está começando, tem 60 anos ou mais, fuma, ou bebe com frequência (3 vezes ou mais por semana). Fumo e álcool só entram com a permissão Dados de saúde.
+- Valores conservadores, ainda sem revisão de um profissional; nenhuma promessa de resultado.
