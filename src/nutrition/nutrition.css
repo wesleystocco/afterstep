@@ -129,3 +129,15 @@
   .app-shell .insights__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-shell .nutrition__water { grid-column: auto; }
 }
+
+/* Repetir de ontem: discreto, abaixo do título da refeição vazia. */
+.meal__repeat {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+  background: rgba(255, 156, 85, 0.08); border: 1px dashed rgba(255, 156, 85, 0.4);
+  color: var(--chalk); font: inherit; font-weight: 600; font-size: 14px; text-align: left; cursor: pointer;
+}
+.meal__repeat svg { color: var(--orange); flex: none; }
+.meal__repeat .form-note { margin-left: auto; font-weight: 400; }
+.meal__repeat:hover { background: rgba(255, 156, 85, 0.14); }
+.meal__repeat:focus-visible { outline: none; box-shadow: var(--focus-ring); }

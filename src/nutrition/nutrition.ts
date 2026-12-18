@@ -107,6 +107,16 @@ export async function updateGrams(entry: MealEntry, grams: number): Promise<Meal
   });
 }
 
+/** "Repetir de ontem": copia os registros (valores já copiados, porção e ml) para outra refeição e dia. */
+export async function copyEntries(from: MealEntry[], meal: Meal, day: string): Promise<void> {
+  for (const e of from) {
+    await saveRow('meal_entries', {
+      id: newId(), day, meal, name: e.name, grams: e.grams,
+      kcal: e.kcal, protein_g: e.protein_g, carbs_g: e.carbs_g, fat_g: e.fat_g, food_id: e.food_id, ...unitField(e.unit),
+    });
+  }
+}
+
 export const removeEntry = (id: string): Promise<void> => softDelete('meal_entries', id);
 
 export async function listDay(day: string): Promise<MealEntry[]> {

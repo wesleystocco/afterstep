@@ -197,3 +197,26 @@ describe('bebidas em ml e Seu dia', () => {
     expect(screen.getByRole('link', { name: /Cardápio de exemplo/ }).getAttribute('href')).toBe('/nutricao/cardapio');
   });
 });
+
+describe('Nutrição: repetir a refeição de ontem', () => {
+  it('copies yesterday\'s lunch into today with one tap, keeping ml and values', async () => {
+    await setOptional('nutrition', true);
+    const { shiftDay } = await import('./nutrition');
+    const yesterday = shiftDay(today, -1);
+    await addFood(rice, 150, 'almoco', yesterday);
+    await addFood({ id: '', name: 'Suco de laranja', kcal: 45, protein_g: 0.7, carbs_g: 10, fat_g: 0.1, unit: 'ml' }, 300, 'almoco', yesterday);
+    renderAt('/nutricao');
+    const lunch = await screen.findByRole('region', { name: 'Almoço' });
+    const repeat = await within(lunch).findByRole('button', { name: /Repetir de ontem/ });
+    expect(repeat.textContent).toContain('2 itens');
+    // Café da manhã não tinha nada ontem: sem botão.
+    expect(within(screen.getByRole('region', { name: 'Café da manhã' })).queryByRole('button', { name: /Repetir de ontem/ })).toBeNull();
+    fireEvent.click(repeat);
+    await waitFor(async () => {
+      const rows = (await db.meal_entries.where('day').equals(today).toArray()).filter((r) => r.meal === 'almoco');
+      expect(rows.map((r) => [r.name, r.grams, r.unit ?? 'g']).sort()).toEqual([['Arroz branco, cozido', 150, 'g'], ['Suco de laranja', 300, 'ml']]);
+    });
+    // Com algo registrado hoje, o botão some.
+    await waitFor(() => expect(within(lunch).queryByRole('button', { name: /Repetir de ontem/ })).toBeNull());
+  });
+});

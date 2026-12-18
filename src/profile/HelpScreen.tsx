@@ -58,7 +58,7 @@ export function HelpScreen() {
       <Topic icon="food" title="Nutrição">
         <p>
           As metas de calorias e proteína são suas: o botão Sugerir só faz uma estimativa. Comida é em gramas e bebida em ml, com
-          porções prontas (lata, long neck, fatia).
+          porções prontas (lata, long neck, fatia). Comeu igual ontem? A refeição vazia mostra "Repetir de ontem".
         </p>
         <p>
           O <Link to="/nutricao/cardapio">Cardápio de exemplo</Link> é montado no aparelho a partir da sua meta e do seu orçamento.

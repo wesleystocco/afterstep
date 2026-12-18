@@ -18,7 +18,7 @@ import { Sheet } from '../ui/Sheet';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, localDay, sumMl } from '../water/water';
 import {
-  byMeal, foodTotals, getGoals, listDay, MEALS, removeEntry, setGoals, shiftDay, suggestGoals, updateGrams, weekDays,
+  byMeal, copyEntries, foodTotals, getGoals, listDay, MEALS, removeEntry, setGoals, shiftDay, suggestGoals, updateGrams, weekDays,
 } from './nutrition';
 import { dayTitle, fmtG, fmtKcal, parseGrams, WEEKDAY_SHORT } from './format';
 import { dayInsights, type Insight } from './insights';
@@ -80,6 +80,7 @@ export function NutritionScreen() {
   const [day, setDay] = useState(today);
   const profile = useLiveQuery(async () => (await getProfile()) ?? null, []);
   const entries = useLiveQuery(() => listDay(day), [day]);
+  const previous = useLiveQuery(() => listDay(shiftDay(day, -1)), [day]);
   const week = weekDays(day);
   const filled = useLiveQuery(
     async () => new Set((await db.meal_entries.where('day').anyOf(week).toArray()).filter((e) => e.deleted_at === null).map((e) => e.day)),
@@ -134,6 +135,7 @@ export function NutritionScreen() {
 
   const goals = getGoals(profile);
   const groups = byMeal(entries);
+  const yesterday = byMeal(previous ?? []);
   const left = goals.kcal !== null ? Math.round(goals.kcal - totals.kcal) : null;
   const waterGoal = profile?.water_goal_ml ?? 2500;
   const insights = dayInsights({
@@ -267,6 +269,7 @@ export function NutritionScreen() {
 
         {MEALS.map((meal, mi) => {
           const items = groups[meal.key];
+          const prev = yesterday[meal.key];
           const t = foodTotals(items);
           return (
             <section key={meal.key} className="glass meal" aria-label={meal.label} style={{ animationDelay: `${120 + mi * 50}ms` }}>
@@ -282,6 +285,13 @@ export function NutritionScreen() {
                   <Icon name="plus" size={20} weight="bold" />
                 </button>
               </header>
+              {items.length === 0 && prev.length > 0 && (
+                <button type="button" className="meal__repeat" onClick={() => copyEntries(prev, meal.key, day)}>
+                  <Icon name="sync" size={16} />
+                  Repetir de ontem
+                  <span className="form-note">{prev.length} {prev.length === 1 ? 'item' : 'itens'} · {fmtKcal(foodTotals(prev).kcal)} kcal</span>
+                </button>
+              )}
               {items.length > 0 && (
                 <ul className="meal__list">
                   {items.map((e) => (
