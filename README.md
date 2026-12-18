@@ -122,6 +122,12 @@ Rodam contra o Supabase real e criam contas descartáveis (gastam usos do convit
 - **Convites:** Perfil → Painel de administrador → Convites → quantidade de usos → Criar convite. *Revogar* corta o acesso.
 - **Academias:** Painel de administrador → Academias → criar com o plano. Sai um convite de dono de 1 uso; o dono cria os convites de professor e de aluno.
 - O painel nunca mostra treinos, medidas nem nutrição. Excluir uma conta pede o e-mail digitado e apaga tudo dela.
+- **Senha esquecida** (ainda não há "Esqueci a senha" no app): no SQL Editor do Supabase, defina uma senha provisória e passe para a pessoa por um canal privado:
+
+  ```sql
+  update auth.users set encrypted_password = extensions.crypt('SENHA-PROVISORIA', extensions.gen_salt('bf'))
+   where email = 'EMAIL-DA-PESSOA';
+  ```
 
 ## Instalar no celular
 
