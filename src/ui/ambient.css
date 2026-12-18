@@ -9,17 +9,15 @@
 :root[data-accent='violet'] { --amb-a: rgba(155, 123, 255, 0.26); --amb-b: rgba(var(--lime-rgb), 0.1); --amb-c: rgba(155, 123, 255, 0.1); }
 
 .ambient { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; background: var(--void); }
-.ambient__blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
-.ambient__blob--a { width: 70vmax; height: 55vmax; right: -22vmax; top: -26vmax; background: radial-gradient(closest-side, var(--amb-a), transparent);
-  animation: drift-a 22s ease-in-out infinite alternate; }
-.ambient__blob--b { width: 60vmax; height: 50vmax; left: -26vmax; top: 18vh; background: radial-gradient(closest-side, var(--amb-b), transparent);
-  animation: drift-b 28s ease-in-out infinite alternate; }
-.ambient__blob--c { width: 55vmax; height: 45vmax; right: -10vmax; bottom: -30vmax; background: radial-gradient(closest-side, var(--amb-c), transparent);
-  animation: drift-c 34s ease-in-out infinite alternate; }
-.ambient__spot { position: absolute; inset: 0; background: radial-gradient(420px circle at var(--px, -999px) var(--py, -999px), color-mix(in srgb, var(--amb-a) 70%, transparent), transparent 70%); }
-.ambient__grain { position: absolute; inset: 0; opacity: 0.05; mix-blend-mode: overlay;
+/* Manchas paradas: se elas andassem, cada card de vidro refaria o desfoque a cada quadro (o app ficava lento). */
+.ambient__blob { position: absolute; border-radius: 50%; filter: blur(70px); }
+.ambient__blob--a { width: 70vmax; height: 55vmax; right: -22vmax; top: -26vmax; background: radial-gradient(closest-side, var(--amb-a), transparent); }
+.ambient__blob--b { width: 60vmax; height: 50vmax; left: -26vmax; top: 18vh; background: radial-gradient(closest-side, var(--amb-b), transparent); }
+.ambient__blob--c { width: 55vmax; height: 45vmax; right: -10vmax; bottom: -30vmax; background: radial-gradient(closest-side, var(--amb-c), transparent); }
+/* A luz que segue o mouse anda por transform: não redesenha a tela inteira a cada movimento. */
+.ambient__spot { position: absolute; left: -420px; top: -420px; width: 840px; height: 840px; border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--amb-a) 70%, transparent), transparent 70%);
+  transform: translate3d(var(--px, -9999px), var(--py, -9999px), 0); }
+.ambient__grain { position: absolute; inset: 0; opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-@keyframes drift-a { to { transform: translate(-8vmax, 6vmax) scale(1.12); } }
-@keyframes drift-b { to { transform: translate(10vmax, -6vmax) scale(0.92); } }
-@keyframes drift-c { to { transform: translate(-6vmax, -10vmax) scale(1.1); } }

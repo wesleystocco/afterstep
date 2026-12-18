@@ -31,11 +31,10 @@
 .floating-nav__add:active { transform: scale(0.92); }
 /* anel de luz girando em volta do + */
 .floating-nav__add-ring { position: absolute; inset: 0; border-radius: 50%; padding: 4px;
-  background: conic-gradient(from var(--spin, 0deg), var(--lime), #e8ffb8, var(--lime), rgba(var(--lime-rgb), 0.35), var(--lime));
+  background: conic-gradient(var(--lime), #e8ffb8, var(--lime), rgba(var(--lime-rgb), 0.35), var(--lime));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   animation: spin-ring 4s linear infinite; }
-@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes spin-ring { to { --spin: 360deg; } }
+@keyframes spin-ring { to { transform: rotate(360deg); } }
 .floating-nav__add-label { display: none; }
 
 /* Computador: barra lateral de vidro com marca, botão Adicionar e rótulos */
