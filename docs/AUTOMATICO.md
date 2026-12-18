@@ -63,7 +63,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 - **Rodar o SQL 0012** (`supabase/TUDO.sql` de novo; ele só cria o que falta) e depois `npm run test:rls`. Até lá, bebidas em ml ficam só no aparelho (aparecem como aguardando) e o cardápio do professor não chega ao aluno. Registros em gramas sincronizam normalmente.
 
 - Feito em 18/12: `supabase/TUDO.sql` (0001 a 0011) rodado no Supabase, 94 itens ok; `npm run test:rls` 30/30.
-- Feito em 18/12, com o OK do dono: `etapa-4-progressao` juntada na `main`. Daqui em diante, juntar na `main` de novo só com o OK do dono.
+- Feito em 18/12, com o OK do dono: `etapa-4-progressao` juntada na `main` duas vezes (09h e, com o bloco de nutrição, à tarde). Daqui em diante, juntar na `main` de novo só com o OK do dono.
 - Criar a primeira academia em Admin → Academias (depois do SQL). Antes de vender: contrato com a academia como controladora e a plataforma como operadora dos dados, revisado por advogado.
 - Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
@@ -181,3 +181,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 18/12/2026 08h: SQL 0001 a 0011 rodado pelo dono (94 itens ok). `test:rls` achou um teste velho (chamava a função antiga de criar academia); corrigido e com testes novos dos papéis da 0011: 30/30 no Supabase. Item 1 feito: `etapa-2-nutricao` e `etapa-3-treino-automatico` juntadas na `main` (avanço direto, sem conflito), 369 testes, tipos e build ok, push.
 - 18/12/2026 09h: com o OK do dono, `etapa-4-progressao` juntada na `main` (avanço direto). Na `main`: 668 testes, tipos e build ok, sem segredos no build; GitHub Pages publicado e servindo o mesmo build (`index-BZTMa0rD.js`).
 - 18/12/2026 (manhã): bloco de nutrição pedido pelo dono: bebidas em ml, ~110 comidas e bebidas do dia a dia, "Seu dia" com avisos pelo objetivo, cardápio de exemplo com orçamento, professor envia cardápio (SQL 0012, conferido no PGlite: 100 itens ok e fluxo inteiro ok). Tela de entrar refeita. Hierarquia conferida em 375 e 1440 px (Home, Nutrição, Cardápio, Treino, Perfil, Entrar, Cadastro). 709 testes passam; tipos e build ok.
+- 18/12/2026 (tarde): com o OK do dono, `etapa-4-progressao` juntada na `main` (avanço direto, f60d3fe). Na `main`: 709 testes, tipos e build ok, sem segredos no build; GitHub Pages publicado e servindo o mesmo build (`index-xmgKz0v8.js`). O SQL 0012 ainda depende do dono.
