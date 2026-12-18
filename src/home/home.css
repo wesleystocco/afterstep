@@ -134,9 +134,10 @@
 .app-shell .home__hero { min-height: 236px; padding: 22px 20px 20px; align-content: end; }
 .home__hero-map { position: absolute; right: -6px; top: 10px; bottom: 10px; width: 46%; max-width: 190px; display: grid; place-items: center end; pointer-events: none; }
 .muscles { height: 100%; max-height: 230px; width: auto; overflow: visible; }
-.muscles__body { fill: rgba(243, 244, 245, 0.06); stroke: rgba(243, 244, 245, 0.16); stroke-width: 0.8; }
-.muscles__off ellipse { fill: rgba(243, 244, 245, 0.07); }
-.muscles__on ellipse { fill: var(--lime); filter: drop-shadow(0 0 5px rgba(var(--lime-rgb), 0.85)); }
+.muscles__body { fill: #f3f4f5; opacity: 0.13; }
+.muscles__line { stroke: rgba(10, 10, 12, 0.55); stroke-width: 0.8; fill: none; }
+.muscles__off path { fill: rgba(243, 244, 245, 0.06); }
+.muscles__on path { fill: var(--lime); filter: drop-shadow(0 0 5px rgba(var(--lime-rgb), 0.85)); }
 .muscles__on { animation: mm-on 560ms var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
 @keyframes mm-on { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
 .muscles__aura { opacity: 0.9; }
@@ -176,14 +177,14 @@
   mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, #000 55%);
   animation: hero-photo 1.2s var(--ease-out) both; }
 @keyframes hero-photo { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
-.home__hero:has(.home__hero-photo) .home__hero-map { top: 14px; right: 14px; bottom: auto; width: 62px; height: 104px; max-width: none; padding: 6px 4px;
+.home__hero:has(.home__hero-photo) .home__hero-map { top: 14px; right: 14px; bottom: auto; width: 104px; height: 104px; max-width: none; padding: 6px 4px;
   border-radius: 18px; background: rgba(12, 14, 16, 0.55); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); place-items: center; z-index: 1; }
 .home__hero:has(.home__hero-photo) .muscles { max-height: 92px; }
 .home__hero:has(.home__hero-photo) .home__hero-body > :not(.btn) { max-width: 78%; }
 .home__hero:has(.home__hero-photo) .home__poster { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
 @media (prefers-reduced-motion: reduce) { .home__hero-photo { animation: none; } }
 @media (min-width: 900px) {
-  .home__hero:has(.home__hero-photo) .home__hero-map { width: 76px; height: 128px; right: 18px; top: 18px; }
+  .home__hero:has(.home__hero-photo) .home__hero-map { width: 128px; height: 128px; right: 18px; top: 18px; }
   .home__hero:has(.home__hero-photo) .muscles { max-height: 114px; }
 }
 
