@@ -345,13 +345,40 @@ d('RLS e funcoes do banco', () => {
     }
     expect((await A.client.rpc('gym_update_brand', { p_name: 'X', p_color: '#ffffff', p_logo_url: null })).error?.message).toMatch(/forbidden/);
     expect((await A.client.rpc('coach_student_workouts', { p_student: B.id })).error?.message).toMatch(/forbidden/);
-    expect((await A.client.rpc('admin_create_gym', { p_name: 'X', p_plan: 'pro', p_seats: 10, p_owner: A.id })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('admin_create_gym', { p_name: 'X', p_plan: 'pro', p_seats: 10 })).error?.message).toMatch(/forbidden/);
     expect((await A.client.rpc('join_gym', { p_code: 'NAOEXISTE' })).error?.message).toMatch(/gym_code_invalid/);
     expect((await A.client.rpc('gym_checkin')).error?.message).toMatch(/not_in_gym/);
     // a contagem de vagas é interna: ninguém chama direto para sondar academias
     expect((await A.client.rpc('gym_has_seat', { p_gym: randomUUID() })).error).not.toBeNull();
     expect((await A.client.from('gyms').select('id')).data).toEqual([]);
     expect((await A.client.from('gym_members').insert({ gym_id: randomUUID(), user_id: A.id, role: 'owner' })).error).not.toBeNull();
+  });
+
+  it('papéis (0011): quem está fora da academia não convida, não atende e não muda a marca', async () => {
+    for (const fn of ['gym_invites_list']) {
+      expect((await A.client.rpc(fn)).error?.message, fn).toMatch(/forbidden/);
+    }
+    for (const role of ['student', 'coach', 'owner']) {
+      expect((await A.client.rpc('gym_create_invite', { p_role: role, p_uses: 5 })).error?.message, role).toMatch(/forbidden/);
+    }
+    expect((await A.client.rpc('gym_revoke_invite', { p_code: 'NAOEXISTE' })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('gym_set_brand', { p_name: 'X', p_palette: 'oceano', p_logo: null })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('coach_claim_student', { p_student: B.id })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('admin_owner_invite', { p_gym: randomUUID() })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('admin_update_gym_plan', { p_gym: randomUUID(), p_plan: 'pro', p_seats: 10 })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('my_coach_today')).data ?? []).toEqual([]);
+    expect((await A.client.rpc('gym_coaches')).data ?? []).toEqual([]);
+    // o vínculo professor-aluno do dia só muda pelas funções: ninguém grava direto
+    expect((await A.client.from('coach_assignments').select('student_id')).data).toEqual([]);
+    expect((await A.client.from('coach_assignments').insert({ gym_id: randomUUID(), student_id: B.id, coach_id: A.id })).error).not.toBeNull();
+    expect((await A.client.from('invites').insert({ code: 'HACK' + Date.now(), max_uses: 99 })).error).not.toBeNull();
+  });
+
+  it('foto e apresentação (0011): cada um só muda o próprio cartão', async () => {
+    expect((await A.client.rpc('profile_set_card', { p_avatar: null, p_bio: 'Oi', p_cref: null })).error).toBeNull();
+    await B.client.from('profiles').update({ bio: 'invadido' }).eq('id', A.id);
+    const mine = await A.client.from('profiles').select('bio').eq('id', A.id).single();
+    expect(mine.data?.bio).toBe('Oi');
   });
 
   it('delete_my_account remove a conta', async () => {
