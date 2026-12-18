@@ -37,9 +37,16 @@ export function InstallHint() {
   }
 
   return (
-    <GlassCard className="install-hint">
+    <GlassCard className="install-hint" role="region" aria-label={ios ? 'Instalar no iPhone' : 'Instalar o app'}>
       {ios ? (
-        <p>Para instalar: toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.</p>
+        <div className="install-hint__ios">
+          <strong>Use como app, sem abrir o navegador</strong>
+          <ol>
+            <li>Abra este site no <strong>Safari</strong>.</li>
+            <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>
+            <li>Escolha <strong>Adicionar à Tela de Início</strong> e depois <strong>Adicionar</strong>.</li>
+          </ol>
+        </div>
       ) : (
         <Button onClick={async () => { await prompt?.prompt(); await dismiss(); }}>Instalar app</Button>
       )}
