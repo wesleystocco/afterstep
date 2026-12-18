@@ -11,6 +11,7 @@ Documentos que completam este:
 
 | Arquivo | Para quê |
 |---|---|
+| `docs/VISAO_GERAL.md` | O projeto em uma página, para o dono: onde está, o que faz e o que só ele decide |
 | `docs/AUTOMATICO.md` | Roteiro do que foi feito, decisões tomadas sozinho para o dono revisar e o que depende do dono |
 | `docs/BASE_TREINADOR.md` | Base de conhecimento que guia as regras do treino |
 | `docs/COMERCIAL.md` | O que a versão para academias entrega hoje, planos e preços |
