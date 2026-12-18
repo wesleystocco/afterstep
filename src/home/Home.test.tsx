@@ -304,6 +304,7 @@ describe('HOME order', () => {
     renderHome();
     const coach = await screen.findByText('COACH SUGERE');
     expect(screen.getByRole('link', { name: 'como funciona' }).getAttribute('href')).toBe('/ajuda?abrir=carga');
+    expect(screen.getByText('A sessão já abre com essa carga.')).toBeTruthy();
     const order = [screen.getByRole('heading', { name: 'Treino B' }), screen.getByRole('link', { name: /Fazer agora/ }), coach, screen.getByText('Semana')];
     for (let k = 1; k < order.length; k++) {
       expect(order[k - 1].compareDocumentPosition(order[k]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

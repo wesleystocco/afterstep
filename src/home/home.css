@@ -217,3 +217,4 @@
 /* "como funciona" no cartão do Coach: mesmo selo de antes, agora leva à ajuda. */
 .home__coach-how { text-decoration: none; color: inherit; }
 .home__coach-how:hover { text-decoration: underline; }
+.home__coach-note { margin-top: -4px; font-size: 12px; opacity: 0.85; }

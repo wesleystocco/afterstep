@@ -183,6 +183,7 @@ export function Home() {
             ? <>{String(coach.suggestion.load).replace('.', ',')} <small>kg</small> × {coach.suggestion.reps}</>
             : <>{coach.suggestion.reps} <small>repetições</small></>}</h2>
           <p className="form-note">{coach.text}</p>
+          <p className="form-note home__coach-note">A sessão já abre com essa carga.</p>
           <div className="home__row">
             <Button disabled={accepted} onClick={async () => {
               await setMeta(`accepted:${coach.exerciseId}`, { load: coach.suggestion.load, reps: coach.suggestion.reps });
