@@ -14,19 +14,25 @@ import { DAY_LONG, DAY_SHORT, shortRoutineName, WEEK_ORDER } from './days';
 import { estimateMinutes, listRoutines, totalSets } from './routines';
 import { PlanCta } from '../coach/PlanCta';
 import { CardioToday } from '../coach/CardioToday';
+import { photoKey, photoUrl } from '../home/photos';
+import { getProfile } from '../profile/profile';
 import './train.css';
 
-interface Summary { routine: Routine; exercises: number; sets: number; minutes: number; gear: Gear }
+interface Summary { routine: Routine; exercises: number; sets: number; minutes: number; gear: Gear; photo: string }
 
 async function load(): Promise<Summary[]> {
   const out: Summary[] = [];
+  const place = (await getProfile())?.train_place;
   for (const routine of await listRoutines()) {
     const items = await db.routine_exercises.where('routine_id').equals(routine.id).filter((r) => r.deleted_at === null).toArray();
     const inputs = items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }));
     // O desenho da ficha é o equipamento com mais séries nela.
     const ex = await db.exercises.bulkGet(items.map((i) => i.exercise_id));
     const perSet = items.flatMap((i, k) => Array<string | null>(i.sets).fill(ex[k]?.equipment ?? null));
-    out.push({ routine, exercises: items.length, sets: totalSets(inputs), minutes: estimateMinutes(inputs), gear: dominantGear(perSet) });
+    // A foto segue a mesma regra do treino de hoje na HOME: casa, nome da ficha, músculo mais treinado.
+    const muscles = ex.map((e) => e?.muscle_group).filter((m): m is string => !!m);
+    const photo = photoUrl(photoKey({ name: routine.name, place, muscles }));
+    out.push({ routine, exercises: items.length, sets: totalSets(inputs), minutes: estimateMinutes(inputs), gear: dominantGear(perSet), photo });
   }
   return out;
 }
@@ -58,7 +64,8 @@ export function Train() {
       )}
 
       {todays ? (
-        <GlassCard className="today-card glass--hero">
+        <GlassCard className="today-card today-card--photo glass--hero">
+          <img className="today-card__photo" src={todays.photo} alt="" decoding="async" />
           <div className="today-card__art"><GearArt gear={todays.gear} /></div>
           <div className="today-card__top">
             <span className="eyebrow">HOJE · {DAY_LONG[today].toUpperCase()}</span>
@@ -103,6 +110,7 @@ export function Train() {
           <Link key={s.routine.id} to={`/treino/ficha/${s.routine.id}`} className="plain-link">
             <GlassCard className="row-card ficha-row">
               <span className="ficha-row__art" aria-hidden="true">
+                <img className="ficha-row__photo" src={s.photo} alt="" loading="lazy" decoding="async" />
                 <GearArt gear={s.gear} />
                 <span className="ficha-row__day">{s.routine.day_of_week === null ? '—' : DAY_SHORT[s.routine.day_of_week]}</span>
               </span>

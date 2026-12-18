@@ -77,9 +77,26 @@ describe('Treino: arte do equipamento', () => {
     const pernas = screen.getByRole('link', { name: /Pernas/ });
     expect(pernas.querySelector('[data-gear]')?.getAttribute('data-gear')).toBe('machine');
   });
+  it('puts the photo that matches each routine behind today\'s card and on each row', async () => {
+    const today = new Date().getDay();
+    await saveRow('routines', { id: 'r1', name: 'Upper A', day_of_week: (today + 4) % 7, origin: 'manual', position: 2 });
+    await saveRow('routines', { id: 'rP', name: 'Pernas', day_of_week: today, origin: 'manual', position: 0 });
+    await saveRow('routines', { id: 'rC', name: 'Puxar (costas)', day_of_week: (today + 2) % 7, origin: 'manual', position: 1 });
+    const { container } = at('/treino');
+    await screen.findAllByText('Pernas');
+    await waitFor(() => expect(container.querySelector('.today-card img.today-card__photo')?.getAttribute('src')).toMatch(/pernas/));
+    expect(screen.getByRole('link', { name: /Puxar/ }).querySelector('img')?.getAttribute('src')).toMatch(/puxar/);
+  });
 });
 
 describe('Ficha', () => {
+  it('opens with the routine photo behind the summary', async () => {
+    await saveRow('routines', { id: 'rP', name: 'Pernas', day_of_week: null, origin: 'manual', position: 5 });
+    const { container } = at('/treino/ficha/rP');
+    await screen.findByRole('heading', { name: 'Pernas' });
+    expect(container.querySelector('img.ficha__photo')?.getAttribute('src')).toMatch(/pernas/);
+  });
+
   it('numbers the exercises with sets and rep range, and starts the workout', async () => {
     at('/treino/ficha/r1');
     const list = await screen.findByRole('list', { name: 'Exercícios da ficha' });

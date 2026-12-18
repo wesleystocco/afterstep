@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { photoKey, photoUrl } from '../home/photos';
+import { getProfile } from '../profile/profile';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { activeCheckIn, readinessFlags } from '../checkin/checkin';
@@ -27,6 +29,7 @@ export function Ficha() {
   const [confirming, setConfirming] = useState(false);
   const [swapping, setSwapping] = useState<string | null>(null);
   const active = useLiveQuery(async () => (await getActiveSession()) ?? null, []);
+  const place = useLiveQuery(async () => (await getProfile())?.train_place ?? null, []);
   const { hints, offers, history } = useLiveQuery(async () => {
     const coach: Coach = { hints: {}, offers: {}, history: {} };
     const flags = readinessFlags(await activeCheckIn());
@@ -46,6 +49,7 @@ export function Ficha() {
   }
   const { routine, items } = data;
   const inputs = items.map((i) => ({ sets: i.sets, restSeconds: i.rest_seconds }));
+  const photo = photoUrl(photoKey({ name: routine.name, place, muscles: items.map((i) => i.exercise.muscle_group).filter((m): m is string => !!m) }));
 
   return (
     <Screen className="ficha">
@@ -54,11 +58,14 @@ export function Ficha() {
         <h1 className="screen__title">{routine.name}</h1>
         <Link to={`/treino/ficha/${routine.id}/editar`} className="icon-btn" aria-label="Editar ficha"><Icon name="edit" size={18} /></Link>
       </header>
-      <ul className="big-nums ficha__nums" aria-label="Resumo da ficha">
-        <li><strong>{items.length}</strong><span>exercícios</span></li>
-        <li><strong>{totalSets(inputs)}</strong><span>séries</span></li>
-        <li><strong>~{estimateMinutes(inputs)}</strong><span>minutos</span></li>
-      </ul>
+      <div className="ficha__banner">
+        <img className="ficha__photo" src={photo} alt="" decoding="async" />
+        <ul className="big-nums ficha__nums" aria-label="Resumo da ficha">
+          <li><strong>{items.length}</strong><span>exercícios</span></li>
+          <li><strong>{totalSets(inputs)}</strong><span>séries</span></li>
+          <li><strong>~{estimateMinutes(inputs)}</strong><span>minutos</span></li>
+        </ul>
+      </div>
       {routine.origin === 'regras' && (
         <GlassCard className="note-card">
           Montada por regras. As cargas são sugestões e você ajusta na hora. O Coach só passa a personalizar depois de 8 sessões.
