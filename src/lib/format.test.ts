@@ -65,3 +65,17 @@ describe('plural', () => {
     expect(plural(3, 'série', 'séries')).toBe('3 séries');
   });
 });
+
+import { formatInt, formatNumber } from './format';
+
+describe('formatNumber / formatInt', () => {
+  it('writes Brazilian numbers with a fixed number of decimals', () => {
+    expect(formatNumber(2759)).toBe('2.759');
+    expect(formatNumber(24.66, 1)).toBe('24,7');
+    expect(formatNumber(80, 1)).toBe('80,0');
+  });
+  it('rounds to a whole number with thousands separator', () => {
+    expect(formatInt(12345.6)).toBe('12.346');
+    expect(formatInt(0)).toBe('0');
+  });
+});

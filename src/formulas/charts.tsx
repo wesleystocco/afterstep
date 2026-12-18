@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react';
 import type { Sex } from '../db/types';
-import { formatLiters } from '../lib/format';
+import { formatLiters, formatNumber } from '../lib/format';
 import {
   BMI_BANDS, FAT_BANDS, gaugeAngle, glasses, GLASS_ML, loadsFor, scalePct, type MacroPart, type Range,
 } from './visuals';
 
 /** Desenhos da tela Fórmulas. Cada um é uma figura com o valor dito por extenso para leitor de tela. */
 
-const num = (n: number, digits = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const num = formatNumber;
 const kcal = (n: number) => `${num(n)} kcal`;
 const decimals = (n: number) => (n % 1 ? 1 : 0);
 const vars = (v: Record<string, string | number>) => v as CSSProperties;

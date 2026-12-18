@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Sex } from '../db/types';
-import { formatLiters } from '../lib/format';
+import { formatLiters, formatNumber } from '../lib/format';
 import { ageFrom } from '../profile/profile';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
@@ -8,7 +8,7 @@ import { BmiGauge } from './charts';
 import { activityFromDays, bmi, bmiBand, proteinRange, restingKcal, totalKcal, waterMl } from './formulas';
 import './formulas.css';
 
-const num = (n: number, digits = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const num = formatNumber;
 
 export interface NumbersPanelProps {
   kg: number;

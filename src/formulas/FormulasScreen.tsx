@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { latestMeasurement, parseDecimal } from '../body/body';
 import type { Sex } from '../db/types';
+import { formatNumber } from '../lib/format';
 import { setGoals, suggestGoals } from '../nutrition/nutrition';
 import { ageFrom, getProfile, isEnabled } from '../profile/profile';
 import { Button } from '../ui/Button';
@@ -16,7 +17,7 @@ import {
 } from './formulas';
 import './formulas.css';
 
-const num = (n: number, digits = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const num = formatNumber;
 const digits = (v: string) => v.replace(/[^\d]/g, '');
 const decimal = (v: string) => v.replace(/[^\d,.]/g, '');
 
@@ -109,6 +110,9 @@ export function FormulasScreen() {
   const oneRm = Number(load) && Number(reps) ? oneRepMax(parseDecimal(load, 1, 500) ?? 0, Number(reps)) : null;
   const goalKg = parseDecimal(target, 25, 350);
   const weeks = kg !== null && goalKg !== null ? weeksToGoal({ kg, targetKg: goalKg, kcalPerDay: goalKg < kg ? DEFICIT : SURPLUS }) : null;
+  const bmiValue = body ? bmi(kg, cm) : null;
+  const band = bmiValue !== null ? bmiBand(bmiValue, years) : null;
+  const heart = years !== null ? heartRate(years) : null;
   const missing = [!sex && 'sexo', years === null && 'idade', cm === null && 'altura', kg === null && 'peso'].filter(Boolean) as string[];
 
   return (
@@ -145,17 +149,13 @@ export function FormulasScreen() {
 
       <div className="formulas__grid">
         <Section title="IMC" tone="lime" note="Estimativa: o IMC não separa músculo de gordura, então quem treina pesado pode aparecer acima do adequado. Conta: peso ÷ altura². Faixas de adulto da OMS.">
-          {body ? (() => {
-            const v = bmi(kg, cm);
-            const band = bmiBand(v, years);
-            return (
-              <>
-                <BmiGauge value={v} band={band?.label ?? null} />
-                {!band && years !== null && <p className="form-note">Abaixo de 18 anos o IMC é lido em tabelas por idade; procure um médico para isso.</p>}
-                <p className="form-note formula__center">Peso adequado para a sua altura: <b>{num(18.5 * (cm / 100) ** 2, 1)} a {num(24.9 * (cm / 100) ** 2, 1)} kg</b></p>
-              </>
-            );
-          })() : <p className="form-note">Precisa de altura e peso.</p>}
+          {bmiValue !== null && cm !== null ? (
+            <>
+              <BmiGauge value={bmiValue} band={band?.label ?? null} />
+              {!band && years !== null && <p className="form-note">Abaixo de 18 anos o IMC é lido em tabelas por idade; procure um médico para isso.</p>}
+              <p className="form-note formula__center">Peso adequado para a sua altura: <b>{num(18.5 * (cm / 100) ** 2, 1)} a {num(24.9 * (cm / 100) ** 2, 1)} kg</b></p>
+            </>
+          ) : <p className="form-note">Precisa de altura e peso.</p>}
         </Section>
 
         <Section title="Gasto de energia" tone="violet" note="Estimativa pela fórmula de Mifflin-St Jeor (repouso) vezes o fator de atividade. O gasto real varia de pessoa para pessoa; acompanhe o peso por algumas semanas e ajuste.">
@@ -216,15 +216,12 @@ export function FormulasScreen() {
         </Section>
 
         <Section title="Frequência cardíaca" tone="coral" note="Estimativa pela fórmula de Tanaka (208 − 0,7 × idade); zonas do ACSM: moderado 64 a 76% e intenso 77 a 95% da máxima. Remédios para pressão mudam esses números.">
-          {years !== null ? (() => {
-            const h = heartRate(years);
-            return (
-              <>
-                <Big value={`${h.max} bpm`} label="frequência máxima" />
-                <HeartZones max={h.max} moderate={h.moderate} vigorous={h.vigorous} />
-              </>
-            );
-          })() : <p className="form-note">Precisa da idade.</p>}
+          {heart ? (
+            <>
+              <Big value={`${heart.max} bpm`} label="frequência máxima" />
+              <HeartZones max={heart.max} moderate={heart.moderate} vigorous={heart.vigorous} />
+            </>
+          ) : <p className="form-note">Precisa da idade.</p>}
         </Section>
 
         <Section title="Carga máxima (1RM)" tone="lime" note="Estimativa pela fórmula de Epley, com uma série feita até perto da falha. As repetições de cada faixa são médias. Não tente a carga máxima sem alguém do lado.">

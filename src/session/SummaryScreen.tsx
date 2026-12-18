@@ -4,7 +4,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { explain } from '../coach/rules';
 import { suggestionFor } from '../coach/suggest';
 import { db } from '../db/local';
-import { formatKg } from '../lib/format';
+import { formatInt, formatKg } from '../lib/format';
 import { useCountUp } from '../fx/useCountUp';
 import { Icon } from '../ui/icons';
 import { Button } from '../ui/Button';
@@ -118,5 +118,5 @@ export function SummaryScreen() {
 
 function VolumeNumber({ kg }: { kg: number }) {
   const v = useCountUp(kg, 1.1);
-  return <strong className="summary__volume">{new Intl.NumberFormat('pt-BR').format(Math.round(v))}<small> kg</small></strong>;
+  return <strong className="summary__volume">{formatInt(v)}<small> kg</small></strong>;
 }

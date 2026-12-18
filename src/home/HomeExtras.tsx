@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { saveTodayWeight, setAskDailyWeight } from '../body/daily';
-import { formatVolume, plural } from '../lib/format';
+import { formatInt, formatVolume, plural } from '../lib/format';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
 import { dayLabel, dec } from '../body/body';
@@ -92,7 +92,7 @@ export function CheckInCard() {
 
 export function NutritionCard({ kcal, goal }: { kcal: number; goal: number | null }) {
   const ratio = goal ? Math.min(kcal / goal, 1) : 0;
-  const n = (v: number) => new Intl.NumberFormat('pt-BR').format(Math.round(v));
+  const n = formatInt;
   // Mesmo limite do aviso de Nutrição: passou mais de 100 kcal ou 5% da meta.
   const over = goal ? kcal - goal : 0;
   const isOver = goal !== null && over > Math.max(100, goal * 0.05);

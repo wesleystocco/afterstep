@@ -1,4 +1,12 @@
 const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const whole = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const fixed = [0, 1, 2].map((d) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+
+/** 2759 -> "2.759"; com digits, sempre essa quantidade de casas: (80, 1) -> "80,0". */
+export const formatNumber = (n: number, digits: 0 | 1 | 2 = 0): string => fixed[digits].format(n);
+
+/** Arredonda e põe ponto de milhar: 12345,6 -> "12.346". */
+export const formatInt = (n: number): string => whole.format(Math.round(n));
 
 export function parseLoad(input: string): number | null {
   const text = input.trim().replace(',', '.');
