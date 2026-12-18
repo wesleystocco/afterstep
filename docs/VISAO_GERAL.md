@@ -42,7 +42,7 @@ Para o dono do projeto: onde está cada coisa, o que já funciona e o que só vo
 - Criar a primeira academia em Perfil → Painel de administrador → Academias.
 
 **Para o app**
-- Juntar o trabalho novo na `main` (o ramo tem dezenas de mudanças que a `main` ainda não tem).
+- Juntar na `main` o trabalho de cada rodada (o GitHub Pages publica sozinho em seguida).
 - "Esqueci a senha" precisa de um serviço de e-mail próprio no Supabase (Resend, Brevo ou similar); o e-mail padrão só entrega para a equipe do projeto.
 - Ligar o GitHub na Vercel para publicar sozinho.
 - Revogar o convite de teste quando abrir para mais gente.
