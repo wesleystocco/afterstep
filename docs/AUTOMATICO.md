@@ -61,6 +61,13 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 35. [x] **Primeiro uso sem engano.** Sem ficha, HOME e Treino não mostram "Dia de descanso" nem a semana de folgas; fichas sem dia pedem para escolher uma; "0 de 0 treinos" virou "Nenhum dia marcado" ou "2 treinos feitos".
 36. [x] **Sincronização insiste sozinha.** Depois de uma falha, tenta de novo em 15 s, 30 s, 1 min... até 5 min, e o selo avisa.
 37. [x] **Documentos em dia.** README refeito (o que o app faz, quem vê o quê, mapa das pastas, banco, publicação, limites), COMERCIAL e Política de privacidade com o que professor e dono veem.
+38. [x] **Versão nova sem tela quebrada.** Se o app foi atualizado enquanto estava aberto, ele recarrega sozinho uma vez; se ainda falhar, a tela diz "Saiu uma versão nova do app" com o botão de recarregar.
+39. [x] **Login mais claro.** Mensagens para muitas tentativas seguidas e e-mail incompleto; depois de senha errada, diz a quem pedir ajuda (ainda não há "Esqueci a senha").
+40. [x] **Repetir de ontem** na Nutrição: refeição vazia hoje e com itens ontem ganha um botão que copia tudo, com ml e valores.
+41. [x] **Explicações no lugar certo.** O Coach na HOME leva a "como funciona" (ajuda já aberta em Como a carga muda) e diz que a sessão já abre com a carga sugerida; a sessão explica Repetições de sobra (RIR) em uma linha.
+42. [x] **Correções visuais.** Selos pequenos (regras, do professor, por quê?, BIA) voltaram a ser pílula: a classe das conquistas vazava para o app todo; um teste impede que volte. "Treino B" aparece como B na faixa da semana, não "Trei B".
+43. [x] **Sincronização parada fica parada.** Ao sair da conta, uma sincronização que estava começando ainda falava com o servidor; agora confere de novo depois de cada espera.
+44. [x] **docs/VISAO_GERAL.md**: o projeto em uma página para o dono (onde está, o que faz, como confiro, o que só você decide).
 
 ## Precisa do dono (não fazer sozinho)
 
@@ -149,6 +156,12 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **Resumo do treino sem troféu** (f49f615): no lugar do troféu entrou o desenho do equipamento mais usado com o selo "Concluído", como na sua referência. Os desenhos são feitos no próprio app em traço (nenhuma foto baixada) e mudam de cor com a paleta da academia.
 - **Rewind só como imagem** (ca17634): sem texto. Botões "Baixar story" e "Baixar PNG"; no celular que permite, também "Postar nos stories", que abre o compartilhar com a imagem pronta. A imagem usa as cores da academia. O PNG quadrado mostra só os 2 primeiros destaques para não apertar.
 
+- **"Repetir de ontem" copia tudo** (96a6783): os itens entram em hoje com os mesmos gramas ou ml. Se preferir que pergunte antes, é uma confirmação a mais.
+- **Recarrega sozinho em versão nova** (9886576): uma vez a cada 30 s no máximo, para não entrar em laço. Nada do que está no aparelho se perde.
+- **"Treino B" vira só "B" na faixa da semana** (c452af6): a palavra "Treino" ou "Ficha" sai do nome curto. A ficha continua com o nome inteiro em todo o resto.
+- **Senha esquecida, por enquanto** (7fc29c3): o login manda falar com quem enviou o convite, e o README tem o SQL para você definir uma senha provisória. O "Esqueci a senha" de verdade depende de um serviço de e-mail próprio (veja "Precisa do dono").
+- **Botão "Aceitar" do Coach** (fcd7859): a sessão já abre com a carga sugerida, tocando ou não; o botão só guarda a sugestão em "o que o app aprendeu". Deixei a frase explicando em vez de tirar o botão; dá para tirar e deixar só "Ajustar".
+
 ## Registro
 
 - 16/12/2026: roteiro criado. Ramo `etapa-3-treino-automatico` com HOME nova, Montar meu treino, corpo rápido e fotos.
@@ -193,3 +206,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 18/12/2026 (tarde): com o OK do dono, `etapa-4-progressao` juntada na `main` (avanço direto, f60d3fe). Na `main`: 709 testes, tipos e build ok, sem segredos no build; GitHub Pages publicado e servindo o mesmo build (`index-xmgKz0v8.js`). O SQL 0012 ainda depende do dono.
 - 18/12/2026 (tarde): dono rodou o `TUDO.sql` com a 0012; `test:rls` 31/31 no Supabase. Bebidas em ml e cardápio do professor já sincronizam.
 - 18/12/2026 12h: itens 34 a 37 (ajuda no app, primeiro uso, sincronização que insiste, README novo). 725 testes, tipos e build ok, sem segredos no build. Conferido no navegador em 375 e 1440 px. Publicado na Vercel (`index-DA5wK6aj.js`). Fica no ramo `etapa-4-progressao`; a `main` só com o OK do dono.
+- 18/12/2026 12h30: itens 38 a 44 (recarga em versão nova, login, Repetir de ontem, explicações do Coach e do RIR, selos de volta a pílula, "Treino B", sincronização parada, visão geral). 740 testes, tipos e build ok, sem segredos no build. Conferido no navegador em 375 px. Publicado na Vercel (`index-Ddgovb5p.js`). Fica no ramo `etapa-4-progressao`; a `main` só com o OK do dono.
