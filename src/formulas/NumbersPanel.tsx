@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Sex } from '../db/types';
+import { formatLiters } from '../lib/format';
 import { ageFrom } from '../profile/profile';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
@@ -8,7 +9,6 @@ import { activityFromDays, bmi, bmiBand, proteinRange, restingKcal, totalKcal, w
 import './formulas.css';
 
 const num = (n: number, digits = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-const litres = (ml: number) => `${num(ml / 1000, ml % 1000 ? (ml % 100 ? 2 : 1) : 0)} L`;
 
 export interface NumbersPanelProps {
   kg: number;
@@ -46,7 +46,7 @@ export function NumbersPanel({ kg, cm, sex, birthYear, daysPerWeek, className = 
               <div><dt>Para manter o peso</dt><dd>{num(keep)} <small>kcal/dia</small></dd></div>
             )}
             <div><dt>Proteína</dt><dd>{protein.min} a {protein.max} g</dd></div>
-            <div><dt>Água</dt><dd>{litres(waterMl(kg))}</dd></div>
+            <div><dt>Água</dt><dd>{formatLiters(waterMl(kg))}</dd></div>
           </dl>
         </div>
         <Link to="/formulas" className="numbers__link">

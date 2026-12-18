@@ -46,7 +46,7 @@ function Student({ student, onChange }: { student: CoachStudent; onChange: () =>
             {workouts.map((w) => (
               <li key={w.started_at}>
                 <strong>{day(w.started_at)}</strong>
-                <span>{w.routine_name} · {w.sets} séries{w.best_load ? ` · até ${kg.format(w.best_load)} kg` : ''}</span>
+                <span>{w.routine_name} · {w.sets} {w.sets === 1 ? 'série' : 'séries'}{w.best_load ? ` · até ${kg.format(w.best_load)} kg` : ''}</span>
               </li>
             ))}
           </ul>

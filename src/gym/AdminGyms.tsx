@@ -9,8 +9,8 @@ import { InviteCode } from './InviteCode';
 import { OwnerBrand } from './OwnerBrand';
 import { PLANS, planLabel } from './panel';
 import './invites.css';
+import { plural } from '../lib/format';
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Aba "Academias" do dono do app. Ele cria a academia, entrega o convite de dono e pode

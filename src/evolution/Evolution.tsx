@@ -134,7 +134,7 @@ export function Evolution() {
         <GlassCard className="glass--cyan evo__tile">
           <span className="evo__tile-title"><Icon name="chart" size={18} weight="duotone" />Volume semanal</span>
           <BarChart values={weeks} ariaLabel={`Séries por semana, as últimas 6: ${weeks.join(', ')}`} />
-          <span className="evo__tile-note"><strong>{weeks[weeks.length - 1]}</strong> séries esta semana</span>
+          <span className="evo__tile-note"><strong>{weeks[weeks.length - 1]}</strong> {weeks[weeks.length - 1] === 1 ? 'série' : 'séries'} esta semana</span>
         </GlassCard>
 
         <GlassCard className="glass--orange evo__tile">

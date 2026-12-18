@@ -4,7 +4,7 @@ import { DAY_LONG } from '../train/days';
 import { Icon } from '../ui/icons';
 import { loadRewind, type Focus, type Rewind } from './rewind';
 import { comparison, gridStats, recapHighlights, rewindImage, type ImageFormat } from './shareImage';
-import { formatKg } from '../lib/format';
+import { formatKg, plural } from '../lib/format';
 
 type Data = Rewind & { closed: boolean };
 
@@ -78,7 +78,7 @@ function slidesFor(d: Data): Slide[] {
       <>
         <span className="rewind__kicker">Seu exercício do {unit(d)}</span>
         <h2 className="rewind__title">{d.favorite.name}</h2>
-        <p className="rewind__sub">{d.favorite.sets} séries. Nenhum outro apareceu tanto.</p>
+        <p className="rewind__sub">{plural(d.favorite.sets, 'série', 'séries')}. Nenhum outro apareceu tanto.</p>
       </>
     ),
   });
@@ -113,7 +113,7 @@ function slidesFor(d: Data): Slide[] {
           <ul className="rewind__legend" aria-hidden="true">
             <li><i className="rewind__seg--upper" />Superiores</li><li><i className="rewind__seg--lower" />Inferiores</li><li><i className="rewind__seg--core" />Abdômen</li>
           </ul>
-          {d.topMuscle && <p className="rewind__sub">Mais trabalhado: {d.topMuscle.name}, {d.topMuscle.sets} séries.</p>}
+          {d.topMuscle && <p className="rewind__sub">Mais trabalhado: {d.topMuscle.name}, {plural(d.topMuscle.sets, 'série', 'séries')}.</p>}
         </>
       ),
     });

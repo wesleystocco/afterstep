@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Sex } from '../db/types';
+import { formatLiters } from '../lib/format';
 import {
   BMI_BANDS, FAT_BANDS, gaugeAngle, glasses, GLASS_ML, loadsFor, scalePct, type MacroPart, type Range,
 } from './visuals';
@@ -134,7 +135,7 @@ export function MacroRing({ parts, total }: { parts: MacroPart[]; total: number 
 /** Copos de 250 ml que enchem, um atrás do outro. */
 export function WaterGlasses({ ml }: { ml: number }) {
   const n = glasses(ml);
-  const litres = `${num(ml / 1000, ml % 1000 ? (ml % 100 ? 2 : 1) : 0)} L`;
+  const litres = formatLiters(ml);
   return (
     <figure className="fchart fchart--water" role="img" aria-label={`${litres} de água por dia, ${n} copos de ${GLASS_ML} ml`}>
       <div className="fchart__glasses" aria-hidden="true">

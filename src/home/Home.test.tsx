@@ -148,7 +148,9 @@ describe('Corpo card on HOME', () => {
 
   it('shows the last weight and its date, linking to Corpo', async () => {
     const { saveMeasurement } = await import('../body/body');
+    const { setAskDailyWeight } = await import('../body/daily');
     await bodyOn();
+    await setAskDailyWeight(false); // sem a pergunta do dia, o cartão Corpo mostra o último peso
     await saveMeasurement({ weightKg: 72.4, source: 'Manual', measuredOn: '2026-12-12' });
     renderHome();
     const card = await screen.findByRole('link', { name: /Corpo/ });
@@ -385,4 +387,32 @@ it('HOME does not call it a rest day when the fichas have no day marked', async 
   expect(await screen.findByText('Escolha uma ficha para hoje')).toBeTruthy();
   expect(screen.queryByText('Dia de descanso')).toBeNull();
   expect(screen.getByRole('link', { name: 'Ver fichas' }).getAttribute('href')).toBe('/treino');
+});
+
+describe('HOME sem repetir informação', () => {
+  it('with today\'s workout already open, shows it once, with Continuar on the big card', async () => {
+    const { startSession } = await import('../session/session');
+    await saveRow('routines', { id: 'r1', name: 'Treino B', day_of_week: new Date().getDay(), origin: 'manual', position: 0 });
+    await db.exercises.put({ id: 'e1', slug: 'remada', name: 'Remada curvada', muscle_group: 'Costas', equipment: null, updated_at: '', deleted_at: null, server_seq: 1 });
+    await saveRow('routine_exercises', { id: 're1', routine_id: 'r1', exercise_id: 'e1', position: 0, sets: 3, reps_min: 8, reps_max: 12, rest_seconds: 90 });
+    const id = await startSession('r1');
+    renderHome();
+    await screen.findByRole('list', { name: 'Resumo do treino de hoje' });
+    expect(screen.queryByText('TREINO EM ANDAMENTO')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Começar treino/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(`/sessao/${id}`));
+  });
+
+  it('while asking today\'s weight, the Corpo card does not repeat it; it comes back after saving', async () => {
+    const { setBodyConsent } = await import('../profile/profile');
+    const { saveMeasurement } = await import('../body/body');
+    await setBodyConsent(true);
+    await saveMeasurement({ weightKg: 72.4, source: 'Manual', measuredOn: '2026-12-12' });
+    renderHome();
+    const card = await screen.findByRole('region', { name: 'Peso de hoje' });
+    expect(screen.queryByRole('link', { name: /Corpo/ })).toBeNull();
+    fireEvent.click(within(card).getByRole('button', { name: 'Salvar peso' }));
+    expect(await screen.findByRole('link', { name: /Corpo/ })).toBeTruthy();
+  });
 });

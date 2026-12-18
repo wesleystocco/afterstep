@@ -15,6 +15,7 @@ import {
   consentOptional, deleteAccount, deleteCategory, exportData, exportFileName, forgetLearned, setOptional, type OptionalKey,
 } from './privacy';
 import './privacy.css';
+import { plural } from '../lib/format';
 
 type Category = 'health' | 'body' | 'nutrition';
 const PURPOSES: Array<{ key: OptionalKey; title: string; text: string; icon: IconName; deletes?: Category; unavailable?: boolean }> = [
@@ -34,7 +35,6 @@ const CATEGORY_WHAT: Record<Category, string> = {
 
 type Confirm = { kind: 'category'; cat: Category } | { kind: 'learned' } | { kind: 'account' } | null;
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export function PrivacyScreen() {
   const navigate = useNavigate();

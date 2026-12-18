@@ -41,7 +41,7 @@ export function Finish() {
         <GlassCard className="finish__confirm">
           <span className="finish__badge finish__badge--danger" aria-hidden="true"><Icon name="trash" size={28} /></span>
           <h1 className="screen__title">Descartar este treino?</h1>
-          <p>As {done} séries de hoje serão apagadas e não contarão para sua evolução. Isso não pode ser desfeito.</p>
+          <p>{done === 1 ? 'A série de hoje será apagada e não contará' : `As ${done} séries de hoje serão apagadas e não contarão`} para sua evolução. Isso não pode ser desfeito.</p>
         </GlassCard>
         <div className="finish__actions">
           <Button variant="danger" disabled={busy}

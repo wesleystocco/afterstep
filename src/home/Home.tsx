@@ -129,7 +129,8 @@ export function Home() {
       {/* As faixas (home__band) não mudam nada no celular (display: contents); no computador cada uma vira uma linha alinhada. */}
       <div className="home__grid">
       <div className="home__band home__band--top">
-      {active && (
+      {/* O treino aberto ganha cartão próprio só quando não é o de hoje; se for, o cartão grande já mostra Continuar. */}
+      {active && active.routine_id !== routine?.id && (
         <GlassCard className="home__card glass--live">
           <span className="eyebrow">TREINO EM ANDAMENTO</span>
           <h2>{active.routine_name}</h2>
@@ -150,7 +151,12 @@ export function Home() {
               <li><strong>{detail.items.length}</strong><span>exercícios</span></li>
               <li><strong>~{minutes}</strong><span>minutos</span></li>
             </ul>
-            {!active && (
+            {active?.routine_id === routine.id ? (
+              <Button className="btn--cta" onClick={() => navigate(`/sessao/${active.id}`)}>
+                Continuar
+                <span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
+              </Button>
+            ) : !active && (
               <Button className="btn--cta" onClick={async () => navigate(`/sessao/${await startSession(routine.id)}`)}>
                 Começar treino
                 <span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
@@ -232,8 +238,8 @@ export function Home() {
 
       {food && <NutritionCard kcal={food.kcal} goal={food.goal} />}
 
-      {body?.askToday && body.latest && <WeighTodayCard last={body.latest.weight_kg} />}
-      {body && <BodyCard latest={body.latest} />}
+      {/* Enquanto pergunta o peso de hoje, o cartão Corpo repetiria o mesmo número: volta depois de salvar. */}
+      {body?.askToday && body.latest ? <WeighTodayCard last={body.latest.weight_kg} /> : body && <BodyCard latest={body.latest} />}
       </div>
 
       <RecentCard sessions={recent} />

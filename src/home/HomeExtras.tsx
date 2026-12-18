@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { saveTodayWeight, setAskDailyWeight } from '../body/daily';
-import { formatVolume } from '../lib/format';
+import { formatVolume, plural } from '../lib/format';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
 import { dayLabel, dec } from '../body/body';
@@ -68,7 +68,7 @@ export function RecentCard({ sessions }: { sessions: RecentSession[] }) {
                 </span>
                 <span className="recent__stats">
                   <span>{s.minutes} min</span>
-                  <span>{s.sets} séries · {formatVolume(s.volume)}</span>
+                  <span>{plural(s.sets, 'série', 'séries')} · {formatVolume(s.volume)}</span>
                 </span>
               </Link>
             </li>

@@ -55,3 +55,13 @@ describe('formatLiters', () => {
     expect(formatLiters(3000)).toBe('3 L');
   });
 });
+
+import { plural } from './format';
+
+describe('plural', () => {
+  it('uses the singular only for exactly one', () => {
+    expect(plural(1, 'série', 'séries')).toBe('1 série');
+    expect(plural(0, 'série', 'séries')).toBe('0 séries');
+    expect(plural(3, 'série', 'séries')).toBe('3 séries');
+  });
+});

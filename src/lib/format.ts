@@ -24,5 +24,8 @@ export function stepText(text: string, delta: number, min = 0): string {
   return String(next).replace('.', ',');
 }
 
+/** "1 série", "3 séries": o singular só vale para exatamente um. */
+export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
 /** 1250 -> "1,25 L". Até duas casas, sem zeros à direita. */
 export const formatLiters = (ml: number): string => `${decimal.format(ml / 1000)} L`;
