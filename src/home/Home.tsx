@@ -176,7 +176,7 @@ export function Home() {
         <GlassCard className="home__card glass--live home__coach">
           <div className="home__card-head">
             <span className="eyebrow">COACH SUGERE</span>
-            <span className="badge">regras</span>
+            <Link to="/ajuda?abrir=carga" className="badge home__coach-how">como funciona</Link>
           </div>
           <span className="home__coach-ex">{coach.exerciseName}</span>
           <h2 className="home__coach-load">{coach.suggestion.load > 0

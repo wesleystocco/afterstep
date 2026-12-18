@@ -303,6 +303,7 @@ describe('HOME order', () => {
     await saveRow('routine_exercises', { id: 're1', routine_id: 'r1', exercise_id: 'e1', position: 0, sets: 3, reps_min: 8, reps_max: 12, rest_seconds: 90 });
     renderHome();
     const coach = await screen.findByText('COACH SUGERE');
+    expect(screen.getByRole('link', { name: 'como funciona' }).getAttribute('href')).toBe('/ajuda?abrir=carga');
     const order = [screen.getByRole('heading', { name: 'Treino B' }), screen.getByRole('link', { name: /Fazer agora/ }), coach, screen.getByText('Semana')];
     for (let k = 1; k < order.length; k++) {
       expect(order[k - 1].compareDocumentPosition(order[k]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

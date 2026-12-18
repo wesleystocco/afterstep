@@ -213,3 +213,7 @@
 /* Celular: a data não quebra e o check-in mostra o subtítulo numa linha (o "20 s" volta no computador). */
 .home__head .form-note { white-space: nowrap; }
 @media (max-width: 420px) { .home__checkin .home__pill-meta { display: none; } }
+
+/* "como funciona" no cartão do Coach: mesmo selo de antes, agora leva à ajuda. */
+.home__coach-how { text-decoration: none; color: inherit; }
+.home__coach-how:hover { text-decoration: underline; }

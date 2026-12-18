@@ -44,3 +44,10 @@ it('never calls the coach an AI', () => {
   const { container } = render(<MemoryRouter><HelpScreen /></MemoryRouter>);
   expect(container.textContent).not.toMatch(/\bIA\b|intelig[eê]ncia artificial|rede neural/i);
 });
+
+it('opens the topic named in the link (?abrir=carga)', () => {
+  render(<MemoryRouter initialEntries={['/ajuda?abrir=carga']}><HelpScreen /></MemoryRouter>);
+  const [carga, ...rest] = screen.getAllByTestId('help-topic') as HTMLDetailsElement[];
+  expect(carga.open).toBe(true);
+  expect(rest.every((d) => !d.open)).toBe(true);
+});
