@@ -1,5 +1,5 @@
 import { library } from './testLibrary';
-import { variationOf, needsEasier } from './variations';
+import { variationOf, variationsOf, needsEasier } from './variations';
 
 const slugs = new Set(library.map((e) => e.slug));
 const s = (load: number, reps: number, rir: number | null) => ({ load, reps, rir });
@@ -7,16 +7,18 @@ const target = { sets: 3, repsMin: 8, repsMax: 10 };
 
 describe('variationOf', () => {
   it('pairs exercises that exist in the library', () => {
-    expect(variationOf('barra-fixa', 'easier')).toBe('puxada-frontal');
+    expect(variationOf('barra-fixa', 'easier')).toBe('barra-fixa-assistida');
+    expect(variationsOf('barra-fixa', 'easier')).toContain('puxada-frontal');
     expect(variationOf('puxada-frontal', 'harder')).toBe('barra-fixa');
     expect(variationOf('agachamento-livre', 'easier')).toBe('leg-press');
     expect(variationOf('agachamento-bulgaro', 'easier')).toBe('afundo');
-    expect(variationOf('flexao', 'easier')).toBe('supino-maquina');
+    expect(variationOf('flexao', 'easier')).toBe('flexao-joelhos');
     expect(variationOf('prancha', 'harder')).toBeNull();
     for (const dir of ['easier', 'harder'] as const) {
       for (const slug of slugs) {
-        const v = variationOf(slug, dir);
-        if (v) expect(slugs.has(v)).toBe(true);
+        // Quem ainda só tem os 33 exercícios de 0001 também recebe uma oferta que existe.
+        const options = variationsOf(slug, dir);
+        if (options.length) expect(options.some((v) => slugs.has(v)), `${slug} ${dir}`).toBe(true);
       }
     }
   });

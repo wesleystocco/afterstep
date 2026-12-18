@@ -13,6 +13,20 @@ export const START_RATIO: Readonly<Record<string, number>> = {
   'agachamento-livre': 0.5, 'agachamento-bulgaro': 0.08, 'leg-press': 1, stiff: 0.4,
   'cadeira-extensora': 0.35, 'mesa-flexora': 0.3, 'cadeira-abdutora': 0.5, afundo: 0.08,
   'elevacao-pelvica': 0.5, 'panturrilha-em-pe': 0.6, 'panturrilha-sentado': 0.4,
+  // Exercícios de 0014.
+  'supino-declinado': 0.4, 'supino-reto-halteres': 0.12, 'supino-inclinado-barra': 0.35, 'supino-inclinado-maquina': 0.3, 'voador': 0.25,
+  'crossover-baixo': 0.08, 'pullover': 0.12, 'puxada-supinada': 0.45, 'puxada-triangulo': 0.45, 'remada-cavalinho': 0.35,
+  'remada-maquina': 0.4, 'pulldown-braco-reto': 0.2, 'remada-halteres-banco': 0.12, 'desenvolvimento-maquina': 0.25, 'desenvolvimento-barra': 0.25,
+  'desenvolvimento-arnold': 0.08, 'elevacao-lateral-cabo': 0.04, 'elevacao-lateral-maquina': 0.15, 'crucifixo-inverso': 0.04, 'voador-inverso': 0.15,
+  'remada-alta': 0.2, 'rosca-alternada': 0.08, 'rosca-scott': 0.15, 'rosca-concentrada': 0.07, 'rosca-cabo': 0.15,
+  'rosca-inclinada': 0.06, 'rosca-inversa': 0.12, 'rosca-martelo-corda': 0.15, 'triceps-barra': 0.2, 'triceps-frances': 0.1,
+  'triceps-coice': 0.05, 'triceps-unilateral-cabo': 0.08, 'triceps-maquina': 0.25, 'supino-fechado': 0.3, 'agachamento-smith': 0.4,
+  'agachamento-goblet': 0.15, 'agachamento-sumo': 0.2, 'agachamento-hack': 0.6, 'agachamento-frontal': 0.35, 'afundo-caminhando': 0.06,
+  'afundo-reverso': 0.07, 'subida-banco': 0.06, 'cadeira-adutora': 0.4, 'stiff-halteres': 0.15, 'stiff-unilateral': 0.12,
+  'levantamento-terra': 0.6, 'terra-romeno': 0.45, 'cadeira-flexora': 0.3, 'flexora-em-pe': 0.12, 'bom-dia': 0.25,
+  'elevacao-pelvica-maquina': 0.5, 'elevacao-pelvica-halter': 0.25, 'coice-cabo': 0.06, 'gluteo-maquina': 0.25, 'abducao-cabo': 0.05,
+  'afundo-cruzado': 0.06, 'pull-through': 0.25, 'panturrilha-leg-press': 0.8, 'panturrilha-unilateral': 0.1, 'abdominal-polia': 0.3,
+  'abdominal-maquina': 0.3, 'giro-russo': 0.06, 'pallof': 0.08,
 };
 
 /** O mesmo peso rende força diferente: mais gordura começa mais leve, físico atlético um pouco mais pesado. */

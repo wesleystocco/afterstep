@@ -3,11 +3,20 @@ import { stepFor, struggled } from './rules';
 
 export type Direction = 'easier' | 'harder';
 
-/** Versão mais fácil de cada exercício, só com exercícios que existem na biblioteca. */
-const EASIER: Record<string, string> = {
-  'barra-fixa': 'puxada-frontal',
+/**
+ * Versão mais fácil de cada exercício, em ordem de preferência: o app usa a primeira que a pessoa já tem
+ * (quem ainda não recebeu os exercícios de 0014 cai na segunda).
+ */
+const EASIER: Record<string, string | string[]> = {
+  'barra-fixa': ['barra-fixa-assistida', 'puxada-frontal'],
   'remada-curvada': 'remada-baixa',
-  flexao: 'supino-maquina',
+  flexao: ['flexao-joelhos', 'supino-maquina'],
+  'flexao-joelhos': 'flexao-inclinada',
+  'ponte-unilateral': 'ponte-gluteo',
+  'mergulho-paralelas': 'mergulho-banco',
+  'agachamento-frontal': 'agachamento-goblet',
+  'levantamento-terra': 'terra-romeno',
+  'remada-invertida': 'remada-halteres-banco',
   'supino-reto': 'supino-maquina',
   'agachamento-livre': 'leg-press',
   'agachamento-bulgaro': 'afundo',
@@ -17,7 +26,14 @@ const EASIER: Record<string, string> = {
 };
 
 /** Versão mais difícil: o caminho de volta, mais a saída do peso do corpo para a carga. */
-const HARDER: Record<string, string> = {
+const HARDER: Record<string, string | string[]> = {
+  'barra-fixa-assistida': 'barra-fixa',
+  'flexao-inclinada': 'flexao-joelhos',
+  'flexao-joelhos': 'flexao',
+  'ponte-gluteo': 'ponte-unilateral',
+  'agachamento-sem-peso': 'agachamento-goblet',
+  'mergulho-banco': ['mergulho-paralelas', 'triceps-testa'],
+  'remada-invertida': 'barra-fixa',
   'puxada-frontal': 'barra-fixa',
   'remada-baixa': 'remada-curvada',
   'supino-maquina': 'supino-reto',
@@ -25,11 +41,16 @@ const HARDER: Record<string, string> = {
   'leg-press': 'agachamento-livre',
   afundo: 'agachamento-bulgaro',
   'mesa-flexora': 'stiff',
-  'mergulho-banco': 'triceps-testa',
 };
 
+/** Todas as versões, em ordem de preferência. */
+export function variationsOf(slug: string, direction: Direction): string[] {
+  const v = (direction === 'easier' ? EASIER : HARDER)[slug];
+  return v === undefined ? [] : Array.isArray(v) ? v : [v];
+}
+
 export function variationOf(slug: string, direction: Direction): string | null {
-  return (direction === 'easier' ? EASIER : HARDER)[slug] ?? null;
+  return variationsOf(slug, direction)[0] ?? null;
 }
 
 /**
