@@ -51,6 +51,37 @@ describe('Corpo screen', () => {
     await waitFor(() => expect(within(history).getAllByRole('listitem')).toHaveLength(1));
   });
 
+  it('charts the weight by period and says how much it went up or down', async () => {
+    const { localDay } = await import('../water/water');
+    const { shiftDay } = await import('../nutrition/nutrition');
+    const today = localDay();
+    await setBodyConsent(true);
+    await saveMeasurement({ weightKg: 84, source: 'Manual', measuredOn: shiftDay(today, -120) });
+    await saveMeasurement({ weightKg: 80.9, source: 'Manual', measuredOn: shiftDay(today, -20) });
+    await saveMeasurement({ weightKg: 80, source: 'Manual', measuredOn: shiftDay(today, -5) });
+    await saveMeasurement({ weightKg: 79.2, source: 'Manual', measuredOn: today });
+    renderAt('/corpo');
+    const periods = await screen.findByRole('radiogroup', { name: 'Período do gráfico' });
+    expect(within(periods).getByRole('radio', { name: '30 dias' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText('1,7 kg a menos em 30 dias')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Peso em 30 dias: 3 pesagens, de 79,2 a 80,9 kg/ })).toBeTruthy();
+    fireEvent.click(within(periods).getByRole('radio', { name: 'Tudo' }));
+    expect(screen.getByText('4,8 kg a menos desde a primeira medida')).toBeTruthy();
+    fireEvent.click(within(periods).getByRole('radio', { name: '7 dias' }));
+    expect(screen.getByText('0,8 kg a menos em 7 dias')).toBeTruthy();
+  });
+
+  it('turns the daily question on HOME on and off', async () => {
+    const { askDailyWeight } = await import('./daily');
+    await setBodyConsent(true);
+    await saveMeasurement({ weightKg: 72.4, source: 'Manual', measuredOn: '2026-12-12' });
+    renderAt('/corpo');
+    const box = await screen.findByRole('checkbox', { name: 'Perguntar meu peso todo dia' });
+    expect((box as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(box);
+    await waitFor(async () => expect(await askDailyWeight()).toBe(false));
+  });
+
   it('gives every block of the desktop grid its own width, so none is squeezed into one column', async () => {
     await setBodyConsent(true);
     await saveMeasurement({ weightKg: 72.4, source: 'BIA', bodyFatPct: 19.2, waistCm: 82, measuredOn: '2026-12-12' });

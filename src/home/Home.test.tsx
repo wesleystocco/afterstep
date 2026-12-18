@@ -163,6 +163,41 @@ describe('Corpo card on HOME', () => {
     expect((await screen.findByRole('link', { name: /Corpo/ })).textContent).toContain('Registrar peso');
   });
 
+  it('asks today\'s weight starting from the last one and saves it', async () => {
+    const { listMeasurements, saveMeasurement } = await import('../body/body');
+    const { localDay } = await import('../water/water');
+    await bodyOn();
+    await saveMeasurement({ weightKg: 72.4, source: 'Manual', measuredOn: '2026-12-12' });
+    renderHome();
+    const card = await screen.findByRole('region', { name: 'Peso de hoje' });
+    expect(within(card).getByText('72,4')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Mais 100 gramas' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Salvar peso' }));
+    await waitFor(async () => expect((await listMeasurements())[0]).toMatchObject({ measured_on: localDay(), weight_kg: 72.5 }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Peso de hoje' })).toBeNull());
+  });
+
+  it('stops asking every day when the person says so', async () => {
+    const { saveMeasurement } = await import('../body/body');
+    const { askDailyWeight } = await import('../body/daily');
+    await bodyOn();
+    await saveMeasurement({ weightKg: 72.4, source: 'Manual', measuredOn: '2026-12-12' });
+    renderHome();
+    fireEvent.click(within(await screen.findByRole('region', { name: 'Peso de hoje' })).getByRole('button', { name: 'Não perguntar todo dia' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Peso de hoje' })).toBeNull());
+    expect(await askDailyWeight()).toBe(false);
+  });
+
+  it('does not ask again after weighing today', async () => {
+    const { saveMeasurement } = await import('../body/body');
+    const { localDay } = await import('../water/water');
+    await bodyOn();
+    await saveMeasurement({ weightKg: 72.4, source: 'Manual', measuredOn: localDay() });
+    renderHome();
+    await screen.findByRole('link', { name: /Corpo/ });
+    expect(screen.queryByRole('region', { name: 'Peso de hoje' })).toBeNull();
+  });
+
   it('has a button to open the profile', async () => {
     renderHome();
     expect((await screen.findByRole('link', { name: 'Abrir perfil' })).getAttribute('href')).toBe('/perfil');

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { saveTodayWeight, setAskDailyWeight } from '../body/daily';
 import { formatVolume } from '../lib/format';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
@@ -107,6 +109,37 @@ export function NutritionCard({ kcal, goal }: { kcal: number; goal: number | nul
         <Icon name="chevron-right" size={18} />
       </GlassCard>
     </Link>
+  );
+}
+
+/** Peso do dia em dois toques: começa no último peso e anda de 100 em 100 gramas. */
+export function WeighTodayCard({ last }: { last: number }) {
+  const [kg, setKg] = useState(last);
+  const [busy, setBusy] = useState(false);
+  const step = (d: number) => setKg((v) => Math.min(500, Math.max(20, Math.round((v + d) * 10) / 10)));
+  const diff = Math.round((kg - last) * 10) / 10;
+  return (
+    <section aria-label="Peso de hoje" className="home__weigh-wrap">
+      <GlassCard className="home__card home__weigh">
+        <div className="home__weigh-head">
+          <span className="home__pill-icon home__pill-icon--violet" aria-hidden="true"><Icon name="ruler" size={20} weight="duotone" /></span>
+          <span className="home__pill-text">
+            <strong>Peso de hoje</strong>
+            <span>{diff === 0 ? 'Igual à última vez' : `${dec(Math.abs(diff))} kg a ${diff > 0 ? 'mais' : 'menos'} que a última vez`}</span>
+          </span>
+        </div>
+        <div className="home__weigh-row">
+          <button type="button" className="home__weigh-step" aria-label="Menos 100 gramas" onClick={() => step(-0.1)}>−</button>
+          <span className="home__weigh-value" aria-live="polite"><span>{dec(kg)}</span><small>kg</small></span>
+          <button type="button" className="home__weigh-step" aria-label="Mais 100 gramas" onClick={() => step(0.1)}>+</button>
+        </div>
+        <div className="home__weigh-actions">
+          <button type="button" className="btn btn--primary home__weigh-save" disabled={busy}
+            onClick={async () => { setBusy(true); await saveTodayWeight(kg); }}>Salvar peso</button>
+          <button type="button" className="text-btn text-btn--muted" onClick={() => void setAskDailyWeight(false)}>Não perguntar todo dia</button>
+        </div>
+      </GlassCard>
+    </section>
   );
 }
 

@@ -16,7 +16,7 @@ import { Tilt } from '../ui/Tilt';
 import { Screen } from '../ui/Screen';
 import { Skeleton } from '../ui/Skeleton';
 import { addWater, listWater, sumMl } from '../water/water';
-import { BodyCard, CheckInCard, NutritionCard, RecentCard, WeekCard } from './HomeExtras';
+import { BodyCard, CheckInCard, NutritionCard, RecentCard, WeekCard, WeighTodayCard } from './HomeExtras';
 import { foodTotals, listDay } from '../nutrition/nutrition';
 import { localDay } from '../water/water';
 import { getCheckIn, isSkipped } from '../checkin/checkin';
@@ -36,6 +36,7 @@ import { joinPt, MuscleMap } from './MuscleMap';
 import { photoKey, photoUrl } from './photos';
 import './home.css';
 import { latestMeasurement } from '../body/body';
+import { askDailyWeight } from '../body/daily';
 
 const dateFmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
 
@@ -56,7 +57,10 @@ async function load() {
   const streak = weekStreak(sessions, plannedDays || profile?.days_per_week || 3);
   const recent = await recentSessions(5);
   const checkInDue = isEnabled(profile, 'health') && !(await getCheckIn()) && !(await isSkipped());
-  const body = bodyEnabled(profile) ? { latest: (await latestMeasurement()) ?? null } : null;
+  const latestBody = bodyEnabled(profile) ? (await latestMeasurement()) ?? null : null;
+  const body = bodyEnabled(profile)
+    ? { latest: latestBody, askToday: latestBody !== null && latestBody.measured_on !== localDay() && await askDailyWeight() }
+    : null;
   const food = nutritionEnabled(profile)
     ? { kcal: foodTotals(await listDay(localDay())).kcal, goal: profile?.kcal_goal ?? null }
     : null;
@@ -228,6 +232,7 @@ export function Home() {
 
       {food && <NutritionCard kcal={food.kcal} goal={food.goal} />}
 
+      {body?.askToday && body.latest && <WeighTodayCard last={body.latest.weight_kg} />}
       {body && <BodyCard latest={body.latest} />}
       </div>
 

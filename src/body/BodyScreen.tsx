@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import type { BodyMeasurement, Profile } from '../db/types';
 import { bodyEnabled, getProfile, setBodyConsent } from '../profile/profile';
 import { Button } from '../ui/Button';
-import { LineChart } from '../ui/charts';
 import { EmptyState } from '../ui/EmptyState';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
@@ -14,10 +13,14 @@ import { Sheet } from '../ui/Sheet';
 import { Skeleton } from '../ui/Skeleton';
 import { dayLabel, dec, leanMass, listMeasurements, removeMeasurement, weightChange } from './body';
 import { bodyTypeTitle, Silhouette } from './BodyTypePicker';
+import { askDailyWeight, setAskDailyWeight, trendText, weightTrend } from './daily';
+import { WeightChart } from './WeightChart';
 import { heightText, QuickBody } from './QuickBody';
 import './body.css';
 
 export { dayLabel, dec } from './body';
+
+const PERIODS: Array<[string, number | null]> = [['7 dias', 7], ['30 dias', 30], ['90 dias', 90], ['Tudo', null]];
 
 function changeText(delta: number | null): string | null {
   if (delta === null) return null;
@@ -32,13 +35,14 @@ function latestOf(rows: BodyMeasurement[], key: 'waist_cm' | 'arm_cm' | 'thigh_c
 
 async function load() {
   const profile = await getProfile();
-  return { enabled: bodyEnabled(profile), profile, rows: bodyEnabled(profile) ? await listMeasurements() : [] };
+  return { enabled: bodyEnabled(profile), profile, rows: bodyEnabled(profile) ? await listMeasurements() : [], askDaily: await askDailyWeight() };
 }
 
 export function BodyScreen() {
   const data = useLiveQuery(load, []);
   const [deleting, setDeleting] = useState<BodyMeasurement | null>(null);
   const [quick, setQuick] = useState(false);
+  const [period, setPeriod] = useState<number | null>(30);
   const quickSheet = (
     <Sheet open={quick} onClose={() => setQuick(false)} title="Descrever meu corpo">
       <QuickBody onDone={() => setQuick(false)} />
@@ -75,7 +79,8 @@ export function BodyScreen() {
   }
 
   const latest = rows[0];
-  const spark = rows.slice(0, 6).map((r) => r.weight_kg).reverse();
+  const trend = weightTrend(rows, period);
+  const trendLine = trendText(trend.delta, period);
   const change = changeText(weightChange(rows));
   const bia = rows.find((r) => r.source === 'BIA' && r.body_fat_pct !== null);
   const tiles = [
@@ -99,12 +104,24 @@ export function BodyScreen() {
             {dayLabel(latest.measured_on)}
             {change && <> · <span>{change}</span></>}
           </p>
-          {spark.length > 1 && (
-            <LineChart
-              values={spark} color="var(--violet-light)" height={80}
-              ariaLabel={`Peso nas últimas ${spark.length} medidas, de ${dec(Math.min(...spark))} a ${dec(Math.max(...spark))} kg`}
-            />
+          {rows.length > 1 && (
+            <div className="body__trend">
+              <div className="body__periods" role="radiogroup" aria-label="Período do gráfico">
+                {PERIODS.map(([label, days]) => (
+                  <button key={label} type="button" role="radio" aria-checked={period === days}
+                    className={`body__period${period === days ? ' is-on' : ''}`} onClick={() => setPeriod(days)}>{label}</button>
+                ))}
+              </div>
+              {trend.points.length > 0
+                ? <WeightChart points={trend.points} label={period === null ? 'Peso desde a primeira medida' : `Peso em ${period} dias`} />
+                : <p className="form-note">Nenhuma pesagem nesse período.</p>}
+              {trendLine && <p className="body__trend-text">{trendLine}</p>}
+            </div>
           )}
+          <label className="body__daily">
+            <input type="checkbox" checked={data.askDaily} onChange={(e) => void setAskDailyWeight(e.target.checked)} />
+            <span>Perguntar meu peso todo dia</span>
+          </label>
         </GlassCard>
 
         <PhysiqueCard profile={data.profile} onEdit={() => setQuick(true)} />

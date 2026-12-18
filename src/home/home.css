@@ -219,3 +219,17 @@
 .home__coach-how { text-decoration: none; color: inherit; }
 .home__coach-how:hover { text-decoration: underline; }
 .home__coach-note { margin-top: -4px; font-size: 12px; opacity: 0.85; }
+
+/* Peso de hoje: um número grande com − e + dos lados, para pesar e salvar em dois toques. */
+.home__weigh { display: grid; gap: 12px; border-color: rgba(155, 123, 255, 0.3); }
+.home__weigh-head { display: flex; align-items: center; gap: 14px; }
+.home__weigh-row { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 10px; }
+.home__weigh-step { height: 52px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05);
+  color: var(--chalk); font: 600 26px/1 var(--font-display); cursor: pointer; transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out); }
+.home__weigh-step:hover { border-color: rgba(155, 123, 255, 0.5); background: rgba(155, 123, 255, 0.1); }
+.home__weigh-step:active { transform: scale(0.96); }
+.home__weigh-value { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-family: var(--font-poster, var(--font-display)); }
+.home__weigh-value span { font-size: 46px; line-height: 1; color: var(--chalk); font-variant-numeric: tabular-nums; }
+.home__weigh-value small { font-size: 15px; color: var(--muted); }
+.home__weigh-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.home__weigh-save { width: auto; min-width: 150px; }
