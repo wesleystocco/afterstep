@@ -57,9 +57,14 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 31. [x] **Cardápio de exemplo.** Montado no aparelho por regras, a partir da meta de calorias e proteína, do orçamento (até R$ 20, até R$ 40, sem limite) e do que a pessoa não come (carne, peixe, leite, ovo). Registra uma refeição inteira com um toque. Professor monta e envia para o aluno (tabela `meal_plans`, o dono não vê).
 32. [x] **Tela de entrar refeita.** Foto e marca grandes com um degrau verde que se desenha uma vez; formulário numa folha; botão de mostrar a senha; no computador, foto à esquerda e formulário à direita.
 33. [x] **Hierarquia no computador e no celular.** Perfil para em 860 px no computador; aviso de nenhuma ficha ocupa a linha; atalho do cardápio ao lado da água.
+34. [x] **Como o app funciona.** Tela em Perfil que explica, com os números reais, como a carga muda, Montar meu treino, sem internet, nutrição, quem vê o quê na academia e seus dados.
+35. [x] **Primeiro uso sem engano.** Sem ficha, HOME e Treino não mostram "Dia de descanso" nem a semana de folgas; fichas sem dia pedem para escolher uma; "0 de 0 treinos" virou "Nenhum dia marcado" ou "2 treinos feitos".
+36. [x] **Sincronização insiste sozinha.** Depois de uma falha, tenta de novo em 15 s, 30 s, 1 min... até 5 min, e o selo avisa.
+37. [x] **Documentos em dia.** README refeito (o que o app faz, quem vê o quê, mapa das pastas, banco, publicação, limites), COMERCIAL e Política de privacidade com o que professor e dono veem.
 
 ## Precisa do dono (não fazer sozinho)
 
+- **Esqueci a senha:** não existe ainda. O e-mail padrão do Supabase só entrega para quem é da equipe do projeto; antes de fazer o fluxo, é preciso um SMTP próprio (Resend, Brevo ou similar) configurado em Authentication → Emails e o endereço do site em URL Configuration.
 - Feito em 18/12: SQL 0012 rodado pelo dono; `npm run test:rls` 31/31 (inclui o cardápio: quem está fora da academia não manda nem lê).
 
 - Feito em 18/12: `supabase/TUDO.sql` (0001 a 0011) rodado no Supabase, 94 itens ok; `npm run test:rls` 30/30.
@@ -76,6 +81,10 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está num commit separado e dá para desfazer.
 
+- **Como o app funciona** (d548d8a): tela nova no Perfil, logo acima do Painel de administrador. Textos curtos com os números do Coach (2,5 kg, 1 kg, 14 dias). Fecha tudo ao abrir; quem quiser lê só o tópico que interessa.
+- **Primeiro uso** (c8fa8cf, 864378d): para quem não tem ficha, a faixa da semana some da HOME e de Treino (só mostrava folgas). O treino de hoje oferece "Criar uma ficha à mão" e logo abaixo vem Montar meu treino. Quem tem fichas sem dia vê "Escolha uma ficha para hoje" em vez de "Dia de descanso".
+- **Política de privacidade** (072409f): o texto provisório agora diz o que professor e dono da academia veem. Continua precisando de revisão jurídica.
+- **Sincronização** (0095a3f, a39feed): numa falha, o app tenta de novo sozinho, cada vez esperando o dobro, até 5 min. Com a conta bloqueada ou sessão vencida, isso vira uma tentativa a cada 5 min, sem custo perceptível.
 - **Cardápio não é IA** (df8e1c2): é montado por regras dentro do aparelho, sem enviar nada para fora. No app ele se chama "Cardápio de exemplo", nunca "IA", e sempre diz "exemplo para inspirar, não é prescrição; para um plano alimentar, procure um nutricionista". Uma IA de verdade precisaria de servidor, chave paga e cuidado com LGPD (os dados de comida iriam para outra empresa).
 - **Professor mandando cardápio** (df8e1c2): pedido pelo dono, mas no Brasil prescrever dieta é atribuição do nutricionista (CFN); o personal fica exposto. Por isso o professor digita a meta (o app não mostra a nutrição do aluno para ele), o texto fala em "exemplo" e lembra do nutricionista. Vale ver com um advogado antes de vender para academias. Isso muda o antigo "o app não prescreve dieta" da especificação.
 - **Limites do cardápio**: só monta entre 1200 e 5000 kcal por dia; fora disso manda procurar um nutricionista.
@@ -183,3 +192,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 18/12/2026 (manhã): bloco de nutrição pedido pelo dono: bebidas em ml, ~110 comidas e bebidas do dia a dia, "Seu dia" com avisos pelo objetivo, cardápio de exemplo com orçamento, professor envia cardápio (SQL 0012, conferido no PGlite: 100 itens ok e fluxo inteiro ok). Tela de entrar refeita. Hierarquia conferida em 375 e 1440 px (Home, Nutrição, Cardápio, Treino, Perfil, Entrar, Cadastro). 709 testes passam; tipos e build ok.
 - 18/12/2026 (tarde): com o OK do dono, `etapa-4-progressao` juntada na `main` (avanço direto, f60d3fe). Na `main`: 709 testes, tipos e build ok, sem segredos no build; GitHub Pages publicado e servindo o mesmo build (`index-xmgKz0v8.js`). O SQL 0012 ainda depende do dono.
 - 18/12/2026 (tarde): dono rodou o `TUDO.sql` com a 0012; `test:rls` 31/31 no Supabase. Bebidas em ml e cardápio do professor já sincronizam.
+- 18/12/2026 12h: itens 34 a 37 (ajuda no app, primeiro uso, sincronização que insiste, README novo). 725 testes, tipos e build ok, sem segredos no build. Conferido no navegador em 375 e 1440 px. Publicado na Vercel (`index-DA5wK6aj.js`). Fica no ramo `etapa-4-progressao`; a `main` só com o OK do dono.
