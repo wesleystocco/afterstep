@@ -52,7 +52,15 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 27. [x] **Desenho do equipamento.** Resumo "Bom trabalho", treino de hoje e cada ficha mostram o desenho em traço do equipamento mais usado (barra, halteres, polia, máquina, peso do corpo, kettlebell, anilha) no lugar do quadrado colorido.
 28. [x] **Rewind: resumo final em imagem.** O último slide junta o mês inteiro; baixa como story (1080×1920) ou PNG quadrado (1080×1080). Não compartilha mais texto.
 
+29. [x] **Comida e bebida do dia a dia.** Cerca de 110 itens comuns (cervejas, refrigerantes, sucos de caixinha, destilados, pizza, lanches, salgados, doces, pratos feitos) com porções prontas (lata, long neck, fatia, unidade). Bebidas registradas em ml. Migração `0012_nutrition_ml_menus.sql`.
+30. [x] **Seu dia em Nutrição.** Avisos pela meta e pelo objetivo: passou da meta, média da semana acima, açúcar em bebidas (limite de 50 g da OMS), álcool, frituras e ultraprocessados, pouca proteína, água abaixo da meta, dias sem treinar. O texto muda para quem quer emagrecer. A HOME mostra quanto passou da meta.
+31. [x] **Cardápio de exemplo.** Montado no aparelho por regras, a partir da meta de calorias e proteína, do orçamento (até R$ 20, até R$ 40, sem limite) e do que a pessoa não come (carne, peixe, leite, ovo). Registra uma refeição inteira com um toque. Professor monta e envia para o aluno (tabela `meal_plans`, o dono não vê).
+32. [x] **Tela de entrar refeita.** Foto e marca grandes com um degrau verde que se desenha uma vez; formulário numa folha; botão de mostrar a senha; no computador, foto à esquerda e formulário à direita.
+33. [x] **Hierarquia no computador e no celular.** Perfil para em 860 px no computador; aviso de nenhuma ficha ocupa a linha; atalho do cardápio ao lado da água.
+
 ## Precisa do dono (não fazer sozinho)
+
+- **Rodar o SQL 0012** (`supabase/TUDO.sql` de novo; ele só cria o que falta) e depois `npm run test:rls`. Até lá, bebidas em ml ficam só no aparelho (aparecem como aguardando) e o cardápio do professor não chega ao aluno. Registros em gramas sincronizam normalmente.
 
 - Feito em 18/12: `supabase/TUDO.sql` (0001 a 0011) rodado no Supabase, 94 itens ok; `npm run test:rls` 30/30.
 - Feito em 18/12, com o OK do dono: `etapa-4-progressao` juntada na `main`. Daqui em diante, juntar na `main` de novo só com o OK do dono.
@@ -67,6 +75,13 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 ## Para você revisar
 
 Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está num commit separado e dá para desfazer.
+
+- **Cardápio não é IA** (df8e1c2): é montado por regras dentro do aparelho, sem enviar nada para fora. No app ele se chama "Cardápio de exemplo", nunca "IA", e sempre diz "exemplo para inspirar, não é prescrição; para um plano alimentar, procure um nutricionista". Uma IA de verdade precisaria de servidor, chave paga e cuidado com LGPD (os dados de comida iriam para outra empresa).
+- **Professor mandando cardápio** (df8e1c2): pedido pelo dono, mas no Brasil prescrever dieta é atribuição do nutricionista (CFN); o personal fica exposto. Por isso o professor digita a meta (o app não mostra a nutrição do aluno para ele), o texto fala em "exemplo" e lembra do nutricionista. Vale ver com um advogado antes de vender para academias. Isso muda o antigo "o app não prescreve dieta" da especificação.
+- **Limites do cardápio**: só monta entre 1200 e 5000 kcal por dia; fora disso manda procurar um nutricionista.
+- **Preços e valores estimados**: preços médios de mercado por kg (mudam por cidade e época). Os valores dos itens fora da TACO (cerveja, pizza, lanches) são médias de rótulos, marcados no app como estimativa.
+- **Avisos do dia**: limites usados: passou mais de 100 kcal ou 5% da meta; 25 g de açúcar em bebidas já avisa e 50 g vira alerta; álcool vira alerta a partir de 300 kcal; 3 itens de fritura, lanche ou ultraprocessado; 3 dias sem treinar. São fáceis de ajustar em `src/nutrition/insights.ts`.
+- **Tela de entrar** (d936349): mantive o limão e a foto da academia; a marca ficou enorme e o resto quieto. Não pus "Esqueci a senha" porque ainda não existe esse fluxo (seria um link quebrado).
 
 - **HOME no computador** (1dff768): em faixas que sempre fecham a largura. Treino do dia 2/3 com check-in e coach 1/3; semana inteira; atalhos em 2 colunas; Água, Nutrição e Corpo lado a lado com a mesma altura (entre 960 e 1179 px, dois em cima e Corpo deitado embaixo). No celular, o selo de sincronização ficou curto ("Offline · 1"); a frase inteira fica no toque longo e no leitor de tela.
 - **Ficha sem "manual"** (f87c49f): a etiqueta só aparece quando a ficha veio do professor ou das regras.
@@ -165,3 +180,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 (tarde): papéis separados (admin do app, dono, professor), convites com quantidade, um professor por aluno por dia, fotos, perfil do professor, marca com 8 paletas e logo, desenho do equipamento no treino, Rewind com resumo final em story ou PNG. Migração 0011 no `TUDO.sql`. 668 testes passam; fluxo dos papéis conferido num Postgres local (PGlite).
 - 18/12/2026 08h: SQL 0001 a 0011 rodado pelo dono (94 itens ok). `test:rls` achou um teste velho (chamava a função antiga de criar academia); corrigido e com testes novos dos papéis da 0011: 30/30 no Supabase. Item 1 feito: `etapa-2-nutricao` e `etapa-3-treino-automatico` juntadas na `main` (avanço direto, sem conflito), 369 testes, tipos e build ok, push.
 - 18/12/2026 09h: com o OK do dono, `etapa-4-progressao` juntada na `main` (avanço direto). Na `main`: 668 testes, tipos e build ok, sem segredos no build; GitHub Pages publicado e servindo o mesmo build (`index-BZTMa0rD.js`).
+- 18/12/2026 (manhã): bloco de nutrição pedido pelo dono: bebidas em ml, ~110 comidas e bebidas do dia a dia, "Seu dia" com avisos pelo objetivo, cardápio de exemplo com orçamento, professor envia cardápio (SQL 0012, conferido no PGlite: 100 itens ok e fluxo inteiro ok). Tela de entrar refeita. Hierarquia conferida em 375 e 1440 px (Home, Nutrição, Cardápio, Treino, Perfil, Entrar, Cadastro). 709 testes passam; tipos e build ok.
