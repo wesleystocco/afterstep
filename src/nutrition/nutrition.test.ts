@@ -7,6 +7,7 @@ import {
   entryTags,
 } from './nutrition';
 import { EVERYDAY_FOODS, foodInfo } from './everydayFoods';
+import { TACO_FOODS } from './tacoFoods';
 
 const food = (slug: string, name: string, kcal: number, p: number, c: number, f: number): Food => ({
   id: `f-${slug}`, slug, name, kcal, protein_g: p, carbs_g: c, fat_g: f, source: 'TACO', updated_at: '2026-12-16T00:00:00.000Z', deleted_at: null, server_seq: 1,
@@ -177,5 +178,30 @@ describe('comidas e bebidas do dia a dia', () => {
     expect(entryTags('Caipirinha')).toEqual(['alcool', 'acucar']);
     expect(entryTags('Arroz branco, cozido')).toEqual([]);
     expect(entryTags('Algo que a pessoa criou')).toEqual([]);
+  });
+});
+
+describe('alimentos básicos', () => {
+  it('finds the everyday basics people look for', async () => {
+    const basics = [
+      'limão', 'ameixa', 'pêssego', 'caqui', 'banana-da-terra', 'uva-passa', 'tâmara', 'mirtilo',
+      'espinafre', 'berinjela', 'quiabo', 'milho verde', 'mandioquinha', 'inhame', 'champignon', 'palmito', 'alho', 'agrião',
+      'quinoa', 'arroz parboilizado', 'macarrão integral', 'chia', 'farelo de aveia', 'pão de hambúrguer', 'pão sírio', 'rap10',
+      'iogurte grego', 'cottage', 'kefir', 'leite em pó desnatado',
+      'alcatra', 'fraldinha', 'cupim', 'carne seca', 'fígado', 'sardinha', 'atum em água', 'frango desfiado', 'peito de peru',
+      'purê de batata', 'arroz com feijão', 'baião de dois', 'mandioca frita', 'sanduíche natural', 'sopa de feijão',
+      'açúcar mascavo', 'adoçante', 'geleia', 'shoyu', 'mostarda', 'creatina', 'albumina',
+    ];
+    const missing: string[] = [];
+    for (const q of basics) if ((await searchFoods(q)).length === 0) missing.push(q);
+    expect(missing).toEqual([]);
+  });
+
+  it('never repeats a slug or a name of the TACO table', () => {
+    const taco = new Set(TACO_FOODS.flatMap(([slug, name]) => [slug, name.toLowerCase()]));
+    for (const [slug, name] of EVERYDAY_FOODS) {
+      expect(taco.has(slug), slug).toBe(false);
+      expect(taco.has(name.toLowerCase()), name).toBe(false);
+    }
   });
 });

@@ -168,8 +168,11 @@ export async function searchFoods(query: string, limit = 40): Promise<Food[]> {
     return words.every((w) => n.includes(w));
   });
   const first = words[0];
+  const starts = (f: Food) => Number(!fold(f.name).startsWith(first));
+  // Entre os que começam igual, os do dia a dia (pão francês antes de pão sírio) vêm primeiro.
+  const common = (f: Food) => Number(!COMMON.includes(f.slug));
   return hits
-    .sort((a, b) => Number(!fold(a.name).startsWith(first)) - Number(!fold(b.name).startsWith(first)) || a.name.length - b.name.length || a.name.localeCompare(b.name, 'pt-BR'))
+    .sort((a, b) => starts(a) - starts(b) || common(a) - common(b) || a.name.length - b.name.length || a.name.localeCompare(b.name, 'pt-BR'))
     .slice(0, limit);
 }
 
