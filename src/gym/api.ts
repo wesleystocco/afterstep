@@ -76,3 +76,10 @@ export const adminCreateGym = (name: string, plan: string, seats: number) =>
 export const adminOwnerInvite = (gymId: string) => plain(guard<string>(() => supabase.rpc('admin_owner_invite', { p_gym: gymId })));
 export const adminUpdateGymPlan = (gymId: string, plan: string, seats: number) =>
   plain(guardVoid(() => supabase.rpc('admin_update_gym_plan', { p_gym: gymId, p_plan: plan, p_seats: seats })));
+
+/** Cardápio de exemplo que o professor monta e manda (0012). O aluno lê em Nutrição. */
+export const sendMealPlan = (studentId: string, plan: unknown, note: string) =>
+  plain(guard<string>(() => supabase.rpc('coach_send_meal_plan', { p_student: studentId, p_plan: plan, p_note: note.trim() || null })));
+export interface CoachMealPlan { id: string; plan: unknown; note: string | null; created_at: string; coach_name: string }
+export const myMealPlans = () => guard<CoachMealPlan[]>(() => supabase.rpc('my_meal_plans'));
+export const dismissMealPlan = (id: string) => guardVoid(() => supabase.rpc('dismiss_meal_plan', { p_id: id }));

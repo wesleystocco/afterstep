@@ -5,3 +5,4 @@ dist
 .superpowers
 dev-dist
 .playwright-mcp
+.vitest/

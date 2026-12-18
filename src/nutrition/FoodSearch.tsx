@@ -10,14 +10,16 @@ import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { Sheet } from '../ui/Sheet';
 import { localDay } from '../water/water';
-import { addFood, addManual, commonFoods, isMeal, mealLabel, portion, recentFoods, searchFoods, type Macros } from './nutrition';
+import { addFood, addManual, commonFoods, isMeal, mealLabel, portion, recentFoods, searchFoods, unitOf, type Macros } from './nutrition';
+import { foodInfo, type FoodUnit } from './everydayFoods';
 import { fmtG, fmtKcal, parseGrams } from './format';
 import { parseDecimal } from '../body/body';
 import './nutrition.css';
 
-type Pick = { name: string; food_id: string | null; per100: Macros; grams: number };
-type ManualText = { name: string; grams: string; kcal: string; protein: string; carbs: string; fat: string };
-const EMPTY_MANUAL: ManualText = { name: '', grams: '100', kcal: '', protein: '', carbs: '', fat: '' };
+type Pick = { name: string; food_id: string | null; per100: Macros; grams: number; unit: FoodUnit; portions: Array<{ label: string; amount: number }> };
+type ManualText = { name: string; grams: string; kcal: string; protein: string; carbs: string; fat: string; unit: FoodUnit };
+const EMPTY_MANUAL: ManualText = { name: '', grams: '100', kcal: '', protein: '', carbs: '', fat: '', unit: 'g' };
+const QUICK: Record<FoodUnit, number[]> = { g: [50, 100, 150, 200], ml: [200, 300, 350, 500] };
 
 export function FoodSearch() {
   const navigate = useNavigate();
@@ -57,8 +59,8 @@ export function FoodSearch() {
 
   async function confirm() {
     const g = parseGrams(grams);
-    if (!picked || g === null) return setError('Use de 1 a 5000 g.');
-    await addFood({ id: picked.food_id as string, name: picked.name, ...picked.per100 }, g, meal, day);
+    if (!picked || g === null) return setError(`Use de 1 a 5000 ${picked?.unit ?? 'g'}.`);
+    await addFood({ id: picked.food_id ?? '', name: picked.name, ...picked.per100, unit: picked.unit }, g, meal, day);
     back();
   }
 
@@ -68,15 +70,19 @@ export function FoodSearch() {
     const num = (t: string) => (t.trim() === '' ? 0 : parseDecimal(t, 0, 50000));
     const v = { kcal: num(manual.kcal), protein_g: num(manual.protein), carbs_g: num(manual.carbs), fat_g: num(manual.fat) };
     if (!manual.name.trim()) return setError('Escreva o nome do alimento.');
-    if (g === null) return setError('Porção: use de 1 a 5000 g.');
+    if (g === null) return setError(`Porção: use de 1 a 5000 ${manual.unit}.`);
     if (Object.values(v).some((x) => x === null) || manual.kcal.trim() === '') return setError('Calorias e macros: use números a partir de 0.');
-    await addManual({ name: manual.name, grams: g, ...(v as Macros) }, meal, day);
+    await addManual({ name: manual.name, grams: g, unit: manual.unit, ...(v as Macros) }, meal, day);
     back();
   }
 
   const shown = current === 'recent'
-    ? (recents ?? []).map((r) => ({ key: `r-${r.name}`, name: r.name, food_id: r.food_id, per100: r as Macros, grams: r.lastGrams }))
-    : (query.trim() === '' ? common ?? [] : results ?? []).map((f) => ({ key: f.id, name: f.name, food_id: f.id, per100: f as Macros, grams: 100 }));
+    ? (recents ?? []).map((r) => ({ key: `r-${r.name}`, name: r.name, food_id: r.food_id, per100: r as Macros, grams: r.lastGrams, unit: r.unit, portions: [] }))
+    : (query.trim() === '' ? common ?? [] : results ?? []).map((f) => {
+      const info = foodInfo(f.slug);
+      const first = info.portions[0]?.amount;
+      return { key: f.id, name: f.name, food_id: f.id, per100: f as Macros, grams: first ?? (unitOf(f) === 'ml' ? 200 : 100), unit: unitOf(f), portions: info.portions };
+    });
   const preview = picked && parseGrams(grams) !== null ? portion(picked.per100, parseGrams(grams)!) : null;
 
   return (
@@ -113,7 +119,7 @@ export function FoodSearch() {
             {shown.map((f) => (
               <li key={f.key}>
                 <button type="button" className="food-row" onClick={() => pick(f)}>
-                  <span className="food-row__name"><strong>{f.name}</strong><span>{fmtKcal(f.per100.kcal)} kcal · 100 g · P {fmtG(f.per100.protein_g)} · C {fmtG(f.per100.carbs_g)} · G {fmtG(f.per100.fat_g)}</span></span>
+                  <span className="food-row__name"><strong>{f.name}</strong><span>{fmtKcal(f.per100.kcal)} kcal · 100 {f.unit} · P {fmtG(f.per100.protein_g)} · C {fmtG(f.per100.carbs_g)} · G {fmtG(f.per100.fat_g)}</span></span>
                   <span className="food-row__add" aria-hidden="true"><Icon name="plus" size={18} weight="bold" /></span>
                 </button>
               </li>
@@ -126,13 +132,22 @@ export function FoodSearch() {
       <Button variant="ghost" className="food-search__manual" onClick={() => { setManual({ ...EMPTY_MANUAL, name: query.trim() }); setError(null); }}>
         <Icon name="edit" size={18} /> Criar alimento manualmente
       </Button>
-      <p className="form-note food-search__credit">Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO 4ª edição, NEPA/UNICAMP, 2011).</p>
+      <p className="form-note food-search__credit">
+        Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO 4ª edição, NEPA/UNICAMP, 2011).
+        Bebidas em ml. Lanches, bebidas e doces sem TACO usam médias de rótulos: são estimativas.
+      </p>
 
       <Sheet open={picked !== null} onClose={() => setPicked(null)} title={picked?.name ?? ''}>
         <div className="stack">
-          <Field id="pick-grams" label="Porção (g)" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
+          <Field id="pick-grams" label={`Porção (${picked?.unit ?? 'g'})`} inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
           <div className="portion__chips" aria-label="Porções rápidas">
-            {[50, 100, 150, 200].map((g) => <button key={g} type="button" className="chip" onClick={() => setGrams(String(g))}>{g} g</button>)}
+            {picked && (picked.portions.length > 0
+              ? picked.portions.map((p) => (
+                <button key={p.label} type="button" className={`chip${parseGrams(grams) === p.amount ? ' chip--on' : ''}`} onClick={() => setGrams(String(p.amount))}>
+                  {p.label} <span className="chip__sub">{p.amount} {picked.unit}</span>
+                </button>
+              ))
+              : QUICK[picked.unit].map((g) => <button key={g} type="button" className="chip" onClick={() => setGrams(String(g))}>{g} {picked.unit}</button>))}
           </div>
           {preview && (
             <div className="portion__preview">
@@ -149,7 +164,13 @@ export function FoodSearch() {
         {manual && (
           <div className="stack">
             <Field id="m-name" label="Nome" value={manual.name} onChange={(e) => setManual({ ...manual, name: e.target.value })} />
-            <Field id="m-grams" label="Porção (g)" inputMode="decimal" value={manual.grams} onChange={(e) => setManual({ ...manual, grams: e.target.value })} />
+            <div className="unit-switch" role="radiogroup" aria-label="Unidade">
+              {(['g', 'ml'] as const).map((u) => (
+                <button key={u} type="button" role="radio" aria-checked={manual.unit === u} className={`chip${manual.unit === u ? ' chip--on' : ''}`}
+                  onClick={() => setManual({ ...manual, unit: u })}>{u === 'g' ? 'Comida (g)' : 'Bebida (ml)'}</button>
+              ))}
+            </div>
+            <Field id="m-grams" label={`Porção (${manual.unit})`} inputMode="decimal" value={manual.grams} onChange={(e) => setManual({ ...manual, grams: e.target.value })} />
             <p className="form-note">Valores da porção inteira (como no rótulo).</p>
             <div className="goal-grid">
               <Field id="m-kcal" label="Calorias (kcal)" inputMode="decimal" value={manual.kcal} onChange={(e) => setManual({ ...manual, kcal: e.target.value })} />

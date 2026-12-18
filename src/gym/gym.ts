@@ -109,6 +109,8 @@ export async function refreshGym(): Promise<MyGym | null> {
 
 const ERRORS: Record<string, string> = {
   gym_code_invalid: 'Código não encontrado. Confira com a recepção da academia.',
+  plan_invalid: 'O cardápio não pôde ser enviado. Monte de novo e tente outra vez.',
+  note_too_long: 'O recado pode ter até 280 letras.',
   already_in_gym: 'Você já faz parte de uma academia. Saia dela antes de entrar em outra.',
   gym_full: 'A academia chegou ao limite de alunos do plano. Avise a recepção.',
   owner_cannot_leave: 'O dono não pode sair da própria academia.',

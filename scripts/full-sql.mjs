@@ -29,6 +29,7 @@ const rows = [
   ...appTables.map((t) => `(${q(`app lê e grava ${t}`)}, to_regclass(${q(`public.${t}`)}) is not null and has_table_privilege('authenticated', ${q(`public.${t}`)}, 'select, insert, update'))`),
   ...functions.map((f) => `(${q(`função ${f}`)}, exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = ${q(f)}))`),
   ...['enforce_invite', 'handle_new_user'].map((t) => `(${q(`gatilho ${t} no cadastro`)}, exists (select 1 from pg_trigger where tgrelid = 'auth.users'::regclass and tgname = ${q(t)}))`),
+  `('registros de refeição aceitam ml', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'meal_entries' and column_name = 'unit'))`,
   `('alimentos da tabela TACO carregados', to_regclass('public.foods') is not null and (select count(*) from public.foods) > 0)`,
 ];
 const check = `-- ===================== CONFERÊNCIA =====================

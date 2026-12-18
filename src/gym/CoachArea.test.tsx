@@ -6,7 +6,7 @@ import { CoachArea } from './CoachArea';
 
 const api = vi.hoisted(() => ({
   coachStudents: vi.fn(), studentWorkouts: vi.fn(), sendRoutine: vi.fn(), claimStudent: vi.fn(), releaseStudent: vi.fn(),
-  gymInvites: vi.fn(), createInvite: vi.fn(), revokeInvite: vi.fn(),
+  gymInvites: vi.fn(), createInvite: vi.fn(), revokeInvite: vi.fn(), sendMealPlan: vi.fn(),
 }));
 vi.mock('./api', () => api);
 
@@ -101,6 +101,30 @@ describe('CoachArea', () => {
     await waitFor(() => expect(api.releaseStudent).toHaveBeenCalledWith('s3'));
   });
 
+  it('builds an example menu from the goal it types and sends it with a note', async () => {
+    await setMeta('gym', coach);
+    api.sendMealPlan.mockResolvedValue({ ok: true, data: 'p1' });
+    at();
+    fireEvent.click(await screen.findByRole('button', { name: /^Bia/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Montar cardápio para Bia' }));
+    const box = screen.getByRole('group', { name: 'Cardápio para Bia' });
+    fireEvent.change(within(box).getByLabelText('Meta do dia (kcal)'), { target: { value: '900' } });
+    fireEvent.click(within(box).getByRole('button', { name: 'Montar' }));
+    expect(within(box).getByRole('alert').textContent).toMatch(/1200 a 5000/);
+    fireEvent.change(within(box).getByLabelText('Meta do dia (kcal)'), { target: { value: '2200' } });
+    fireEvent.click(within(box).getByRole('button', { name: 'Montar' }));
+    expect(within(box).getByRole('region', { name: 'Almoço' })).toBeTruthy();
+    fireEvent.change(within(box).getByLabelText('Recado para o aluno (opcional)'), { target: { value: 'Beba água' } });
+    fireEvent.click(within(box).getByRole('button', { name: 'Enviar cardápio para Bia' }));
+    await waitFor(() => expect(api.sendMealPlan).toHaveBeenCalledTimes(1));
+    const [student, plan, note] = api.sendMealPlan.mock.calls[0];
+    expect(student).toBe('s1');
+    expect(note).toBe('Beba água');
+    expect(plan.meals).toHaveLength(4);
+    expect(Math.abs(plan.totals.kcal - 2200)).toBeLessThanOrEqual(220);
+    expect(await within(box).findByText(/Cardápio enviado/)).toBeTruthy();
+  });
+
   it('does not offer to send a sheet to a student another coach attends today', async () => {
     await setMeta('gym', coach);
     await db.routines.bulkPut([routine('r1', 'Superior A', 0)]);
@@ -111,6 +135,7 @@ describe('CoachArea', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Caio/ }));
     expect(await screen.findByText(/Ana está atendendo Caio hoje/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Enviar ficha para Caio' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Montar cardápio para Caio' })).toBeNull();
   });
 
   it('invites students only (never coaches)', async () => {

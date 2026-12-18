@@ -94,3 +94,38 @@
   .app-shell .food-search { max-width: 760px; }
 }
 .food-list__title { margin: 4px 2px 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+/* Seu dia: avisos com a cor do tom (alerta coral, bom limão, dica laranja), texto curto e o número no título. */
+.insights { margin: 0; padding: 16px 18px; display: grid; gap: 10px; }
+.insights__title { margin: 0; font-family: var(--font-display); font-size: 18px; }
+.insights__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.insight { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); --tone: var(--orange); }
+.insight--alerta { --tone: var(--coral); background: rgba(240, 95, 113, 0.08); border-color: rgba(240, 95, 113, 0.28); }
+.insight--bom { --tone: var(--lime); background: rgba(var(--lime-rgb), 0.07); border-color: rgba(var(--lime-rgb), 0.25); }
+.insight__icon { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.insight strong { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--chalk); line-height: 1.25; }
+.insight p { margin: 3px 0 0; font-size: 13px; line-height: 18px; color: var(--soft); }
+
+.nutrition__menu-link { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 16px; min-height: 64px; text-decoration: none; color: inherit;
+  transition: border-color var(--dur), transform var(--dur) var(--ease-out); }
+.nutrition__menu-link:hover { border-color: rgba(255, 156, 85, 0.5); transform: translateY(-1px); }
+.nutrition__menu-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 156, 85, 0.45); }
+.nutrition__menu-icon { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; color: var(--orange); background: rgba(255, 156, 85, 0.14); }
+.nutrition__menu-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.nutrition__menu-text strong { font-family: var(--font-display); font-size: 16px; }
+.nutrition__menu-text span { font-size: 13px; color: var(--muted); }
+
+/* Chips de porção e de unidade nesta área (não dependem da tela de exercícios). */
+.portion__chips .chip, .unit-switch .chip { flex: none; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); font: inherit; font-size: 14px; }
+.portion__chips .chip--on, .unit-switch .chip--on { background: var(--orange); color: var(--void); border-color: var(--orange); font-weight: 600; }
+.chip__sub { opacity: 0.7; font-size: 12px; margin-left: 4px; }
+.unit-switch { display: flex; gap: 8px; }
+.unit-switch .chip { cursor: pointer; color: var(--chalk); border: 1px solid rgba(255, 255, 255, 0.12); min-height: 40px; }
+
+@media (min-width: 960px) {
+  .app-shell .insights { grid-column: 1 / -1; }
+  .app-shell .insights__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .nutrition__water { grid-column: auto; }
+}

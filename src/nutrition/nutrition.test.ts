@@ -4,7 +4,9 @@ import { defaultConsent, getProfile, saveProfile } from '../profile/profile';
 import {
   addFood, addManual, byMeal, foodTotals, listDay, MEALS, portion, recentFoods, removeEntry, searchFoods, setGoals,
   suggestGoals, updateGrams, weekDays,
+  entryTags,
 } from './nutrition';
+import { EVERYDAY_FOODS, foodInfo } from './everydayFoods';
 
 const food = (slug: string, name: string, kcal: number, p: number, c: number, f: number): Food => ({
   id: `f-${slug}`, slug, name, kcal, protein_g: p, carbs_g: c, fat_g: f, source: 'TACO', updated_at: '2026-12-16T00:00:00.000Z', deleted_at: null, server_seq: 1,
@@ -114,5 +116,66 @@ describe('built-in food base', () => {
     const entry = await addFood(banana, 120, 'lanche', '2026-12-16');
     expect(entry.food_id).toBeNull();
     expect(entry.kcal).toBeGreaterThan(0);
+  });
+});
+
+describe('comidas e bebidas do dia a dia', () => {
+  it('finds beer, soda and pizza, with drinks in ml and their usual portions', async () => {
+    await db.foods.clear();
+    const [beer] = await searchFoods('cerveja pilsen');
+    expect(beer.name).toBe('Cerveja pilsen');
+    expect(foodInfo(beer.slug)).toMatchObject({ unit: 'ml', tags: ['alcool'] });
+    expect(foodInfo(beer.slug).portions).toContainEqual({ label: 'Lata', amount: 350 });
+    expect(foodInfo('refrigerante-cola')).toMatchObject({ unit: 'ml', tags: ['acucar'] });
+    expect((await searchFoods('pizza')).length).toBeGreaterThanOrEqual(3);
+    expect(foodInfo('arroz-branco-cozido').unit).toBe('g');
+  });
+
+  it('records a drink in ml and keeps the unit when the portion changes', async () => {
+    await db.foods.clear();
+    const [soda] = await searchFoods('refrigerante de cola');
+    const e = await addFood({ ...soda, unit: 'ml' }, 350, 'almoco', '2026-12-16');
+    expect(e).toMatchObject({ grams: 350, unit: 'ml', kcal: 119 });
+    expect((await updateGrams(e, 600)).unit).toBe('ml');
+    const [recent] = await recentFoods();
+    expect(recent).toMatchObject({ name: 'Refrigerante de cola', unit: 'ml', lastGrams: 600 });
+  });
+
+  it('leaves the unit out for foods in grams, so the server row stays the same', async () => {
+    const e = await addFood(rice, 100, 'almoco', '2026-12-16');
+    expect('unit' in e).toBe(false);
+  });
+
+  it('creates a manual drink in ml', async () => {
+    const e = await addManual({ name: 'Suco da casa', grams: 300, kcal: 120, protein_g: 0, carbs_g: 30, fat_g: 0, unit: 'ml' }, 'lanche', '2026-12-16');
+    expect(e.unit).toBe('ml');
+  });
+
+  it('every built-in food has sane values, a unique name and portions within 1 to 5000', () => {
+    const names = new Set<string>();
+    for (const [slug, name, kcal, p, c, f, unit, , portions] of EVERYDAY_FOODS) {
+      expect(names.has(name), name).toBe(false);
+      names.add(name);
+      expect(kcal, slug).toBeGreaterThanOrEqual(0);
+      expect(kcal, slug).toBeLessThanOrEqual(1000);
+      const fromMacros = 4 * p + 4 * c + 9 * f;
+      // Nas alcoólicas o álcool soma calorias que não estão nos macros; nas outras, os macros explicam as calorias.
+      if (foodInfo(slug).tags.includes('alcool')) expect(kcal, slug).toBeGreaterThanOrEqual(fromMacros - 5);
+      else expect(Math.abs(kcal - fromMacros), slug).toBeLessThanOrEqual(Math.max(15, kcal * 0.15));
+      expect(['g', 'ml']).toContain(unit);
+      for (const part of portions.split('|')) {
+        const n = Number(part.split(':')[1]);
+        expect(n, `${slug} ${part}`).toBeGreaterThan(0);
+        expect(n, `${slug} ${part}`).toBeLessThanOrEqual(5000);
+      }
+    }
+    expect(EVERYDAY_FOODS.length).toBeGreaterThanOrEqual(90);
+  });
+
+  it('knows the marks of a recorded entry by its name', () => {
+    expect(entryTags('Cerveja pilsen')).toEqual(['alcool']);
+    expect(entryTags('Caipirinha')).toEqual(['alcool', 'acucar']);
+    expect(entryTags('Arroz branco, cozido')).toEqual([]);
+    expect(entryTags('Algo que a pessoa criou')).toEqual([]);
   });
 });

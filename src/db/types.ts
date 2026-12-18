@@ -128,6 +128,8 @@ export interface MealEntry extends SyncRow {
   carbs_g: number;
   fat_g: number;
   food_id: string | null;
+  /** Só existe para líquidos: a porção está em ml. Ausente quer dizer gramas. */
+  unit?: 'g' | 'ml';
 }
 
 export interface TableRows {

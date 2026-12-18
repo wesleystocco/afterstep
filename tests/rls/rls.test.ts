@@ -374,6 +374,13 @@ d('RLS e funcoes do banco', () => {
     expect((await A.client.from('invites').insert({ code: 'HACK' + Date.now(), max_uses: 99 })).error).not.toBeNull();
   });
 
+  it('cardápio (0012): quem está fora da academia não manda nem lê cardápio de ninguém', async () => {
+    expect((await A.client.rpc('coach_send_meal_plan', { p_student: B.id, p_plan: { meals: [] }, p_note: null })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('my_meal_plans')).data).toEqual([]);
+    expect((await A.client.from('meal_plans').select('id')).data).toEqual([]);
+    expect((await A.client.from('meal_plans').insert({ gym_id: randomUUID(), student_id: B.id, coach_id: A.id, plan: {} })).error).not.toBeNull();
+  });
+
   it('foto e apresentação (0011): cada um só muda o próprio cartão', async () => {
     expect((await A.client.rpc('profile_set_card', { p_avatar: null, p_bio: 'Oi', p_cref: null })).error).toBeNull();
     await B.client.from('profiles').update({ bio: 'invadido' }).eq('id', A.id);

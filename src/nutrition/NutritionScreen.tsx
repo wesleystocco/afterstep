@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { latestMeasurement } from '../body/body';
 import { db } from '../db/local';
 import type { MealEntry } from '../db/types';
@@ -21,6 +21,8 @@ import {
   byMeal, foodTotals, getGoals, listDay, MEALS, removeEntry, setGoals, shiftDay, suggestGoals, updateGrams, weekDays,
 } from './nutrition';
 import { dayTitle, fmtG, fmtKcal, parseGrams, WEEKDAY_SHORT } from './format';
+import { dayInsights, type Insight } from './insights';
+import { myMealPlans } from '../gym/api';
 import './nutrition.css';
 
 type GoalText = { kcal: string; protein: string; carbs: string; fat: string };
@@ -49,8 +51,31 @@ function MacroBar({ label, value, goal, tone, kcalPerG, kcal }: {
   );
 }
 
+const ICON_OF: Record<Insight['tone'], 'alert' | 'check' | 'sparkle'> = { alerta: 'alert', bom: 'check', dica: 'sparkle' };
+
+const dayNumber = (d: string) => { const [y, m, n] = d.split('-').map(Number); return Math.round(new Date(y, m - 1, n).getTime() / 86400000); };
+
+/** "Seu dia": o que os registros dizem em relação à meta e ao objetivo da pessoa. */
+function DayInsights({ list }: { list: Insight[] }) {
+  if (list.length === 0) return null;
+  return (
+    <section className="glass insights" aria-label="Seu dia">
+      <h2 className="insights__title">Seu dia</h2>
+      <ul className="insights__list">
+        {list.map((i) => (
+          <li key={i.id} className={`insight insight--${i.tone}`}>
+            <span className="insight__icon" aria-hidden="true"><Icon name={ICON_OF[i.tone]} size={18} weight="bold" /></span>
+            <div><strong>{i.title}</strong><p>{i.text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function NutritionScreen() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const today = localDay();
   const [day, setDay] = useState(today);
   const profile = useLiveQuery(async () => (await getProfile()) ?? null, []);
@@ -61,6 +86,19 @@ export function NutritionScreen() {
     [week.join()],
   );
   const water = useLiveQuery(async () => sumMl(await listWater(day)), [day]);
+  const lastWorkout = useLiveQuery(async () => {
+    const done = (await db.workout_sessions.toArray()).filter((s) => s.deleted_at === null && s.status === 'finished').map((s) => s.started_at).sort();
+    return done.length ? localDay(new Date(done[done.length - 1])) : null;
+  }, []);
+  const weekKcal = useLiveQuery(async () => {
+    const days = week.filter((d) => d <= today);
+    const rows = (await db.meal_entries.where('day').anyOf(days).toArray()).filter((e) => e.deleted_at === null);
+    const byDay = new Map<string, number>();
+    for (const r of rows) byDay.set(r.day, (byDay.get(r.day) ?? 0) + r.kcal);
+    return byDay.size ? { daysLogged: byDay.size, avgKcal: [...byDay.values()].reduce((a, b) => a + b, 0) / byDay.size } : null;
+  }, [week.join(), today]);
+  const [coachPlans, setCoachPlans] = useState(0);
+  useEffect(() => { void myMealPlans().then((r) => setCoachPlans(r.ok ? r.data.length : 0)); }, []);
   const [editing, setEditing] = useState<MealEntry | null>(null);
   const [grams, setGrams] = useState('');
   const [goalsOpen, setGoalsOpen] = useState(false);
@@ -68,6 +106,13 @@ export function NutritionScreen() {
   const [error, setError] = useState<string | null>(null);
   const totals = foodTotals(entries ?? []);
   const shownKcal = useCountUp(totals.kcal);
+  useEffect(() => {
+    if (params.get('metas') !== '1' || profile === undefined) return;
+    const g = getGoals(profile);
+    setGoalText({ kcal: toText(g.kcal), protein: toText(g.protein), carbs: toText(g.carbs), fat: toText(g.fat) });
+    setGoalsOpen(true);
+    setParams({}, { replace: true });
+  }, [params, profile, setParams]);
 
   if (profile === undefined || entries === undefined) {
     return <Screen title="Nutrição"><Skeleton height="220px" /></Screen>;
@@ -91,6 +136,12 @@ export function NutritionScreen() {
   const groups = byMeal(entries);
   const left = goals.kcal !== null ? Math.round(goals.kcal - totals.kcal) : null;
   const waterGoal = profile?.water_goal_ml ?? 2500;
+  const insights = dayInsights({
+    entries, goals, goal: profile?.goal ?? null, waterMl: water ?? 0, waterGoalMl: waterGoal,
+    isToday: day === today, hour: new Date().getHours(),
+    daysSinceWorkout: lastWorkout ? dayNumber(today) - dayNumber(lastWorkout) : null,
+    week: weekKcal ?? null,
+  });
 
   function openGoals() {
     setGoalText({ kcal: toText(goals.kcal), protein: toText(goals.protein), carbs: toText(goals.carbs), fat: toText(goals.fat) });
@@ -127,7 +178,7 @@ export function NutritionScreen() {
 
   async function saveGrams() {
     const g = parseGrams(grams);
-    if (!editing || g === null) return setError('Use de 1 a 5000 g.');
+    if (!editing || g === null) return setError(`Use de 1 a 5000 ${editing?.unit === 'ml' ? 'ml' : 'g'}.`);
     await updateGrams(editing, g);
     setEditing(null);
   }
@@ -203,6 +254,17 @@ export function NutritionScreen() {
           {day === today && <Button variant="ghost" className="nutrition__water-btn" onClick={() => addWater(250)}>+250 ml</Button>}
         </GlassCard>
 
+        <Link to="/nutricao/cardapio" className="glass nutrition__menu-link">
+          <span className="nutrition__menu-icon" aria-hidden="true"><Icon name="list" size={22} weight="duotone" /></span>
+          <span className="nutrition__menu-text">
+            <strong>{coachPlans > 0 ? 'Seu professor mandou um cardápio' : 'Cardápio de exemplo'}</strong>
+            <span>{coachPlans > 0 ? 'Veja e registre as refeições com um toque.' : 'Um dia de comida na sua meta e no seu orçamento.'}</span>
+          </span>
+          <Icon name="chevron-right" size={18} />
+        </Link>
+
+        <DayInsights list={insights} />
+
         {MEALS.map((meal, mi) => {
           const items = groups[meal.key];
           const t = foodTotals(items);
@@ -225,7 +287,7 @@ export function NutritionScreen() {
                   {items.map((e) => (
                     <li key={e.id}>
                       <button type="button" className="meal__item" aria-label={`Editar ${e.name}`} onClick={() => edit(e)}>
-                        <span className="meal__name"><strong>{e.name}</strong><span>{fmtG(e.grams)} g</span></span>
+                        <span className="meal__name"><strong>{e.name}</strong><span>{fmtG(e.grams)} {e.unit === 'ml' ? 'ml' : 'g'}</span></span>
                         <span className="meal__kcal">{fmtKcal(e.kcal)} kcal</span>
                       </button>
                     </li>
@@ -240,7 +302,7 @@ export function NutritionScreen() {
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing?.name ?? ''}>
         {editing && (
           <div className="stack">
-            <Field id="entry-grams" label="Porção (g)" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
+            <Field id="entry-grams" label={`Porção (${editing.unit === 'ml' ? 'ml' : 'g'})`} inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
             {(() => {
               const g = parseGrams(grams);
               return g !== null && <p className="portion__kcal">{fmtKcal((editing.kcal * g) / editing.grams)} kcal</p>;

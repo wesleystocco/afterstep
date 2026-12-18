@@ -166,3 +166,34 @@ describe('Busca sem texto', () => {
     expect(screen.queryByText(/ainda não chegou/)).toBeNull();
   });
 });
+
+describe('bebidas em ml e Seu dia', () => {
+  beforeEach(async () => { await setOptional('nutrition', true); });
+
+  it('records a beer in ml using the can portion', async () => {
+    renderAt(`/nutricao/adicionar/jantar?dia=${today}`);
+    fireEvent.change(await screen.findByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'cerveja pilsen' } });
+    const row = await screen.findByRole('button', { name: /Cerveja pilsen/ });
+    expect(row.textContent).toMatch(/100 ml/);
+    fireEvent.click(row);
+    const dialog = await screen.findByRole('dialog', { name: 'Cerveja pilsen' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Lata/ }));
+    expect((within(dialog).getByLabelText('Porção (ml)') as HTMLInputElement).value).toBe('350');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Adicionar ao Jantar' }));
+    await waitFor(async () => expect(await db.meal_entries.count()).toBe(1));
+    expect((await db.meal_entries.toArray())[0]).toMatchObject({ name: 'Cerveja pilsen', grams: 350, unit: 'ml', kcal: 147 });
+  });
+
+  it('lists drinks in ml and says when the day passed the goal', async () => {
+    await saveProfile({ goal: 'emagrecimento', kcal_goal: 2000 });
+    await addFood(rice, 1500, 'almoco', today);
+    await addFood({ id: '', name: 'Refrigerante de cola', kcal: 34, protein_g: 0, carbs_g: 8.7, fat_g: 0, unit: 'ml' }, 600, 'almoco', today);
+    renderAt('/nutricao');
+    const lunch = await screen.findByRole('region', { name: 'Almoço' });
+    expect(within(lunch).getByText('600 ml')).toBeTruthy();
+    const day = await screen.findByRole('region', { name: 'Seu dia' });
+    expect(within(day).getByText('Passou 124 kcal da meta')).toBeTruthy();
+    expect(within(day).getByText('52 g de açúcar em bebidas')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Cardápio de exemplo/ }).getAttribute('href')).toBe('/nutricao/cardapio');
+  });
+});

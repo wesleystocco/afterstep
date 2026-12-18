@@ -11,6 +11,7 @@ import { TabPanel, Tabs } from '../ui/Tabs';
 import { claimStudent, coachStudents, releaseStudent, sendRoutine, studentWorkouts, type CoachStudent, type StudentWorkout } from './api';
 import { cachedGym } from './gym';
 import { GymInvites } from './GymInvites';
+import { CoachMenu } from './CoachMenu';
 import './gym.css';
 import './owner.css';
 
@@ -71,6 +72,7 @@ function Student({ student, onChange }: { student: CoachStudent; onChange: () =>
         <p className="form-note">Monte uma ficha em <Link to="/treino">Treino</Link> para enviar aos alunos. Ela aparece aqui depois de sincronizar.</p>
       ) : null}
       {sent && <p className="form-success" role="status">{sent}</p>}
+      {!takenByOther(student) && <CoachMenu studentId={student.user_id} studentName={student.name} onSent={onChange} />}
     </div>
   );
 }

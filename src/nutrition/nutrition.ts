@@ -3,13 +3,34 @@ import { saveRow, softDelete } from '../db/repo';
 import type { Food, Meal, MealEntry, Profile } from '../db/types';
 import { saveProfile } from '../profile/profile';
 import { TACO_FOODS } from './tacoFoods';
+import { EVERYDAY_FOODS, EVERYDAY_SOURCE, foodInfo, type FoodTag, type FoodUnit } from './everydayFoods';
 
 /** Prefixo dos alimentos que vêm com o app: não existem no servidor, então o registro não guarda referência. */
 const BUILT_IN = 'taco:';
-const builtIn: Food[] = TACO_FOODS.map(([slug, name, kcal, protein_g, carbs_g, fat_g]) => ({
-  id: BUILT_IN + slug, slug, name, kcal, protein_g, carbs_g, fat_g,
-  source: 'TACO 4ª ed.', updated_at: '2011-01-01T00:00:00.000Z', deleted_at: null, server_seq: null,
-}));
+const builtIn: Food[] = [
+  ...TACO_FOODS.map(([slug, name, kcal, protein_g, carbs_g, fat_g]) => ({
+    id: BUILT_IN + slug, slug, name, kcal, protein_g, carbs_g, fat_g,
+    source: 'TACO 4ª ed.', updated_at: '2011-01-01T00:00:00.000Z', deleted_at: null, server_seq: null,
+  })),
+  ...EVERYDAY_FOODS.map(([slug, name, kcal, protein_g, carbs_g, fat_g]) => ({
+    id: BUILT_IN + slug, slug, name, kcal, protein_g, carbs_g, fat_g,
+    source: EVERYDAY_SOURCE, updated_at: '2026-12-18T00:00:00.000Z', deleted_at: null, server_seq: null,
+  })),
+];
+
+const fold0 = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const TAGS_BY_NAME = new Map(builtIn.map((f) => [fold0(f.name), foodInfo(f.slug).tags]));
+
+/** Marcas (álcool, açúcar, fritura…) de um registro, achadas pelo nome; alimento criado à mão não tem. */
+export const entryTags = (name: string): FoodTag[] => TAGS_BY_NAME.get(fold0(name)) ?? [];
+
+const BY_SLUG = new Map(builtIn.map((f) => [f.slug, f]));
+/** Alimento que vem com o app, pelo slug (o cardápio de exemplo monta só com eles). */
+export const builtInFood = (slug: string): Food | undefined => BY_SLUG.get(slug);
+
+/** Unidade de um alimento da base: líquidos em ml. */
+export const unitOf = (food: Pick<Food, 'slug'>): FoodUnit => foodInfo(food.slug).unit;
+const unitField = (unit?: FoodUnit): { unit?: 'ml' } => (unit === 'ml' ? { unit: 'ml' } : {});
 
 export const MEALS: Array<{ key: Meal; label: string }> = [
   { key: 'cafe', label: 'Café da manhã' },
@@ -47,14 +68,18 @@ function checkGrams(grams: number): void {
 }
 
 /** Registra uma porção de um alimento da base, guardando uma cópia dos valores. */
-export async function addFood(food: Pick<Food, 'id' | 'name'> & Macros, grams: number, meal: Meal, day: string): Promise<MealEntry> {
+export async function addFood(food: Pick<Food, 'id' | 'name'> & Macros & { unit?: FoodUnit }, grams: number, meal: Meal, day: string): Promise<MealEntry> {
   checkGrams(grams);
-  return saveRow('meal_entries', { id: newId(), day, meal, name: food.name, grams: r1(grams), ...portion(food, grams), food_id: food.id.startsWith(BUILT_IN) ? null : food.id });
+  return saveRow('meal_entries', {
+    id: newId(), day, meal, name: food.name, grams: r1(grams), ...portion(food, grams),
+    food_id: !food.id || food.id.startsWith(BUILT_IN) ? null : food.id, ...unitField(food.unit),
+  });
 }
 
 export interface ManualFood extends Macros {
   name: string;
   grams: number;
+  unit?: FoodUnit;
 }
 
 /** "Criar alimento manualmente": os valores digitados são os da porção inteira. */
@@ -67,6 +92,7 @@ export async function addManual(input: ManualFood, meal: Meal, day: string): Pro
   return saveRow('meal_entries', {
     id: newId(), day, meal, name, grams: r1(input.grams),
     kcal: r1(input.kcal), protein_g: r1(input.protein_g), carbs_g: r1(input.carbs_g), fat_g: r1(input.fat_g), food_id: null,
+    ...unitField(input.unit),
   });
 }
 
@@ -141,6 +167,7 @@ export interface RecentFood extends Macros {
   name: string;
   food_id: string | null;
   lastGrams: number;
+  unit: FoodUnit;
 }
 
 /** Alimentos usados por último, um por nome, com valores por 100 g calculados do próprio registro. */
@@ -154,7 +181,7 @@ export async function recentFoods(limit = 20): Promise<RecentFood[]> {
     const key = fold(r.name);
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ name: r.name, food_id: r.food_id, lastGrams: r.grams, ...portion({ kcal: r.kcal, protein_g: r.protein_g, carbs_g: r.carbs_g, fat_g: r.fat_g }, 10000 / r.grams) });
+    out.push({ name: r.name, food_id: r.food_id, lastGrams: r.grams, unit: r.unit === 'ml' ? 'ml' : 'g', ...portion({ kcal: r.kcal, protein_g: r.protein_g, carbs_g: r.carbs_g, fat_g: r.fat_g }, 10000 / r.grams) });
     if (out.length >= limit) break;
   }
   return out;

@@ -63,6 +63,7 @@ const load = {
   PrivacyScreen: () => import('./privacy/PrivacyScreen'),
   NutritionScreen: () => import('./nutrition/NutritionScreen'),
   FoodSearch: () => import('./nutrition/FoodSearch'),
+  MenuScreen: () => import('./nutrition/MenuScreen'),
   RewindScreen: () => import('./rewind/RewindScreen'),
 };
 const RewindScreen = lazy(() => load.RewindScreen().then((m) => ({ default: m.RewindScreen })));
@@ -90,6 +91,7 @@ const MeasureScreen = lazy(() => load.MeasureScreen().then((m) => ({ default: m.
 const PrivacyScreen = lazy(() => load.PrivacyScreen().then((m) => ({ default: m.PrivacyScreen })));
 const NutritionScreen = lazy(() => load.NutritionScreen().then((m) => ({ default: m.NutritionScreen })));
 const FoodSearch = lazy(() => load.FoodSearch().then((m) => ({ default: m.FoodSearch })));
+const MenuScreen = lazy(() => load.MenuScreen().then((m) => ({ default: m.MenuScreen })));
 
 /** Depois que a primeira tela aparece, baixa as outras em segundo plano: trocar de aba não espera a rede. */
 export function prefetchScreens(): void {
@@ -135,6 +137,7 @@ export const routes: RouteObject[] = [
                   { path: '/agua', element: page(<Water />) },
                   { path: '/nutricao', element: page(<NutritionScreen />) },
                   { path: '/nutricao/adicionar/:meal', element: page(<FoodSearch />) },
+                  { path: '/nutricao/cardapio', element: page(<MenuScreen />) },
                   { path: '/checkin', element: page(<CheckInScreen />) },
                   { path: '/evolucao', element: page(<Evolution />) },
                   { path: '/corpo', element: page(<BodyScreen />) },
