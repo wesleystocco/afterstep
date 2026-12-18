@@ -55,7 +55,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 ## Precisa do dono (não fazer sozinho)
 
 - Feito em 18/12: `supabase/TUDO.sql` (0001 a 0011) rodado no Supabase, 94 itens ok; `npm run test:rls` 30/30.
-- Juntar `etapa-4-progressao` na `main` (todo o trabalho desde a etapa 3; a `main` é o site do GitHub Pages). Só com o OK do dono.
+- Feito em 18/12, com o OK do dono: `etapa-4-progressao` juntada na `main`. Daqui em diante, juntar na `main` de novo só com o OK do dono.
 - Criar a primeira academia em Admin → Academias (depois do SQL). Antes de vender: contrato com a academia como controladora e a plataforma como operadora dos dados, revisado por advogado.
 - Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
@@ -164,3 +164,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 15h: HOME do computador refeita em faixas alinhadas (a reclamação do print). Conferi todas as telas em 1440, 1024 e 375 px. Painel do dono no computador, folha A4 do QR, abas acessíveis (setas, Home/End), `supabase/TUDO.sql` com conferência, testado num Postgres de verdade (vazio, de novo e no estado atual: 78 itens ok). 624 testes passam, publicado na Vercel. `test:rls` 28/28 com o convite novo.
 - 17/12/2026 (tarde): papéis separados (admin do app, dono, professor), convites com quantidade, um professor por aluno por dia, fotos, perfil do professor, marca com 8 paletas e logo, desenho do equipamento no treino, Rewind com resumo final em story ou PNG. Migração 0011 no `TUDO.sql`. 668 testes passam; fluxo dos papéis conferido num Postgres local (PGlite).
 - 18/12/2026 08h: SQL 0001 a 0011 rodado pelo dono (94 itens ok). `test:rls` achou um teste velho (chamava a função antiga de criar academia); corrigido e com testes novos dos papéis da 0011: 30/30 no Supabase. Item 1 feito: `etapa-2-nutricao` e `etapa-3-treino-automatico` juntadas na `main` (avanço direto, sem conflito), 369 testes, tipos e build ok, push.
+- 18/12/2026 09h: com o OK do dono, `etapa-4-progressao` juntada na `main` (avanço direto). Na `main`: 668 testes, tipos e build ok, sem segredos no build; GitHub Pages publicado e servindo o mesmo build (`index-BZTMa0rD.js`).
