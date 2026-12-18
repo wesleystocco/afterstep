@@ -15,7 +15,8 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 import {
-  createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
+  adminErrorText, adminSummary, createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
+  type AdminUser,
 } from './admin';
 
 beforeEach(() => { rpc.mockReset(); upsert.mockReset(); update.mockReset(); eq.mockReset(); });
@@ -29,7 +30,7 @@ describe('listUsers', () => {
   });
   it('turns an RPC error into { ok: false, error }', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'forbidden' } });
-    expect(await listUsers()).toEqual({ ok: false, error: 'forbidden' });
+    expect(await listUsers()).toEqual({ ok: false, error: 'Esta conta não é administradora. Saia e entre com a conta de admin.' });
   });
   it('turns a thrown network failure into an error result', async () => {
     rpc.mockRejectedValue(new TypeError('Failed to fetch'));
@@ -92,5 +93,34 @@ describe('exercises', () => {
     expect(update.mock.calls[0][0].deleted_at).not.toBeNull();
     expect(Date.parse(update.mock.calls[0][0].updated_at)).not.toBeNaN();
     expect(eq).toHaveBeenCalledWith('id', 'e1');
+  });
+});
+
+describe('adminErrorText', () => {
+  it('explains the usual failures in plain Portuguese', () => {
+    expect(adminErrorText('JWT expired')).toBe('Sua sessão expirou. Saia e entre de novo.');
+    expect(adminErrorText('forbidden')).toBe('Esta conta não é administradora. Saia e entre com a conta de admin.');
+    expect(adminErrorText('Could not find the function public.admin_update_gym(p_gym, p_logo, p_name, p_palette) in the schema cache'))
+      .toBe('O banco ainda não tem esta parte do app. Cole o supabase/TUDO.sql no SQL Editor do Supabase e rode.');
+    expect(adminErrorText('Failed to fetch')).toBe('Sem conexão com o servidor. Confira a internet e tente de novo.');
+    expect(adminErrorText('new row for relation "gyms" violates check constraint "gyms_name_check"')).toBe('O nome precisa ter de 2 a 80 letras.');
+    expect(adminErrorText('algo estranho')).toBe('Não deu certo: algo estranho');
+  });
+});
+
+describe('adminSummary', () => {
+  const now = new Date('2026-12-18T12:00:00Z');
+  const user = (over: Partial<AdminUser>): AdminUser => ({
+    id: 'u', email: 'a@b.c', created_at: '2026-11-01T00:00:00Z', last_sign_in_at: null, last_sync_at: null,
+    disabled: false, role: 'user', sessions_count: 0, invite_code: null, ...over,
+  });
+  it('counts accounts, new and active this week, workouts and gyms', () => {
+    const users = [
+      user({ created_at: '2026-12-15T00:00:00Z', last_sync_at: '2026-12-17T00:00:00Z', sessions_count: 4 }),
+      user({ last_sign_in_at: '2026-12-12T00:00:00Z', sessions_count: 10 }),
+      user({ last_sync_at: '2026-12-01T00:00:00Z', disabled: true }),
+    ];
+    const gyms = [{ members: 183 }, { members: 7 }];
+    expect(adminSummary(users, gyms, now)).toEqual({ accounts: 3, newThisWeek: 1, activeThisWeek: 2, workouts: 14, disabled: 1, gyms: 2, gymMembers: 190 });
   });
 });

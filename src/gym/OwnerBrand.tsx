@@ -4,23 +4,32 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Icon } from '../ui/icons';
+import type { Result } from '../admin/admin';
 import { setBrand } from './api';
-import { hexToRgb, PALETTES, paletteOf, type MyGym } from './gym';
+import { hexToRgb, PALETTES, paletteOf } from './gym';
 import { GymMark } from './GymMark';
 
 /** Logo: até 512 px no lado maior, sem cortar (logos nem sempre são quadrados). */
 const LOGO_SIZE = 512;
 const LOGO_MAX_CHARS = 250000;
 
-/** Aba "Marca" do dono: nome, logo enviado do aparelho e uma das paletas prontas, com prévia ao vivo. */
-export function OwnerBrand({ gym }: { gym: MyGym }) {
+export interface BrandGym { name: string; palette?: string | null; brand_color?: string | null; logo_url?: string | null }
+type Save = (name: string, palette: string, logo?: string) => Promise<Result<void>>;
+
+/**
+ * Aba "Marca" do dono: nome, logo enviado do aparelho e uma das paletas prontas, com prévia ao vivo.
+ * O admin do app usa o mesmo editor para qualquer academia, passando o próprio save.
+ */
+export function OwnerBrand({ gym, save = setBrand, savedText = 'Marca salva. Os membros veem na próxima vez que abrirem o app.', idPrefix = 'brand' }: {
+  gym: BrandGym; save?: Save; savedText?: string; idPrefix?: string;
+}) {
   const [name, setName] = useState(gym.name);
   const [palette, setPalette] = useState(paletteOf(gym).key);
   /** undefined: mantém o logo atual; '': tira; data:image: troca. */
   const [logo, setLogo] = useState<string | undefined>(undefined);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const shownLogo = logo === undefined ? gym.logo_url : logo || null;
+  const shownLogo = logo === undefined ? gym.logo_url ?? null : logo || null;
   const p = PALETTES.find((x) => x.key === palette)!;
   const preview = { '--lime': p.main, '--lime-rgb': hexToRgb(p.main), '--violet-light': p.accent } as CSSProperties;
   const valid = name.trim().length >= 2;
@@ -40,8 +49,8 @@ export function OwnerBrand({ gym }: { gym: MyGym }) {
       e.preventDefault();
       if (!valid) return;
       setBusy(true);
-      const r = await setBrand(name.trim(), palette, logo);
-      setMsg(r.ok ? { ok: true, text: 'Marca salva. Os membros veem na próxima vez que abrirem o app.' } : { ok: false, text: r.error });
+      const r = await save(name.trim(), palette, logo);
+      setMsg(r.ok ? { ok: true, text: savedText } : { ok: false, text: r.error });
       if (r.ok) setLogo(undefined);
       setBusy(false);
     }}>
@@ -57,7 +66,7 @@ export function OwnerBrand({ gym }: { gym: MyGym }) {
         </span>
       </GlassCard>
 
-      <Field id="brand-name" label="Nome da academia" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+      <Field id={`${idPrefix}-name`} label="Nome da academia" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
 
       <fieldset className="owner__colors">
         <legend>Paleta de cores</legend>

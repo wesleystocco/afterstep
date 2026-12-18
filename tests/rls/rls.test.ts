@@ -366,6 +366,7 @@ d('RLS e funcoes do banco', () => {
     expect((await A.client.rpc('coach_claim_student', { p_student: B.id })).error?.message).toMatch(/forbidden/);
     expect((await A.client.rpc('admin_owner_invite', { p_gym: randomUUID() })).error?.message).toMatch(/forbidden/);
     expect((await A.client.rpc('admin_update_gym_plan', { p_gym: randomUUID(), p_plan: 'pro', p_seats: 10 })).error?.message).toMatch(/forbidden/);
+    expect((await A.client.rpc('admin_update_gym', { p_gym: randomUUID(), p_name: 'Outra', p_palette: 'lima', p_logo: null })).error?.message).toMatch(/forbidden/);
     expect((await A.client.rpc('my_coach_today')).data ?? []).toEqual([]);
     expect((await A.client.rpc('gym_coaches')).data ?? []).toEqual([]);
     // o vínculo professor-aluno do dia só muda pelas funções: ninguém grava direto

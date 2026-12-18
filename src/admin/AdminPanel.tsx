@@ -10,10 +10,11 @@ import { Screen } from '../ui/Screen';
 import { TabPanel, Tabs } from '../ui/Tabs';
 import { Icon } from '../ui/icons';
 import {
-  createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
-  type AdminInvite, type AdminUser, type ExerciseInput,
+  adminSummary, createInvite, deleteUser, listInvites, listUsers, removeExercise, revokeInvite, saveExercise, setDisabled,
+  type AdminInvite, type AdminSummary, type AdminUser, type ExerciseInput,
 } from './admin';
 import { AdminGyms } from '../gym/AdminGyms';
+import { adminListGyms } from '../gym/api';
 import './admin.css';
 
 type Tab = 'users' | 'invites' | 'gyms' | 'exercises';
@@ -47,10 +48,11 @@ export function AdminPanel() {
         <Link to="/perfil" className="icon-btn" aria-label="Voltar para Perfil"><Icon name="chevron-left" size={20} /></Link>
         <h1 className="screen__title">Administrador</h1>
       </header>
-      <p className="form-note admin__note"><Icon name="shield" size={16} /> Você vê contas e convites. Treinos, medidas e dados de saúde das pessoas nunca aparecem aqui.</p>
+      <p className="form-note admin__note"><Icon name="shield" size={16} /> Você vê contas, convites e academias. Treinos, medidas e dados de saúde das pessoas nunca aparecem aqui.</p>
       {missing.length > 0 && (
         <p className="admin__warn" role="status"><Icon name="alert" size={16} /> O banco ainda não tem tudo o que o app usa (falta: {missing.join(', ')}). Cole o arquivo supabase/TUDO.sql no SQL Editor do Supabase e rode. Até lá, esses dados ficam guardados nos aparelhos.</p>
       )}
+      <Summary />
       <Tabs id="admin" label="Seções" value={tab} onChange={setTab}
         items={[['users', 'Usuários'], ['invites', 'Convites'], ['gyms', 'Academias'], ['exercises', 'Exercícios']] as const} />
       <TabPanel id="admin" value={tab} className="admin__panel">
@@ -63,12 +65,41 @@ export function AdminPanel() {
   );
 }
 
+/** Números do topo: contas, quem usou na semana, treinos registrados e academias. Sem dado de saúde. */
+function Summary() {
+  const [sum, setSum] = useState<AdminSummary | null>(null);
+  useEffect(() => {
+    void Promise.all([listUsers(), adminListGyms()]).then(([users, gyms]) => {
+      if (users.ok) setSum(adminSummary(users.data, gyms.ok ? gyms.data : []));
+    });
+  }, []);
+  if (!sum) return null;
+  const tiles: [string, number, string?][] = [
+    ['Contas', sum.accounts, sum.newThisWeek ? `+${sum.newThisWeek} nesta semana` : undefined],
+    ['Ativas em 7 dias', sum.activeThisWeek, sum.disabled ? `${sum.disabled} desativada${sum.disabled > 1 ? 's' : ''}` : undefined],
+    ['Treinos registrados', sum.workouts],
+    ['Academias', sum.gyms, `${sum.gymMembers} pessoas`],
+  ];
+  return (
+    <section className="admin__summary" aria-label="Resumo">
+      {tiles.map(([label, n, note]) => (
+        <GlassCard key={label} className="admin__stat">
+          <span className="admin__stat-label">{label}</span>
+          <strong>{n.toLocaleString('pt-BR')}</strong>
+          {note && <span className="form-note">{note}</span>}
+        </GlassCard>
+      ))}
+    </section>
+  );
+}
+
 function UsersTab() {
   const { userId } = useAuth();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<AdminUser | null>(null);
   const [typed, setTyped] = useState('');
+  const [query, setQuery] = useState('');
 
   const load = useCallback(async () => {
     const res = await listUsers();
@@ -82,14 +113,24 @@ function UsersTab() {
     await load();
   }
 
-  if (error && !users) return <p className="form-error" role="alert">Não foi possível carregar: {error}. Confira a internet e tente de novo.</p>;
+  if (error && !users) {
+    return (
+      <div className="admin__error" role="alert">
+        <span>{error}</span>
+        <Button variant="ghost" onClick={() => void load()}>Tentar de novo</Button>
+      </div>
+    );
+  }
   if (!users) return <p className="form-note">Carregando…</p>;
+  const q = query.trim().toLowerCase();
+  const shown = q ? users.filter((u) => u.email.toLowerCase().includes(q)) : users;
 
   return (
     <div className="stack">
       {error && <p className="form-error" role="alert">{error}</p>}
-      <p className="form-note">{users.length} contas. Treinos e medidas das pessoas não são exibidos aqui.</p>
-      {users.map((u) => (
+      <Field id="admin-search" label="Buscar conta por e-mail" type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+      <p className="form-note">{q ? `${shown.length} de ${users.length} contas` : `${users.length} contas`}. Treinos e medidas das pessoas não são exibidos aqui.</p>
+      {shown.map((u) => (
         <GlassCard key={u.id} className="admin__user">
           <strong>{u.email}{u.role === 'admin' ? ' · admin' : ''}{u.disabled ? ' · desativada' : ''}</strong>
           <span className="form-note">Criada {fmt(u.created_at)} · último acesso {fmt(u.last_sign_in_at)}</span>

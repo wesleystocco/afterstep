@@ -1,4 +1,4 @@
-import { guard, guardVoid, type Result } from '../admin/admin';
+import { adminErrorText, guard, guardVoid, type Result } from '../admin/admin';
 import { supabase } from '../lib/supabase';
 import { gymErrorText, refreshGym, type GymRole } from './gym';
 
@@ -31,10 +31,23 @@ export interface AdminGym {
   owner_name?: string | null;
   /** Convite de dono ainda sem uso. */
   owner_invite?: string | null;
+  /** Da 0013 em diante: marca e movimento (sem nenhum dado de treino). */
+  palette?: string | null;
+  logo_url?: string | null;
+  coaches?: number;
+  students?: number;
+  checkins_30d?: number;
+  active_30d?: number;
 }
 export type InviteRole = 'coach' | 'student';
 export interface GymInvite { code: string; role: InviteRole; max_uses: number; uses: number; revoked: boolean; created_at: string; created_by_name: string }
 export interface GymCoach { user_id: string; name: string; avatar: string | null; bio: string | null; cref: string | null }
+
+/** Erros das funções do admin: dizem o motivo (sessão, permissão, SQL faltando, internet). */
+const adm = async <T>(p: Promise<Result<T>>): Promise<Result<T>> => {
+  const r = await p;
+  return r.ok ? r : { ok: false, error: adminErrorText(r.error) };
+};
 
 const after = async <T>(r: Result<T>): Promise<Result<T>> => { if (r.ok) await refreshGym(); return r; };
 
@@ -69,13 +82,16 @@ export const releaseStudent = (studentId: string) => plain(guardVoid(() => supab
 export const sendRoutine = (routineId: string, studentId: string) =>
   plain(guard<string>(() => supabase.rpc('coach_send_routine', { p_routine: routineId, p_student: studentId })));
 
-export const adminListGyms = () => plain(guard<AdminGym[]>(() => supabase.rpc('admin_list_gyms')));
+export const adminListGyms = () => adm(guard<AdminGym[]>(() => supabase.rpc('admin_list_gyms')));
 /** Cria a academia e devolve o convite do dono (1 uso). */
 export const adminCreateGym = (name: string, plan: string, seats: number) =>
-  plain(guard<string>(() => supabase.rpc('admin_create_gym', { p_name: name, p_plan: plan, p_seats: seats })));
-export const adminOwnerInvite = (gymId: string) => plain(guard<string>(() => supabase.rpc('admin_owner_invite', { p_gym: gymId })));
+  adm(guard<string>(() => supabase.rpc('admin_create_gym', { p_name: name, p_plan: plan, p_seats: seats })));
+export const adminOwnerInvite = (gymId: string) => adm(guard<string>(() => supabase.rpc('admin_owner_invite', { p_gym: gymId })));
 export const adminUpdateGymPlan = (gymId: string, plan: string, seats: number) =>
-  plain(guardVoid(() => supabase.rpc('admin_update_gym_plan', { p_gym: gymId, p_plan: plan, p_seats: seats })));
+  adm(guardVoid(() => supabase.rpc('admin_update_gym_plan', { p_gym: gymId, p_plan: plan, p_seats: seats })));
+/** Nome, paleta e logo de qualquer academia (logo: undefined mantém, '' tira). */
+export const adminUpdateGym = (gymId: string, name: string, palette: string, logo?: string) =>
+  adm(guardVoid(() => supabase.rpc('admin_update_gym', { p_gym: gymId, p_name: name, p_palette: palette, p_logo: logo ?? null })));
 
 /** Cardápio de exemplo que o professor monta e manda (0012). O aluno lê em Nutrição. */
 export const sendMealPlan = (studentId: string, plan: unknown, note: string) =>
