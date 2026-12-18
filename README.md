@@ -2,7 +2,7 @@
 
 App de treino adaptativo, instalável no celular e no computador (PWA), em **beta fechado**. A pessoa treina com fichas que se ajustam sozinhas por regras de treinador, registra água, comida, check-in e medidas, e vê a evolução. Academias usam o mesmo app com a marca delas.
 
-- Site principal: https://afterstep-eta.vercel.app
+- Site principal: https://afterstep-app.vercel.app (o endereço antigo afterstep-eta.vercel.app continua abrindo o mesmo site)
 - Cópia no GitHub Pages: https://wesleystocco.github.io/afterstep/
 
 > Beta: não é aconselhamento médico, nutricional nem de educação física. Termos e Privacidade são provisórios e precisam de revisão jurídica antes de abrir para mais gente.

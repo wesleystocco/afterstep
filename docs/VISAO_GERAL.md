@@ -6,7 +6,7 @@ Para o dono do projeto: onde está cada coisa, o que já funciona e o que só vo
 
 | O quê | Onde |
 |---|---|
-| Site principal | https://afterstep-eta.vercel.app (atualizado à mão; veja "Publicar" abaixo) |
+| Site principal | https://afterstep-app.vercel.app (atualizado à mão; veja "Publicar" abaixo). O antigo afterstep-eta.vercel.app continua valendo |
 | Cópia automática | https://wesleystocco.github.io/afterstep/ (publica sozinha a cada mudança na `main`) |
 | Código | github.com/wesleystocco/afterstep (público: nunca pôr senha nem chave secreta) |
 | Banco de dados | Supabase, projeto `eaohpslorhfwujeupwxw` |
