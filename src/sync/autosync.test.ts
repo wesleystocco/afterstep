@@ -62,6 +62,16 @@ describe('startAutoSync', () => {
     stop();
   });
 
+  it('does not reach the server when stopped while the first run is starting', async () => {
+    const { remote } = makeRemote();
+    let tries = 0;
+    remote.pullExercises = async () => { tries++; return []; };
+    const stop = startAutoSync(remote, () => {}, { retryMs: 30 });
+    stop();
+    await new Promise((r) => setTimeout(r, 100));
+    expect(tries).toBe(0);
+  });
+
   it('stops retrying when stopped', async () => {
     const { remote } = makeRemote();
     let tries = 0;

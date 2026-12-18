@@ -25,13 +25,18 @@ export function startAutoSync(
   const run = async () => {
     if (stopped) return;
     if (!navigator.onLine) {
-      onState({ syncing: false, pending: await pendingCount() });
+      const pending = await pendingCount();
+      if (!stopped) onState({ syncing: false, pending });
       return;
     }
-    onState({ syncing: true, pending: await pendingCount() });
-    const res = await syncOnce(remote);
+    const pending = await pendingCount();
+    // stop() pode chegar durante a espera acima (ao sair da conta, por exemplo): aí não fala mais com o servidor.
     if (stopped) return;
-    onState({ syncing: false, pending: await pendingCount(), error: res.error, waiting: res.waiting });
+    onState({ syncing: true, pending });
+    const res = await syncOnce(remote);
+    const left = await pendingCount();
+    if (stopped) return;
+    onState({ syncing: false, pending: left, error: res.error, waiting: res.waiting });
     clearTimeout(retryTimer);
     if (res.error) {
       retryTimer = setTimeout(() => void run(), retryDelay);
