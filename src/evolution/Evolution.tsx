@@ -161,10 +161,10 @@ export function Evolution() {
           <h2 id="evo-badges" className="evo__badges-title">Conquistas <span>{badges.filter((b) => b.done).length} de {badges.length}</span></h2>
           <ul aria-label="Conquistas">
             {badges.map((b) => (
-              <li key={b.id} className={`badge${b.done ? ' is-done' : ''}`}>
-                <span className="badge__icon" aria-hidden="true"><Icon name={b.done ? 'trophy' : 'lock'} size={20} weight={b.done ? 'fill' : 'regular'} /></span>
+              <li key={b.id} className={`achv${b.done ? ' is-done' : ''}`}>
+                <span className="achv__icon" aria-hidden="true"><Icon name={b.done ? 'trophy' : 'lock'} size={20} weight={b.done ? 'fill' : 'regular'} /></span>
                 <strong>{b.title}</strong>
-                <span className="badge__text">{b.progress ?? b.text}</span>
+                <span className="achv__text">{b.progress ?? b.text}</span>
                 <span className="sr-only">{b.done ? 'conquistada' : 'ainda não'}</span>
               </li>
             ))}
