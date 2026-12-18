@@ -17,6 +17,7 @@ it('Perfil leads to the Privacidade screen instead of keeping its own switches',
   render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
   const link = await screen.findByRole('link', { name: /Privacidade e permissões/ });
   expect(link.getAttribute('href')).toBe('/privacidade');
+  expect(screen.getByRole('link', { name: /Fórmulas/ }).getAttribute('href')).toBe('/formulas');
   // Só a preferência de impacto é chave aqui; as permissões ficam em Privacidade.
   expect(screen.queryAllByRole('switch').map((s) => s.getAttribute('aria-label'))).toEqual(['Prefiro evitar impacto (saltos e corrida)', 'Som no fim do descanso']);
 });

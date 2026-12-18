@@ -265,6 +265,15 @@ export function NutritionScreen() {
           <Icon name="chevron-right" size={18} />
         </Link>
 
+        <Link to="/formulas" className="glass nutrition__menu-link nutrition__formulas-link">
+          <span className="nutrition__menu-icon" aria-hidden="true"><Icon name="target" size={22} weight="duotone" /></span>
+          <span className="nutrition__menu-text">
+            <strong>Fórmulas</strong>
+            <span>IMC, gasto do dia, calorias para emagrecer ou ganhar massa.</span>
+          </span>
+          <Icon name="chevron-right" size={18} />
+        </Link>
+
         <DayInsights list={insights} />
 
         {MEALS.map((meal, mi) => {

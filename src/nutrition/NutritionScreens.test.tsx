@@ -195,6 +195,7 @@ describe('bebidas em ml e Seu dia', () => {
     expect(within(day).getByText('Passou 124 kcal da meta')).toBeTruthy();
     expect(within(day).getByText('52 g de açúcar em bebidas')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Cardápio de exemplo/ }).getAttribute('href')).toBe('/nutricao/cardapio');
+    expect(screen.getByRole('link', { name: /Fórmulas/ }).getAttribute('href')).toBe('/formulas');
   });
 });
 

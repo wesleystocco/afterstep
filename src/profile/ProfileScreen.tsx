@@ -115,6 +115,14 @@ export function ProfileScreen() {
         </div>
       </GlassCard>
 
+      <Link to="/formulas" className="plain-link">
+        <GlassCard className="profile__privacy">
+          <span className="profile__privacy-icon" aria-hidden="true"><Icon name="target" size={22} weight="duotone" /></span>
+          <span className="profile__privacy-text"><strong>Fórmulas</strong><span className="form-note">IMC, gasto de energia, % de gordura e mais</span></span>
+          <Icon name="chevron-right" size={18} />
+        </GlassCard>
+      </Link>
+
       <Link to="/academia" className="plain-link">
         <GlassCard className="profile__privacy">
           <span className="profile__privacy-icon" aria-hidden="true"><Icon name="gym" size={22} weight="duotone" /></span>

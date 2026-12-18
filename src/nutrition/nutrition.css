@@ -141,3 +141,9 @@
 .meal__repeat .form-note { margin-left: auto; font-weight: 400; }
 .meal__repeat:hover { background: rgba(255, 156, 85, 0.14); }
 .meal__repeat:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Fórmulas: mesma forma do cardápio, em lima. */
+.nutrition__formulas-link { margin-top: 10px; }
+.nutrition__formulas-link:hover { border-color: rgba(var(--lime-rgb), 0.5); }
+.nutrition__formulas-link:focus-visible { box-shadow: 0 0 0 3px rgba(var(--lime-rgb), 0.45); }
+.nutrition__formulas-link .nutrition__menu-icon { color: var(--lime); background: rgba(var(--lime-rgb), 0.12); }

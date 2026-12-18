@@ -1,0 +1,26 @@
+.formula { margin-bottom: 14px; }
+.formula__body { display: grid; gap: 12px; }
+.formula__title { margin: 0; font-size: 17px; }
+.formula__note { margin: 0; font-size: 13px; }
+.formula__row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.formula__big { margin: 0; display: grid; gap: 2px; }
+.formula__big strong { font-family: var(--font-display); font-size: 30px; line-height: 1.1; color: var(--chalk); font-variant-numeric: tabular-nums; }
+.formula__unit { color: var(--muted); font-size: 14px; }
+.formula__label { color: var(--muted); font-size: 14px; }
+.formula__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.formula__pair .formula__big strong { font-size: 24px; white-space: nowrap; }
+.formula__band { margin: 0; font-weight: 600; }
+.formula__band--ok { color: var(--lime); }
+.formula__band--atencao { color: var(--orange); }
+.formula__targets, .formula__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.formula__targets li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border-glass); }
+.formula__targets li:last-child { border-bottom: 0; }
+.formula__targets strong, .formula__list strong { color: var(--chalk); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.formula__list li { color: var(--muted); }
+.formula__saved { margin: 0; color: var(--lime); font-size: 14px; }
+.formula__link { color: var(--lime); font-size: 14px; justify-self: start; }
+@media (max-width: 360px) { .formula__row3 { grid-template-columns: 1fr 1fr; } }
+.formula__target { display: grid; gap: 2px; flex: 1; min-width: 0; color: var(--muted); font-size: 14px; }
+.formula__target strong { font-family: var(--font-display); font-size: 20px; margin: 0; white-space: nowrap; }
+.formula .formula__use { width: auto; min-height: 40px; padding: 8px 14px; font-size: 14px; white-space: nowrap; flex: none; }
+.formula .about__group .form-note { margin: 0; }
