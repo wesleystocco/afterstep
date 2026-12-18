@@ -62,6 +62,8 @@
 @media (min-width: 960px) {
   .app-shell .body__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; align-items: start; }
   .app-shell .body__weight { grid-column: span 7; }
+  .app-shell .body__physique-wrap { grid-column: span 5; align-self: stretch; display: grid; }
+  .app-shell .body__physique-wrap .body__physique { margin-bottom: 0; }
   .app-shell .body__tiles { grid-column: span 5; grid-template-columns: 1fr; }
   .app-shell .body__bia { grid-column: span 7; }
   .app-shell .body__history-wrap { grid-column: 1 / -1; }

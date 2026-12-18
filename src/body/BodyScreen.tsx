@@ -179,7 +179,7 @@ function PhysiqueCard({ profile, onEdit }: { profile: Profile | undefined; onEdi
   const type = profile?.body_type ?? null;
   const height = profile?.height_cm ?? null;
   return (
-    <section aria-label="Seu físico">
+    <section aria-label="Seu físico" className="body__physique-wrap">
       <GlassCard className="body__physique">
         {type ? <Silhouette type={type} /> : <span className="body__physique-empty" aria-hidden="true"><Icon name="user" size={26} /></span>}
         <div className="body__physique-text">

@@ -51,6 +51,18 @@ describe('Corpo screen', () => {
     await waitFor(() => expect(within(history).getAllByRole('listitem')).toHaveLength(1));
   });
 
+  it('gives every block of the desktop grid its own width, so none is squeezed into one column', async () => {
+    await setBodyConsent(true);
+    await saveMeasurement({ weightKg: 72.4, source: 'BIA', bodyFatPct: 19.2, waistCm: 82, measuredOn: '2026-12-12' });
+    await saveProfile({ ...(await (await import('../profile/profile')).getProfile())!, body_type: 'definido', height_cm: 168 });
+    const { container } = renderAt('/corpo');
+    await screen.findByRole('region', { name: 'Seu físico' });
+    const css = (await import('node:fs')).readFileSync((await import('node:path')).join(__dirname, 'body.css'), 'utf8');
+    const desktop = css.slice(css.indexOf('@media (min-width: 960px)'));
+    const blocks = [...container.querySelector('.body__grid')!.children].map((el) => [...el.classList].find((c) => c.startsWith('body__')) ?? el.tagName);
+    for (const b of blocks) expect(desktop, b).toMatch(new RegExp('\\.' + b + ' \\{ grid-column'));
+  });
+
   it('"Registrar medidas" opens the form', async () => {
     await setBodyConsent(true);
     renderAt('/corpo');
