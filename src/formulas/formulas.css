@@ -24,3 +24,179 @@
 .formula__target strong { font-family: var(--font-display); font-size: 20px; margin: 0; white-space: nowrap; }
 .formula .formula__use { width: auto; min-height: 40px; padding: 8px 14px; font-size: 14px; white-space: nowrap; flex: none; }
 .formula .about__group .form-note { margin: 0; }
+
+/* ---------- Fórmulas ilustradas ---------- */
+.formulas__intro { margin: 0 0 14px; }
+.formulas__grid { display: grid; gap: 14px; }
+.formulas__grid .formula { margin: 0; }
+.formulas { container-type: inline-size; }
+/* No computador, duas colunas que se encaixam: o cartão baixo não deixa buraco ao lado do alto. */
+@container (min-width: 760px) {
+  .formulas__grid { display: block; columns: 2; column-gap: 14px; }
+  .formulas__grid > .formula { break-inside: avoid; margin: 0 0 14px; }
+}
+.formula__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.formula__how {
+  flex: none; min-height: 32px; padding: 4px 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border-glass); background: rgba(255, 255, 255, 0.04); color: var(--muted);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.formula__how[aria-expanded='true'] { color: var(--chalk); border-color: rgba(var(--lime-rgb), 0.5); }
+.formula__how:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.formula__center { margin: 0; text-align: center; }
+.formula__center b, .formula .form-note b { color: var(--chalk); font-weight: 600; }
+.formula--lime .formula__title { color: var(--chalk); }
+.formula__uses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.formula__uses .formula__use { width: 100%; padding: 6px 8px; }
+
+.fchart { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.fchart__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 13px; }
+.fchart__legend b { color: var(--chalk); font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.fchart__dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.fchart__caption { color: var(--muted); font-size: 14px; text-align: center; }
+.fchart__caption strong { color: var(--chalk); font-family: var(--font-display); font-size: 18px; }
+
+/* cores por faixa */
+.fchart__band--baixo, .fchart__band-bg--baixo { stroke: var(--cyan); background: rgba(72, 201, 222, 0.55); }
+.fchart__band--ok, .fchart__band-bg--ok { stroke: var(--lime); background: rgba(var(--lime-rgb), 0.6); }
+.fchart__band--acima, .fchart__band-bg--acima { stroke: var(--orange); background: rgba(255, 156, 85, 0.6); }
+.fchart__band--alto, .fchart__band-bg--alto { stroke: var(--coral); background: rgba(240, 95, 113, 0.6); }
+.fchart__band { stroke-linecap: butt; opacity: 0.9; }
+
+/* velocímetro */
+.fchart--gauge { position: relative; justify-items: center; }
+.fchart--gauge svg { width: min(100%, 300px); height: auto; overflow: visible; }
+.fchart__tick { fill: var(--muted); font-size: 10px; font-family: var(--font-body); }
+.fchart__needle { transform: rotate(var(--a)); transform-origin: 100px 100px; animation: fchart-needle 900ms var(--ease-out) both; }
+.fchart__needle line { stroke: var(--chalk); stroke-width: 4; stroke-linecap: round; }
+.fchart__needle circle { fill: var(--chalk); }
+.fchart__center { display: grid; justify-items: center; margin-top: -6px; }
+.fchart__center strong { font-family: var(--font-display); font-size: 34px; line-height: 1; color: var(--chalk); font-variant-numeric: tabular-nums; }
+.fchart__center span { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.fchart--small svg { width: 120px; }
+.fchart--small .fchart__center strong { font-size: 22px; }
+.fchart--small .fchart__center span { font-size: 12px; }
+@keyframes fchart-needle { from { transform: rotate(-90deg); } }
+
+/* barra empilhada de energia */
+.fchart__stack { display: flex; height: 18px; border-radius: var(--radius-pill); overflow: hidden; background: rgba(255, 255, 255, 0.06); gap: 3px; }
+.fchart__seg { height: 100%; transform-origin: left center; animation: fchart-grow-x 800ms var(--ease-out) both; }
+.fchart__seg--rest, .fchart__dot--rest { background: var(--violet); }
+.fchart__seg--move, .fchart__dot--move { background: var(--lime); }
+.fchart__seg--move { animation-delay: 150ms; }
+@keyframes fchart-grow-x { from { transform: scaleX(0); } }
+
+/* barras de calorias */
+.fchart__plot { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; height: 170px; }
+.fchart__col { position: relative; height: 100%; }
+.fchart__bar {
+  position: absolute; bottom: 0; left: 50%; width: min(56px, 70%); height: var(--h); margin-left: calc(min(56px, 70%) / -2);
+  border-radius: 12px 12px 4px 4px; transform-origin: bottom; animation: fchart-grow-y 800ms var(--ease-out) both; animation-delay: calc(var(--i) * 90ms);
+}
+.fchart__col b {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--h) + 6px); text-align: center;
+  font-family: var(--font-display); font-size: 17px; color: var(--chalk); font-variant-numeric: tabular-nums;
+  animation: fchart-fade-up 500ms var(--ease-out) both; animation-delay: calc(300ms + var(--i) * 90ms);
+}
+.fchart__col--lose .fchart__bar { background: linear-gradient(180deg, var(--cyan), rgba(72, 201, 222, 0.3)); }
+.fchart__col--keep .fchart__bar { background: linear-gradient(180deg, var(--lime), rgba(var(--lime-rgb), 0.3)); }
+.fchart__col--gain .fchart__bar { background: linear-gradient(180deg, var(--orange), rgba(255, 156, 85, 0.3)); }
+.fchart__names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; color: var(--muted); font-size: 12px; }
+.fchart__floor { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(255, 255, 255, 0.4); z-index: 2; pointer-events: none; }
+.fchart__floor-note { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.fchart__floor-note i { flex: none; width: 18px; border-top: 1px dashed rgba(255, 255, 255, 0.55); }
+@keyframes fchart-grow-y { from { transform: scaleY(0); } }
+
+/* anel de macros */
+.fchart--macro { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
+.fchart__ring { position: relative; width: 118px; height: 118px; }
+.fchart__ring svg { width: 100%; height: 100%; animation: fchart-spin-in 900ms var(--ease-out) both; }
+.fchart__ring-track { stroke: rgba(255, 255, 255, 0.07); }
+.fchart__ring-part--protein, .fchart__dot--protein { stroke: var(--lime); background: var(--lime); }
+.fchart__ring-part--carbs, .fchart__dot--carbs { stroke: var(--cyan); background: var(--cyan); }
+.fchart__ring-part--fat, .fchart__dot--fat { stroke: var(--orange); background: var(--orange); }
+.fchart__ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.fchart__ring-text strong { font-family: var(--font-display); font-size: 22px; color: var(--chalk); line-height: 1; }
+.fchart__ring-text small { color: var(--muted); font-size: 12px; }
+.fchart__macros { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.fchart__macros li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--chalk); }
+.fchart__macros li > span { display: grid; min-width: 0; }
+.fchart__macros b { color: var(--chalk); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fchart__macros small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+@keyframes fchart-spin-in { from { transform: rotate(-60deg); opacity: 0; } }
+@media (max-width: 360px) { .fchart--macro { grid-template-columns: 1fr; justify-items: center; } .fchart__macros { width: 100%; } }
+
+/* copos de água */
+.fchart__glasses { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.fchart__glass { width: 19px; height: 24px; }
+.fchart__glass-line { stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.6; stroke-linejoin: round; }
+.fchart__glass-water { fill: var(--cyan); opacity: 0.85; transform-origin: 50% 100%; transform-box: fill-box; animation: fchart-grow-y 600ms var(--ease-out) both; animation-delay: calc(var(--i) * 50ms); }
+
+/* zonas de batimento */
+.fchart__track { position: relative; height: 16px; border-radius: var(--radius-pill); background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.1)); }
+.fchart__zone { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-pill); transform-origin: left center; animation: fchart-grow-x 800ms var(--ease-out) both; }
+.fchart__zone--moderate, .fchart__dot--moderate { background: var(--cyan); }
+.fchart__zone--vigorous, .fchart__dot--vigorous { background: var(--coral); }
+.fchart__zone--vigorous { animation-delay: 150ms; }
+.fchart__scale { position: relative; height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fchart__scale span { position: absolute; top: 0; transform: translateX(-50%); }
+.fchart__scale span:first-child { transform: none; }
+.fchart__scale span:last-child { transform: translateX(-100%); color: var(--chalk); }
+
+/* régua de gordura */
+.fchart__ruler { position: relative; display: flex; gap: 2px; padding-bottom: 20px; }
+.fchart__ruler-band { position: relative; height: 14px; opacity: 0.45; }
+.fchart__ruler-band:first-child { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.fchart__ruler-band:last-of-type { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+.fchart__ruler-band.is-on { opacity: 1; }
+.fchart__ruler-band small { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+.fchart__ruler-band.is-on small { color: var(--chalk); font-weight: 600; }
+.fchart__marker { position: absolute; top: -6px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: var(--chalk); box-shadow: 0 0 0 3px rgba(9, 10, 12, 0.6); animation: fchart-fade-up 600ms var(--ease-out) both 200ms; }
+@keyframes fchart-fade-up { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 400px) { .fchart__ruler-band small { font-size: 9px; } .fchart__ruler-band:not(.is-on) small { opacity: 0; } }
+
+/* cargas */
+.fchart--loads ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fchart--loads li { display: grid; grid-template-columns: 2.8em 1fr 4.6em 3.6em; align-items: center; gap: 8px; font-size: 14px; }
+.fchart__pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+.fchart__load-track { height: 10px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.fchart__load { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, rgba(var(--lime-rgb), 0.5), var(--lime)); transform-origin: left center; animation: fchart-grow-x 700ms var(--ease-out) both; animation-delay: calc(var(--i) * 70ms); }
+.fchart--loads b { color: var(--chalk); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.fchart--loads small { color: var(--muted); font-size: 12px; }
+
+/* linha até a meta */
+.fchart--goal svg { width: 100%; height: 96px; overflow: visible; }
+.fchart__goal-target { stroke: rgba(255, 255, 255, 0.18); stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.fchart__goal-line { stroke: var(--orange); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.fchart__goal-dot { fill: var(--chalk); }
+.fchart__goal-dot--end { fill: var(--orange); }
+.fchart__goal-labels { display: flex; justify-content: space-between; }
+.fchart__goal-labels span { display: grid; gap: 2px; }
+.fchart__goal-labels span:last-child { text-align: right; }
+.fchart__goal-labels b { color: var(--chalk); font-family: var(--font-display); font-size: 17px; }
+.fchart__goal-labels small { color: var(--muted); font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fchart__needle, .fchart__seg, .fchart__bar, .fchart__col b, .fchart__ring svg, .fchart__glass-water, .fchart__zone, .fchart__marker, .fchart__load { animation: none; }
+}
+
+/* ---------- Seus números (em Corpo) ---------- */
+.numbers__body { display: grid; gap: 12px; }
+.numbers__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.numbers__title { margin: 0; font-family: var(--font-display); font-size: 18px; color: var(--chalk); }
+.numbers__row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; }
+.numbers__row .fchart--small { margin: 0; }
+.numbers__missing { max-width: 14ch; margin: 0; }
+.numbers__list { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.numbers__list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--border-glass); padding-bottom: 8px; }
+.numbers__list > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.numbers__list dt { color: var(--muted); font-size: 13px; }
+.numbers__list dd { margin: 0; color: var(--chalk); font-family: var(--font-display); font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.numbers__list small { color: var(--muted); font-family: var(--font-body); font-size: 11px; }
+.numbers__link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: var(--radius-pill);
+  border: 1px solid rgba(var(--lime-rgb), 0.35); background: rgba(var(--lime-rgb), 0.08); color: var(--lime); text-decoration: none; font-weight: 600;
+}
+.numbers__link:hover { background: rgba(var(--lime-rgb), 0.14); }
+.numbers__link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (max-width: 360px) { .numbers__row { grid-template-columns: 1fr; justify-items: center; } .numbers__list { width: 100%; } }

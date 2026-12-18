@@ -61,11 +61,13 @@
 
 @media (min-width: 960px) {
   .app-shell .body__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; align-items: start; }
-  .app-shell .body__weight { grid-column: span 7; }
+  .app-shell .body__weight { grid-column: span 7; grid-row: span 2; }
+  .app-shell .body__numbers { grid-column: span 5; margin-bottom: 0; }
   .app-shell .body__physique-wrap { grid-column: span 5; align-self: stretch; display: grid; }
   .app-shell .body__physique-wrap .body__physique { margin-bottom: 0; }
   .app-shell .body__tiles { grid-column: span 5; grid-template-columns: 1fr; }
   .app-shell .body__bia { grid-column: span 7; }
+  .app-shell .body__grid:not(:has(> .body__bia)) > .body__tiles { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app-shell .body__history-wrap { grid-column: 1 / -1; }
   .app-shell .body__history { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .app-shell .measure { max-width: 560px; }

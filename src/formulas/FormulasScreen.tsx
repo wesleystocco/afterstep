@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { latestMeasurement, parseDecimal } from '../body/body';
 import type { Sex } from '../db/types';
@@ -8,6 +8,8 @@ import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { GlassCard } from '../ui/GlassCard';
 import { Screen } from '../ui/Screen';
+import { BmiGauge, CalorieBars, EnergyBar, FatScale, GoalLine, HeartZones, LoadBars, MacroRing, TARGETS, WaterGlasses } from './charts';
+import { goalDate, macroSplit } from './visuals';
 import {
   ACTIVITY, activityFromDays, bmi, bmiBand, bodyFatNavy, calorieTargets, DEFICIT, heartRate, oneRepMax, proteinRange,
   restingKcal, SURPLUS, totalKcal, waterMl, weeksToGoal, type Activity,
@@ -18,14 +20,23 @@ const num = (n: number, digits = 0) => n.toLocaleString('pt-BR', { minimumFracti
 const digits = (v: string) => v.replace(/[^\d]/g, '');
 const decimal = (v: string) => v.replace(/[^\d,.]/g, '');
 
-function Section({ title, children, note }: { title: string; children: ReactNode; note?: string }) {
-  const id = `f-${title.replace(/\W+/g, '-').toLowerCase()}`;
+/** Um cartão por conta: o desenho fica sempre à vista; a explicação abre em "Como calculamos". */
+function Section({ title, children, note, tone = 'lime' }: { title: string; children: ReactNode; note?: string; tone?: 'lime' | 'violet' | 'cyan' | 'orange' | 'coral' }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
   return (
-    <GlassCard className="formula">
-      <section aria-labelledby={id} className="formula__body">
-        <h2 id={id} className="formula__title">{title}</h2>
+    <GlassCard className={`formula formula--${tone}`}>
+      <section aria-labelledby={`${id}-t`} className="formula__body">
+        <div className="formula__head">
+          <h2 id={`${id}-t`} className="formula__title">{title}</h2>
+          {note && (
+            <button type="button" className="formula__how" aria-expanded={open} aria-controls={`${id}-n`} onClick={() => setOpen((o) => !o)}>
+              Como calculamos
+            </button>
+          )}
+        </div>
         {children}
-        {note && <p className="form-note formula__note">{note}</p>}
+        {note && open && <p id={`${id}-n`} className="form-note formula__note">{note}</p>}
       </section>
     </GlassCard>
   );
@@ -102,14 +113,14 @@ export function FormulasScreen() {
 
   return (
     <Screen title="Fórmulas" className="formulas">
-      <p className="form-note">
-        Contas conhecidas, com os seus números. São estimativas para pessoas em geral: ajudam a ter uma ideia, não servem
-        para diagnóstico.
+      <p className="form-note formulas__intro">
+        Contas conhecidas, desenhadas com os seus números. São estimativas para pessoas em geral: ajudam a ter uma ideia,
+        não servem para diagnóstico.
       </p>
 
-      <GlassCard className="formula">
+      <GlassCard className="formula formulas__you">
         <div className="formula__body">
-          <h2 className="formula__title">Seus números</h2>
+          <h2 className="formula__title">Seus dados</h2>
           <div className="about__sex" role="radiogroup" aria-label="Sexo">
             {(['feminino', 'masculino'] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={sex === v}
@@ -132,117 +143,117 @@ export function FormulasScreen() {
         </div>
       </GlassCard>
 
-      <Section title="IMC" note="Estimativa: o IMC não separa músculo de gordura, então quem treina pesado pode aparecer acima do adequado.">
-        {body ? (() => {
-          const v = bmi(kg, cm);
-          const band = bmiBand(v, years);
-          return (
-            <>
-              <Big value={num(v, 1)} unit="kg/m²" />
-              {band
-                ? <p className={`formula__band formula__band--${band.tone}`}>{band.label}</p>
-                : years !== null && <p className="form-note">Abaixo de 18 anos o IMC é lido em tabelas por idade; procure um médico para isso.</p>}
-              <p className="form-note">Peso adequado para a sua altura (IMC 18,5 a 24,9): {num(18.5 * (cm / 100) ** 2, 1)} a {num(24.9 * (cm / 100) ** 2, 1)} kg.</p>
-            </>
-          );
-        })() : <p className="form-note">Precisa de altura e peso.</p>}
-      </Section>
+      <div className="formulas__grid">
+        <Section title="IMC" tone="lime" note="Estimativa: o IMC não separa músculo de gordura, então quem treina pesado pode aparecer acima do adequado. Conta: peso ÷ altura². Faixas de adulto da OMS.">
+          {body ? (() => {
+            const v = bmi(kg, cm);
+            const band = bmiBand(v, years);
+            return (
+              <>
+                <BmiGauge value={v} band={band?.label ?? null} />
+                {!band && years !== null && <p className="form-note">Abaixo de 18 anos o IMC é lido em tabelas por idade; procure um médico para isso.</p>}
+                <p className="form-note formula__center">Peso adequado para a sua altura: <b>{num(18.5 * (cm / 100) ** 2, 1)} a {num(24.9 * (cm / 100) ** 2, 1)} kg</b></p>
+              </>
+            );
+          })() : <p className="form-note">Precisa de altura e peso.</p>}
+        </Section>
 
-      <Section title="Gasto de energia" note="Estimativa pela fórmula de Mifflin-St Jeor. O gasto real varia de pessoa para pessoa; acompanhe o peso por algumas semanas e ajuste.">
-        {resting !== null && total !== null ? (
-          <>
-            <Big value={`${num(resting)} kcal`} label="em repouso, por dia (taxa metabólica basal)" />
-            <div className="about__group">
-              <span className="field__label">Quanto você se mexe</span>
-              <div className="week week--pick" role="radiogroup" aria-label="Quanto você se mexe">
-                {(Object.keys(ACTIVITY) as Activity[]).map((a) => (
-                  <button key={a} type="button" role="radio" aria-checked={activity === a}
-                    className={`chip ${activity === a ? 'chip--on' : ''}`} onClick={() => setActivity(a)}>{ACTIVITY[a].label}</button>
+        <Section title="Gasto de energia" tone="violet" note="Estimativa pela fórmula de Mifflin-St Jeor (repouso) vezes o fator de atividade. O gasto real varia de pessoa para pessoa; acompanhe o peso por algumas semanas e ajuste.">
+          {resting !== null && total !== null ? (
+            <>
+              <Big value={`${num(total)} kcal`} label="gasto total do dia" />
+              <EnergyBar resting={resting} total={total} />
+              <div className="about__group">
+                <span className="field__label">Quanto você se mexe</span>
+                <div className="week week--pick" role="radiogroup" aria-label="Quanto você se mexe">
+                  {(Object.keys(ACTIVITY) as Activity[]).map((a) => (
+                    <button key={a} type="button" role="radio" aria-checked={activity === a}
+                      className={`chip ${activity === a ? 'chip--on' : ''}`} onClick={() => setActivity(a)}>{ACTIVITY[a].label}</button>
+                  ))}
+                </div>
+                <p className="form-note">{ACTIVITY[activity].hint}.</p>
+              </div>
+            </>
+          ) : <p className="form-note">Precisa de sexo, idade, altura e peso.</p>}
+        </Section>
+
+        <Section title="Calorias para o seu objetivo" tone="orange"
+          note={`Estimativa: ${DEFICIT} kcal a menos por dia dá perto de meio quilo por semana; ${SURPLUS} a mais é um ganho devagar, com menos gordura. Nunca abaixo do gasto em repouso. Para um plano de verdade, procure um nutricionista.`}>
+          {targets && resting !== null ? (
+            <>
+              <CalorieBars targets={targets} resting={resting} />
+              <div className="formula__uses">
+                {TARGETS.map(([key, , what]) => (
+                  <Button key={key} variant="ghost" className="formula__use" aria-label={`Usar ${num(targets[key])} kcal para ${what}`}
+                    onClick={() => void useGoal(targets[key], what)}>Usar</Button>
                 ))}
               </div>
-              <p className="form-note">{ACTIVITY[activity].hint}.</p>
-            </div>
-            <Big value={`${num(total)} kcal`} label="gasto total do dia" />
-          </>
-        ) : <p className="form-note">Precisa de sexo, idade, altura e peso.</p>}
-      </Section>
-
-      <Section title="Calorias para o seu objetivo"
-        note={`Estimativa: ${DEFICIT} kcal a menos por dia dá perto de meio quilo por semana; ${SURPLUS} a mais é um ganho devagar, com menos gordura. Nunca abaixo do gasto em repouso. Para um plano de verdade, procure um nutricionista.`}>
-        {targets ? (
-          <>
-            <ul className="formula__targets">
-              {([['lose', 'Emagrecer', 'emagrecer'], ['keep', 'Manter', 'manter'], ['gain', 'Ganhar massa', 'ganhar massa']] as const).map(([key, title, what]) => (
-                <li key={key}>
-                  <span className="formula__target"><span>{title}</span><strong>{num(targets[key])} kcal</strong></span>
-                  <Button variant="ghost" className="formula__use" aria-label={`Usar ${num(targets[key])} kcal para ${what}`} onClick={() => void useGoal(targets[key], what)}>Usar como meta</Button>
-                </li>
-              ))}
-            </ul>
-            {saved && <p className="formula__saved" role="status">{saved}</p>}
-          </>
-        ) : <p className="form-note">Precisa de sexo, idade, altura e peso.</p>}
-      </Section>
-
-      <Section title="Proteína e água" note="Estimativa para quem treina: 1,6 a 2,2 g de proteína por kg e 35 ml de água por kg. Calor e treino longo pedem mais água.">
-        {kg !== null ? (
-          <div className="formula__pair">
-            <Big value={`${proteinRange(kg).min} a ${proteinRange(kg).max} g`} label="de proteína por dia" />
-            <Big value={`${num(waterMl(kg) / 1000, 2)} L`} label="de água por dia" />
-          </div>
-        ) : <p className="form-note">Precisa do peso.</p>}
-        <Link to="/agua" className="formula__link">Ajustar a meta de água</Link>
-      </Section>
-
-      <Section title="% de gordura pela fita" note="Estimativa pelo método da Marinha dos EUA. Meça a cintura na altura do umbigo, o pescoço logo abaixo do pomo de adão e o quadril na parte mais larga.">
-        <div className={sex === 'feminino' ? 'formula__row3' : 'about__row'}>
-          <Field label="Cintura (cm)" id="f-waist" inputMode="numeric" maxLength={3} value={waist} onChange={(e) => setWaist(digits(e.target.value))} />
-          <Field label="Pescoço (cm)" id="f-neck" inputMode="numeric" maxLength={3} value={neck} onChange={(e) => setNeck(digits(e.target.value))} />
-          {sex === 'feminino' && <Field label="Quadril (cm)" id="f-hip" inputMode="numeric" maxLength={3} value={hip} onChange={(e) => setHip(digits(e.target.value))} />}
-        </div>
-        {fat !== null ? <Big value={`${num(fat, 1)}%`} label="de gordura" />
-          : sex === 'feminino' && Number(waist) && Number(neck) && !Number(hip) ? <p className="form-note">Falta o quadril.</p>
-            : <p className="form-note">{sex ? 'Preencha as medidas.' : 'Escolha o sexo lá em cima.'}</p>}
-      </Section>
-
-      <Section title="Frequência cardíaca" note="Estimativa pela fórmula de Tanaka (208 − 0,7 × idade). Remédios para pressão mudam esses números.">
-        {years !== null ? (() => {
-          const h = heartRate(years);
-          return (
-            <>
-              <Big value={`${h.max} bpm`} label="máxima" />
-              <ul className="formula__list">
-                <li><strong>{h.moderate[0]} a {h.moderate[1]} bpm</strong> moderado: dá para conversar</li>
-                <li><strong>{h.vigorous[0]} a {h.vigorous[1]} bpm</strong> intenso: só frases curtas</li>
-              </ul>
+              {saved && <p className="formula__saved" role="status">{saved}</p>}
             </>
-          );
-        })() : <p className="form-note">Precisa da idade.</p>}
-      </Section>
+          ) : <p className="form-note">Precisa de sexo, idade, altura e peso.</p>}
+        </Section>
 
-      <Section title="Carga máxima (1RM)" note="Estimativa pela fórmula de Epley, com uma série feita até perto da falha. Não tente a carga máxima sem alguém do lado.">
-        <div className="about__row">
-          <Field label="Carga (kg)" id="f-load" inputMode="decimal" maxLength={5} value={load} onChange={(e) => setLoad(decimal(e.target.value))} />
-          <Field label="Repetições" id="f-reps" inputMode="numeric" maxLength={2} value={reps} onChange={(e) => setReps(digits(e.target.value))} />
-        </div>
-        {oneRm !== null ? (
-          <>
-            <Big value={`${num(oneRm)} kg`} label="em uma repetição" />
-            <p className="form-note">80% para 8 repetições: {num(Math.round(oneRm * 0.8))} kg. 70% para 12: {num(Math.round(oneRm * 0.7))} kg.</p>
-          </>
-        ) : Number(reps) > 12 ? <p className="form-note">Acima de 12 repetições a conta perde a precisão.</p>
-          : <p className="form-note">Use uma série que você fez no treino.</p>}
-      </Section>
+        <Section title="Proteína e água" tone="cyan" note="Estimativa para quem treina: 1,6 a 2,2 g de proteína por kg e 35 ml de água por kg. O anel divide as calorias de manter como o botão Usar faz: 1,8 g de proteína por kg, 25% de gordura e o resto em carboidrato. Calor e treino longo pedem mais água.">
+          {kg !== null ? (
+            <>
+              {targets && <MacroRing parts={macroSplit(targets.keep, kg)} total={targets.keep} />}
+              <p className="form-note formula__center">Proteína para quem treina: <b>{proteinRange(kg).min} a {proteinRange(kg).max} g por dia</b></p>
+              <WaterGlasses ml={waterMl(kg)} />
+              <Link to="/agua" className="formula__link">Ajustar a meta de água</Link>
+            </>
+          ) : <p className="form-note">Precisa do peso.</p>}
+        </Section>
 
-      <Section title="Tempo até o peso" note="Estimativa com 7700 kcal por quilo. O corpo se adapta, então o ritmo costuma desacelerar com o tempo.">
-        <Field label="Peso que você quer (kg)" id="f-target" inputMode="decimal" maxLength={5} value={target} onChange={(e) => setTarget(decimal(e.target.value))} />
-        {weeks !== null && kg !== null && goalKg !== null ? (
-          weeks === 0 ? <p className="form-note">Você já está nesse peso.</p> : (
-            <Big value={`${weeks} semanas`}
-              label={goalKg < kg ? `comendo ${DEFICIT} kcal a menos por dia` : `comendo ${SURPLUS} kcal a mais por dia`} />
-          )
-        ) : <p className="form-note">{kg === null ? 'Precisa do seu peso lá em cima.' : 'Diga o peso que você quer.'}</p>}
-      </Section>
+        <Section title="% de gordura pela fita" tone="violet" note="Estimativa pelo método da Marinha dos EUA. Meça a cintura na altura do umbigo, o pescoço logo abaixo do pomo de adão e o quadril na parte mais larga. As faixas são uma referência geral (American Council on Exercise).">
+          <div className={sex === 'feminino' ? 'formula__row3' : 'about__row'}>
+            <Field label="Cintura (cm)" id="f-waist" inputMode="numeric" maxLength={3} value={waist} onChange={(e) => setWaist(digits(e.target.value))} />
+            <Field label="Pescoço (cm)" id="f-neck" inputMode="numeric" maxLength={3} value={neck} onChange={(e) => setNeck(digits(e.target.value))} />
+            {sex === 'feminino' && <Field label="Quadril (cm)" id="f-hip" inputMode="numeric" maxLength={3} value={hip} onChange={(e) => setHip(digits(e.target.value))} />}
+          </div>
+          {fat !== null && sex ? <FatScale value={fat} sex={sex} />
+            : sex === 'feminino' && Number(waist) && Number(neck) && !Number(hip) ? <p className="form-note">Falta o quadril.</p>
+              : <p className="form-note">{sex ? 'Preencha as medidas.' : 'Escolha o sexo lá em cima.'}</p>}
+        </Section>
+
+        <Section title="Frequência cardíaca" tone="coral" note="Estimativa pela fórmula de Tanaka (208 − 0,7 × idade); zonas do ACSM: moderado 64 a 76% e intenso 77 a 95% da máxima. Remédios para pressão mudam esses números.">
+          {years !== null ? (() => {
+            const h = heartRate(years);
+            return (
+              <>
+                <Big value={`${h.max} bpm`} label="frequência máxima" />
+                <HeartZones max={h.max} moderate={h.moderate} vigorous={h.vigorous} />
+              </>
+            );
+          })() : <p className="form-note">Precisa da idade.</p>}
+        </Section>
+
+        <Section title="Carga máxima (1RM)" tone="lime" note="Estimativa pela fórmula de Epley, com uma série feita até perto da falha. As repetições de cada faixa são médias. Não tente a carga máxima sem alguém do lado.">
+          <div className="about__row">
+            <Field label="Carga (kg)" id="f-load" inputMode="decimal" maxLength={5} value={load} onChange={(e) => setLoad(decimal(e.target.value))} />
+            <Field label="Repetições" id="f-reps" inputMode="numeric" maxLength={2} value={reps} onChange={(e) => setReps(digits(e.target.value))} />
+          </div>
+          {oneRm !== null ? (
+            <>
+              <Big value={`${num(oneRm)} kg`} label="em uma repetição" />
+              <LoadBars oneRm={oneRm} />
+            </>
+          ) : Number(reps) > 12 ? <p className="form-note">Acima de 12 repetições a conta perde a precisão.</p>
+            : <p className="form-note">Use uma série que você fez no treino.</p>}
+        </Section>
+
+        <Section title="Tempo até o peso" tone="orange" note={`Estimativa com 7700 kcal por quilo, comendo ${DEFICIT} kcal a menos (para perder) ou ${SURPLUS} a mais (para ganhar) por dia. O corpo se adapta, então o ritmo costuma desacelerar com o tempo.`}>
+          <Field label="Peso que você quer (kg)" id="f-target" inputMode="decimal" maxLength={5} value={target} onChange={(e) => setTarget(decimal(e.target.value))} />
+          {weeks !== null && kg !== null && goalKg !== null ? (
+            weeks === 0 ? <p className="form-note">Você já está nesse peso.</p> : (
+              <>
+                <Big value={`${weeks} semanas`}
+                  label={goalKg < kg ? `comendo ${DEFICIT} kcal a menos por dia` : `comendo ${SURPLUS} kcal a mais por dia`} />
+                <GoalLine kg={kg} target={goalKg} weeks={weeks} date={goalDate(new Date(), weeks)} />
+              </>
+            )
+          ) : <p className="form-note">{kg === null ? 'Precisa do seu peso lá em cima.' : 'Diga o peso que você quer.'}</p>}
+        </Section>
+      </div>
     </Screen>
   );
 }

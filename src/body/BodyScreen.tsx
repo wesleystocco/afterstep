@@ -15,6 +15,7 @@ import { dayLabel, dec, leanMass, listMeasurements, removeMeasurement, weightCha
 import { bodyTypeTitle, Silhouette } from './BodyTypePicker';
 import { askDailyWeight, setAskDailyWeight, trendText, weightTrend } from './daily';
 import { WeightChart } from './WeightChart';
+import { NumbersPanel } from '../formulas/NumbersPanel';
 import { heightText, QuickBody } from './QuickBody';
 import './body.css';
 
@@ -123,6 +124,9 @@ export function BodyScreen() {
             <span>Perguntar meu peso todo dia</span>
           </label>
         </GlassCard>
+
+        <NumbersPanel kg={latest.weight_kg} cm={data.profile?.height_cm} sex={data.profile?.sex}
+          birthYear={data.profile?.birth_year} daysPerWeek={data.profile?.days_per_week} className="body__numbers" />
 
         <PhysiqueCard profile={data.profile} onEdit={() => setQuick(true)} />
 
