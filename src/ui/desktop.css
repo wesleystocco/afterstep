@@ -27,6 +27,7 @@
   .app-shell .week__day { padding: 16px 4px; font-size: 13px; }
   .app-shell .week__day:hover { transform: translateY(-3px); }
   .app-shell .train__fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .app-shell .train__fichas > :has(> .empty) { grid-column: 1 / -1; }
   .app-shell .today-card.glass--hero { min-height: 180px; align-content: end; }
   .app-shell .today-card h2 { font-size: 40px; }
 
@@ -35,6 +36,10 @@
 }
 @media (min-width: 1400px) {
   .app-shell .screen { max-width: 1240px; }
+}
+/* Telas que são um formulário longo (Perfil): campos de 1000 px ficam difíceis de ler; a coluna para em 860 px. */
+@media (min-width: 960px) {
+  .app-shell .screen.profile { max-width: 860px; }
 }
 
 /* HOME no computador: faixas que sempre somam a largura toda.

@@ -84,6 +84,9 @@ export function CheckInCard() {
 export function NutritionCard({ kcal, goal }: { kcal: number; goal: number | null }) {
   const ratio = goal ? Math.min(kcal / goal, 1) : 0;
   const n = (v: number) => new Intl.NumberFormat('pt-BR').format(Math.round(v));
+  // Mesmo limite do aviso de Nutrição: passou mais de 100 kcal ou 5% da meta.
+  const over = goal ? kcal - goal : 0;
+  const isOver = goal !== null && over > Math.max(100, goal * 0.05);
   return (
     <Link to="/nutricao" className="plain-link home__food-link">
       <GlassCard className="home__card glass--orange home__food">
@@ -91,7 +94,8 @@ export function NutritionCard({ kcal, goal }: { kcal: number; goal: number | nul
         <span className="home__food-text">
           <span className="eyebrow home__food-eyebrow">Nutrição</span>
           <strong>{goal ? `${n(kcal)} de ${n(goal)} kcal` : `${n(kcal)} kcal hoje`}</strong>
-          <span className="home__food-bar" aria-hidden="true"><span style={{ transform: `scaleX(${ratio})` }} /></span>
+          {isOver && <span className="home__food-over">{n(over)} kcal acima da meta</span>}
+          <span className={`home__food-bar${isOver ? ' is-over' : ''}`} aria-hidden="true"><span style={{ transform: `scaleX(${ratio})` }} /></span>
         </span>
         <Icon name="chevron-right" size={18} />
       </GlassCard>

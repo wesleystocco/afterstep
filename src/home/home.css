@@ -123,6 +123,8 @@
 .home__food-text strong { font-family: var(--font-display); font-size: 20px; }
 .home__food-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .home__food-bar span { display: block; height: 100%; background: var(--orange); transform-origin: left; box-shadow: 0 0 10px var(--orange); transition: transform 700ms var(--ease-out); }
+.home__food-bar.is-over span { background: var(--coral); box-shadow: 0 0 10px var(--coral); }
+.home__food-over { font-size: 12px; font-weight: 600; color: var(--coral); }
 .home__food > svg:last-child { color: var(--muted); transition: transform var(--dur) var(--ease-out); }
 .home__food-link:hover .home__food > svg:last-child { transform: translateX(4px); color: var(--chalk); }
 .home__water .btn svg { margin-right: 4px; vertical-align: -3px; }

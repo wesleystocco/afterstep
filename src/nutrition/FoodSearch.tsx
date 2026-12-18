@@ -133,7 +133,7 @@ export function FoodSearch() {
         <Icon name="edit" size={18} /> Criar alimento manualmente
       </Button>
       <p className="form-note food-search__credit">
-        Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO 4ª edição, NEPA/UNICAMP, 2011).
+        Valores por 100 g (ou 100 ml) da Tabela Brasileira de Composição de Alimentos (TACO 4ª edição, NEPA/UNICAMP, 2011).
         Bebidas em ml. Lanches, bebidas e doces sem TACO usam médias de rótulos: são estimativas.
       </p>
 
