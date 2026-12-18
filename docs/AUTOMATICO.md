@@ -17,7 +17,7 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 ## Roteiro
 
-1. [ ] **Publicar o que está pronto.** Rodar `npm run test:rls`.
+1. [x] **Publicar o que está pronto.** Rodar `npm run test:rls`.
    - Se passar inteiro: juntar `etapa-2-nutricao` na `main`, depois `etapa-3-treino-automatico` na `main`, rodar a suíte inteira na `main` e dar push (o site publica sozinho).
    - Se falhar ou for pulado: não juntar nada, anotar o motivo no Registro e seguir para o item 2 (este item volta a ser tentado na próxima rodada, antes do item escolhido).
 2. [x] **Baixar a carga quando não está dando.** Em `src/coach/rules.ts`, `suggestNext` passa a aceitar as duas últimas vezes do exercício. Se nas duas a pessoa ficou abaixo de `repsMin` em alguma série com RIR 0 (ou sem RIR), sugerir reduzir cerca de 10% da carga, arredondada para o incremento do equipamento, nunca abaixo de zero, com `reason: 'reduce'`. Texto: "Baixe para X kg e capriche na técnica". O check-in continua só podendo manter, nunca subir.
@@ -54,7 +54,8 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 
 ## Precisa do dono (não fazer sozinho)
 
-- Rodar no Supabase o arquivo `supabase/TUDO.sql` (o banco inteiro, 0001 a 0011; serve no banco vazio e no atual, pode rodar de novo). No fim ele mostra uma CONFERÊNCIA: tudo deve dizer "ok". Depois, `npm run test:rls`. O que muda no banco de hoje é só a 0010 (acesso explícito às tabelas antigas).
+- Feito em 18/12: `supabase/TUDO.sql` (0001 a 0011) rodado no Supabase, 94 itens ok; `npm run test:rls` 30/30.
+- Juntar `etapa-4-progressao` na `main` (todo o trabalho desde a etapa 3; a `main` é o site do GitHub Pages). Só com o OK do dono.
 - Criar a primeira academia em Admin → Academias (depois do SQL). Antes de vender: contrato com a academia como controladora e a plataforma como operadora dos dados, revisado por advogado.
 - Revisão jurídica antes de qualquer triagem de saúde (PAR-Q+) ou dado de saúde novo.
 - Mudar a regra do físico no plano (hoje "gordura acumulada" ou IMC a partir de 30 muda repetições e descanso). O documento de referência sugere não usar biotipo nem peso como regra; decidir com o dono.
@@ -162,3 +163,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 17/12/2026 13h45: card do dono na HOME, Rewind do ano, área do professor fechada para o dono, revisão do SQL 0009.
 - 17/12/2026 15h: HOME do computador refeita em faixas alinhadas (a reclamação do print). Conferi todas as telas em 1440, 1024 e 375 px. Painel do dono no computador, folha A4 do QR, abas acessíveis (setas, Home/End), `supabase/TUDO.sql` com conferência, testado num Postgres de verdade (vazio, de novo e no estado atual: 78 itens ok). 624 testes passam, publicado na Vercel. `test:rls` 28/28 com o convite novo.
 - 17/12/2026 (tarde): papéis separados (admin do app, dono, professor), convites com quantidade, um professor por aluno por dia, fotos, perfil do professor, marca com 8 paletas e logo, desenho do equipamento no treino, Rewind com resumo final em story ou PNG. Migração 0011 no `TUDO.sql`. 668 testes passam; fluxo dos papéis conferido num Postgres local (PGlite).
+- 18/12/2026 08h: SQL 0001 a 0011 rodado pelo dono (94 itens ok). `test:rls` achou um teste velho (chamava a função antiga de criar academia); corrigido e com testes novos dos papéis da 0011: 30/30 no Supabase. Item 1 feito: `etapa-2-nutricao` e `etapa-3-treino-automatico` juntadas na `main` (avanço direto, sem conflito), 369 testes, tipos e build ok, push.
