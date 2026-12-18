@@ -104,3 +104,9 @@ describe('foto e perfil do professor', () => {
     expect(card.saveCard).toHaveBeenCalledWith({ bio: 'Hipertrofia e mobilidade', cref: '012345-G/SP' });
   });
 });
+
+it('Perfil leads to "Como o app funciona"', async () => {
+  render(<MemoryRouter><ProfileScreen /></MemoryRouter>);
+  const link = await screen.findByRole('link', { name: /Como o app funciona/ });
+  expect(link.getAttribute('href')).toBe('/ajuda');
+});

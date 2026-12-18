@@ -130,6 +130,14 @@ export function ProfileScreen() {
         </GlassCard>
       </Link>
 
+      <Link to="/ajuda" className="plain-link">
+        <GlassCard className="profile__privacy">
+          <span className="profile__privacy-icon" aria-hidden="true"><Icon name="list" size={22} weight="duotone" /></span>
+          <span className="profile__privacy-text"><strong>Como o app funciona</strong><span className="form-note">Carga, sem internet, academia e seus dados</span></span>
+          <Icon name="chevron-right" size={18} />
+        </GlassCard>
+      </Link>
+
       {isAdmin && (
         <Link to="/admin" className="plain-link">
           <GlassCard className="profile__privacy">

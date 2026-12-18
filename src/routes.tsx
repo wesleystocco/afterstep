@@ -29,6 +29,7 @@ import './body/body.css';
 import './privacy/privacy.css';
 import './nutrition/nutrition.css';
 import './rewind/rewind.css';
+import './profile/help.css';
 import { loadYearRewind } from './rewind/rewind';
 import { RequireAdmin, RequireAuth } from './auth/AuthProvider';
 import { Login } from './auth/screens/Login';
@@ -52,6 +53,7 @@ const load = {
   OwnerPanel: () => import('./gym/OwnerPanel'),
   CoachArea: () => import('./gym/CoachArea'),
   ProfileScreen: () => import('./profile/ProfileScreen'),
+  HelpScreen: () => import('./profile/HelpScreen'),
   Water: () => import('./water/WaterScreen'),
   CheckInScreen: () => import('./checkin/CheckInScreen'),
   Evolution: () => import('./evolution/Evolution'),
@@ -88,6 +90,7 @@ const SessionScreen = lazy(() => load.SessionScreen().then((m) => ({ default: m.
 const SummaryScreen = lazy(() => load.SummaryScreen().then((m) => ({ default: m.SummaryScreen })));
 const BodyScreen = lazy(() => load.BodyScreen().then((m) => ({ default: m.BodyScreen })));
 const MeasureScreen = lazy(() => load.MeasureScreen().then((m) => ({ default: m.MeasureScreen })));
+const HelpScreen = lazy(() => load.HelpScreen().then((m) => ({ default: m.HelpScreen })));
 const PrivacyScreen = lazy(() => load.PrivacyScreen().then((m) => ({ default: m.PrivacyScreen })));
 const NutritionScreen = lazy(() => load.NutritionScreen().then((m) => ({ default: m.NutritionScreen })));
 const FoodSearch = lazy(() => load.FoodSearch().then((m) => ({ default: m.FoodSearch })));
@@ -145,6 +148,7 @@ export const routes: RouteObject[] = [
                   { path: '/corpo/medir/:id', element: page(<MeasureScreen />) },
                   { path: '/perfil', element: page(<ProfileScreen />) },
                   { path: '/privacidade', element: page(<PrivacyScreen />) },
+                  { path: '/ajuda', element: page(<HelpScreen />) },
                   { path: '/academia', element: page(<GymScreen />) },
                   { path: '/academia/checkin/:code?', element: page(<GymCheckin />) },
                   { path: '/academia/painel', element: page(<OwnerPanel />) },
