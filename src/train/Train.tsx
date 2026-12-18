@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import { startSession } from '../session/session';
+import { getActiveSession, startSession } from '../session/session';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/icons';
 import { db } from '../db/local';
@@ -39,6 +39,7 @@ async function load(): Promise<Summary[]> {
 
 export function Train() {
   const loaded = useLiveQuery(load, []);
+  const active = useLiveQuery(async () => (await getActiveSession()) ?? null, []);
   const summaries = loaded ?? [];
   // Sem ficha nenhuma, ou sem nenhuma com dia marcado, "Dia de descanso" e a semana de "Folga" enganariam.
   const hasDays = summaries.some((s) => s.routine.day_of_week !== null);
@@ -77,8 +78,9 @@ export function Train() {
             <li><strong>{todays.sets}</strong><span>séries</span></li>
             <li><strong>~{todays.minutes}</strong><span>minutos</span></li>
           </ul>
-          <Button className="btn--cta today-card__go" onClick={async () => navigate(`/sessao/${await startSession(todays.routine.id)}`)}>
-            Começar treino<span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
+          {/* Com um treino aberto, o botão leva a ele e diz isso: nunca promete começar outro. Mesmo texto da ficha. */}
+          <Button className="btn--cta today-card__go" onClick={async () => navigate(`/sessao/${active?.id ?? await startSession(todays.routine.id)}`)}>
+            {active && active.routine_id !== todays.routine.id ? 'Continuar treino em andamento' : active ? 'Continuar treino' : 'Começar treino'}<span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
           </Button>
           <CardioToday day={today} routineDays={routineDays} />
         </GlassCard>

@@ -22,6 +22,18 @@
 .home__water .btn { white-space: nowrap; width: auto; min-height: 44px; padding: 0 16px; font-size: 14px; }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--lime); text-transform: uppercase; }
 .home__water .eyebrow { color: var(--soft); }
+/* Celular: "1,25 L de 3,25 L" + botão não cabiam em 375 px; abaixo de 360 px o botão desce para a linha de baixo. */
+.home__water-link { min-width: 0; }
+@media (max-width: 400px) {
+  .home__water { gap: 8px; }
+  .home__water-link { gap: 10px; }
+  .home__water-text strong { font-size: 16px; }
+  .home__water .btn { padding: 0 12px; }
+}
+@media (max-width: 359px) {
+  .home__water { flex-wrap: wrap; }
+  .home__water .btn { flex: 1 1 100%; }
+}
 .eyebrow .badge { -webkit-text-fill-color: currentColor; }
 
 .home__card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); }

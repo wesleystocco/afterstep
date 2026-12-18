@@ -181,6 +181,7 @@
 }
 
 /* ---------- Seus números (em Corpo) ---------- */
+.numbers { container-type: inline-size; }
 .numbers__body { display: grid; gap: 12px; }
 .numbers__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .numbers__title { margin: 0; font-family: var(--font-display); font-size: 18px; color: var(--chalk); }
@@ -199,4 +200,5 @@
 }
 .numbers__link:hover { background: rgba(var(--lime-rgb), 0.14); }
 .numbers__link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-@media (max-width: 360px) { .numbers__row { grid-template-columns: 1fr; justify-items: center; } .numbers__list { width: 100%; } }
+/* Cartão estreito (celular pequeno ou coluna lateral no computador): o velocímetro sobe e a lista ganha a largura toda. */
+@container (max-width: 330px) { .numbers__row { grid-template-columns: 1fr; justify-items: center; } .numbers__list { width: 100%; } }

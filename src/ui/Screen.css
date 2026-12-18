@@ -15,3 +15,8 @@
 .screen > :nth-child(n + 5) { animation-delay: 160ms; }
 /* Título que recebe foco por código: sem anel, ele não é clicável. */
 .screen__title[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+/* Tablet em pé (700 a 959 px): a coluna de celular de 430 px deixava metade da tela vazia. Abre para 620 px, ainda com uma coluna. */
+@media (min-width: 700px) and (max-width: 959px) {
+  .screen { max-width: 620px; padding-left: 28px; padding-right: 28px; }
+}

@@ -41,6 +41,22 @@ describe('Treino', () => {
     await waitFor(() => expect(screen.getByTestId('where').textContent).toMatch(/^\/sessao\//));
   });
 
+  it('says Continuar when today\'s workout is already open', async () => {
+    const id = await startSession('r1');
+    at('/treino');
+    fireEvent.click(await screen.findByRole('button', { name: /^Continuar treino/ }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(`/sessao/${id}`));
+    expect(screen.queryByRole('button', { name: /Começar treino/ })).toBeNull();
+  });
+
+  it('does not promise a new workout while another one is open', async () => {
+    await saveRow('routines', { id: 'r2', name: 'Outro', day_of_week: null, origin: 'manual', position: 1 });
+    await startSession('r2');
+    at('/treino');
+    expect(await screen.findByRole('button', { name: /Continuar treino em andamento/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Começar treino/ })).toBeNull();
+  });
+
   it('offers to build the week from the body and answers', async () => {
     at('/treino');
     const link = await screen.findByRole('link', { name: /Montar meu treino/ });
