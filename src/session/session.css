@@ -149,3 +149,4 @@
 @media (prefers-reduced-motion: reduce) { .session__why { animation: none; } }
 .session__hint { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .session__hint a { color: var(--lime); }
+.session__rir-help { margin: 2px 0 0; font-size: 12px; line-height: 17px; }

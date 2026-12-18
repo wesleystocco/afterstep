@@ -197,7 +197,8 @@ export function SessionScreen() {
             <GlassCard className="well"><Stepper label="Repetições" value={repsText} onChange={setRepsText} step={1} min={1} inputMode="numeric" /></GlassCard>
           </div>
           <span className="stepper__label">Repetições de sobra (RIR)</span>
-          <div className="session__rir" role="group" aria-label="Repetições de sobra">
+          <p className="form-note session__rir-help" id="rir-help">Quantas ainda daria para fazer. O Coach só sobe a carga quando sobram 2 ou mais.</p>
+          <div className="session__rir" role="group" aria-label="Repetições de sobra" aria-describedby="rir-help">
             {RIR.map((n) => (
               <button key={n} type="button" aria-pressed={rir === n} className={`rir${rir === n ? ' is-on' : ''}`}
                 onClick={() => setRir(rir === n ? null : n)}>{n === 4 ? '4+' : n}</button>

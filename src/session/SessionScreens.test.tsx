@@ -50,6 +50,13 @@ describe('Sessão de treino', () => {
     expect(progress.getAttribute('aria-valuenow')).toBe('0');
   });
 
+  it('explains in plain words what repetições de sobra means', async () => {
+    at(`/sessao/${await plan()}`);
+    const group = await screen.findByRole('group', { name: 'Repetições de sobra' });
+    expect(group.getAttribute('aria-describedby')).toBe('rir-help');
+    expect(document.getElementById('rir-help')?.textContent).toBe('Quantas ainda daria para fazer. O Coach só sobe a carga quando sobram 2 ou mais.');
+  });
+
   it('keeps the signs to stop the workout one tap away', async () => {
     at(`/sessao/${await plan()}`);
     const note = await screen.findByRole('group', { name: 'Quando parar' });
