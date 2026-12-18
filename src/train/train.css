@@ -171,3 +171,4 @@
 .ficha__banner .ficha__nums { margin-bottom: 0; }
 .ficha__banner .big-nums strong { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
 @media (prefers-reduced-motion: reduce) { .ficha__photo { animation: none; } }
+.ficha__ex .howto { justify-self: start; margin-top: 6px; }

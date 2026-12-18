@@ -166,6 +166,7 @@ describe('Ficha: últimas vezes', () => {
     const rows = within(list).getAllByRole('listitem');
     expect(rows.map((r) => r.textContent)).toEqual(['5 de jan62,5 kg × 82 séries', '1 de jan60 kg × 82 séries']);
     expect(screen.queryByRole('list', { name: 'Últimas vezes: Supino reto' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver como fazer Supino reto (abre o YouTube)' })).toBeTruthy();
   });
 });
 

@@ -12,6 +12,7 @@
 .session__title { flex: 1; min-width: 0; text-align: center; }
 .session__name { font-family: var(--font-display); font-size: 28px; line-height: 32px; margin: 0; }
 .session__title .form-note { margin: 4px 0 0; }
+.session__title .howto { margin-top: 8px; }
 .session__setline { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 16px; }
 .session__set { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lime); }
 .session__dots { display: inline-flex; gap: 6px; }

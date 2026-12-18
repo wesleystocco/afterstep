@@ -20,6 +20,7 @@ import { Icon } from '../ui/icons';
 import { isNewRecord, logSet, nextSlot } from './session';
 import { useSessionView } from './useSessionView';
 import './session.css';
+import { HowTo } from '../ui/HowTo';
 
 const RIR = [0, 1, 2, 3, 4];
 
@@ -171,6 +172,7 @@ export function SessionScreen() {
         <div className="session__title">
           <h1 className="session__name">{item.exercise.name}</h1>
           <p className="form-note">{[item.exercise.muscle_group, item.exercise.equipment].filter(Boolean).join(' · ')}</p>
+          <HowTo name={item.exercise.name} compact />
         </div>
         <button type="button" className="icon-btn icon-btn--sm" aria-label="Próximo exercício" disabled={index >= items.length - 1} onClick={() => setOverride(index + 1)}>
           <Icon name="chevron-right" size={20} />

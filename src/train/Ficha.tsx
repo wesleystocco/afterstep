@@ -9,6 +9,7 @@ import { suggestionFor, type SwapOffer } from '../coach/suggest';
 import { exerciseHistory, getActiveSession, startSession, type HistoryEntry } from '../session/session';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
+import { HowTo } from '../ui/HowTo';
 import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { deleteRoutine, estimateMinutes, getRoutineWithExercises, swapExercise, totalSets } from './routines';
@@ -78,6 +79,7 @@ export function Ficha() {
             <span className="ficha__ex">
               <strong>{i.exercise.name}</strong>
               <span className="form-note">{[i.exercise.muscle_group, i.exercise.equipment].filter(Boolean).join(' · ')}</span>
+              <HowTo name={i.exercise.name} compact />
             </span>
             <span className="ficha__sets">
               <strong>{i.sets} × {i.reps_min === i.reps_max ? i.reps_min : `${i.reps_min}–${i.reps_max}`}</strong>

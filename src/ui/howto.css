@@ -1,0 +1,6 @@
+.howto { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; text-decoration: none;
+  font-size: 13px; font-weight: 600; color: var(--chalk); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out); }
+.howto svg { color: var(--lime); }
+.howto:hover { border-color: rgba(var(--lime-rgb), 0.5); background: rgba(var(--lime-rgb), 0.08); }
+.howto--compact { min-height: 28px; padding: 0 10px; font-size: 12px; }

@@ -42,6 +42,7 @@ describe('Sessão de treino', () => {
     const id = await plan();
     at(`/sessao/${id}`);
     expect(await screen.findByRole('heading', { name: 'Remada curvada' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ver como fazer Remada curvada (abre o YouTube)' })).toBeTruthy();
     expect(screen.getByText('Série 1 de 2')).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Carga (kg)' })).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Repetições' })).toBeTruthy();
