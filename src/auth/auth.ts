@@ -6,8 +6,12 @@ import { createSupabaseRemote } from '../sync/remote';
 
 export type SignUpResult =
   | { ok: true }
-  | { ok: false; reason: 'invalid_invite' | 'weak_password' | 'email_taken' | 'offline' | 'unknown' };
-export type SignInResult = { ok: true } | { ok: false; reason: 'invalid' | 'disabled' | 'offline' | 'unknown' };
+  | { ok: false; reason: 'invalid_invite' | 'weak_password' | 'email_taken' | 'invalid_email' | 'rate_limited' | 'offline' | 'unknown' };
+export type SignInResult = { ok: true } | { ok: false; reason: 'invalid' | 'disabled' | 'rate_limited' | 'offline' | 'unknown' };
+
+type AuthErr = { message?: string; code?: string; status?: number };
+const isRateLimited = (e: AuthErr): boolean => e.status === 429 || /rate limit/i.test(e.message ?? '') || /rate_limit/.test(e.code ?? '');
+const isBadEmail = (e: AuthErr): boolean => e.code === 'email_address_invalid' || /validate email|invalid format/i.test(e.message ?? '');
 
 const isNetworkError = (e: { message?: string; name?: string } | null): boolean =>
   !navigator.onLine || /fetch|network/i.test(`${e?.name ?? ''} ${e?.message ?? ''}`);
@@ -21,6 +25,8 @@ export async function signUpWithInvite(email: string, password: string, code: st
   const { error } = await supabase.auth.signUp({ email, password, options: { data: { invite_code: code } } });
   if (!error) return { ok: true };
   const text = error.message ?? '';
+  if (isRateLimited(error)) return { ok: false, reason: 'rate_limited' };
+  if (isBadEmail(error)) return { ok: false, reason: 'invalid_email' };
   if (/already registered/i.test(text)) return { ok: false, reason: 'email_taken' };
   if (/database error/i.test(text)) return { ok: false, reason: 'invalid_invite' };
   if (/password/i.test(text)) return { ok: false, reason: 'weak_password' };
@@ -34,6 +40,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   if ((error as { code?: string }).code === 'user_banned' || /banned/i.test(error.message)) {
     return { ok: false, reason: 'disabled' };
   }
+  if (isRateLimited(error)) return { ok: false, reason: 'rate_limited' };
   if (/invalid login/i.test(error.message)) return { ok: false, reason: 'invalid' };
   return { ok: false, reason: isNetworkError(error) ? 'offline' : 'unknown' };
 }
@@ -75,5 +82,7 @@ export const authMessage: Record<string, string> = {
   offline: 'Sem internet: criar conta e entrar pela primeira vez precisam de conexão',
   invalid: 'E-mail ou senha incorretos',
   disabled: 'Conta desativada. Fale com quem convidou você.',
+  rate_limited: 'Muitas tentativas seguidas. Espere um minuto e tente de novo.',
+  invalid_email: 'Confira o e-mail: parece incompleto',
   unknown: 'Não deu certo. Tente de novo em instantes.',
 };

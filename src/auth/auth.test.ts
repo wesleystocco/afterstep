@@ -136,3 +136,24 @@ describe('adoptUser', () => {
     expect(await getMeta('user_id')).toBe('u1');
   });
 });
+
+describe('clear messages for rate limit and bad e-mail', () => {
+  it('sign in: too many attempts becomes rate_limited', async () => {
+    mocks.signIn.mockResolvedValue({ error: { message: 'Request rate limit reached', status: 429, code: 'over_request_rate_limit' } });
+    expect(await signIn('a@b.com', '12345678')).toEqual({ ok: false, reason: 'rate_limited' });
+  });
+
+  it('sign up: an e-mail with a bad format becomes invalid_email, and too many attempts rate_limited', async () => {
+    mocks.rpc.mockResolvedValue({ data: true, error: null });
+    mocks.signUp.mockResolvedValue({ error: { message: 'Unable to validate email address: invalid format', code: 'email_address_invalid', status: 400 } });
+    expect(await signUpWithInvite('a@b', '12345678', 'CODIGO')).toEqual({ ok: false, reason: 'invalid_email' });
+    mocks.signUp.mockResolvedValue({ error: { message: 'email rate limit exceeded', code: 'over_email_send_rate_limit', status: 429 } });
+    expect(await signUpWithInvite('a@b.com', '12345678', 'CODIGO')).toEqual({ ok: false, reason: 'rate_limited' });
+  });
+
+  it('has a message for each new reason', async () => {
+    const { authMessage } = await import('./auth');
+    expect(authMessage.rate_limited).toBe('Muitas tentativas seguidas. Espere um minuto e tente de novo.');
+    expect(authMessage.invalid_email).toBe('Confira o e-mail: parece incompleto');
+  });
+});
