@@ -2,11 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
-import { GlassCard } from '../../ui/GlassCard';
-import { Screen } from '../../ui/Screen';
 import { authMessage, signUpWithInvite } from '../auth';
 import { clearPendingGymCode, pendingGymCode } from '../../gym/pending';
-import { AuthHero } from './AuthHero';
+import { AuthShell, PasswordField } from './AuthHero';
 
 export function Signup() {
   const navigate = useNavigate();
@@ -31,22 +29,23 @@ export function Signup() {
   }
 
   return (
-    <Screen className="auth">
-      <AuthHero subtitle={fromGym ? 'Sua academia usa o AFTERSTEP. O código dela já está preenchido.' : 'O acesso é por convite durante o beta.'} />
-      <GlassCard className="glass--hero">
-        <h1 className="screen__title">Criar conta</h1>
-        <form onSubmit={submit}>
-          <Field id="code" label="Código de convite" autoCapitalize="characters" required
-            value={code} onChange={(e) => setCode(e.target.value)} />
-          <Field id="email" label="E-mail" type="email" autoComplete="email" required
-            value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Field id="password" label="Senha (mínimo 8 caracteres)" type="password" autoComplete="new-password"
-            required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <Button type="submit" disabled={busy}>{busy ? 'Criando…' : 'Criar conta'}</Button>
-        </form>
-      </GlassCard>
-      <p className="form-note auth__switch">Já tem conta? <Link to="/entrar">Entrar</Link></p>
-    </Screen>
+    <AuthShell subtitle="Treino que se adapta a você.">
+      <h1 className="auth__title">Criar conta</h1>
+      <p className="auth__lead">{fromGym ? 'Sua academia usa o AFTERSTEP. O código dela já está preenchido.' : 'O acesso é por convite durante o beta. Peça o código à sua academia ou a quem te indicou.'}</p>
+      <form onSubmit={submit} className="auth__form">
+        <Field id="code" label="Código de convite" autoCapitalize="characters" autoComplete="off" spellCheck={false} required
+          value={code} onChange={(e) => setCode(e.target.value)} />
+        <Field id="email" label="E-mail" type="email" autoComplete="email" inputMode="email" required
+          value={email} onChange={(e) => setEmail(e.target.value)} />
+        <PasswordField id="password" label="Senha (mínimo 8 caracteres)" autoComplete="new-password"
+          required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <Button type="submit" disabled={busy}>{busy ? 'Criando…' : 'Criar conta'}</Button>
+      </form>
+      <div className="auth__other">
+        <p>Já tem conta?</p>
+        <Link className="btn btn--ghost auth__alt" to="/entrar">Entrar</Link>
+      </div>
+    </AuthShell>
   );
 }

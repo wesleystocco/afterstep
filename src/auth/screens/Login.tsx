@@ -2,11 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
-import { GlassCard } from '../../ui/GlassCard';
-import { Screen } from '../../ui/Screen';
 import { authMessage, signIn } from '../auth';
 import { afterSignIn } from '../../gym/pending';
-import { AuthHero } from './AuthHero';
+import { AuthShell, PasswordField } from './AuthHero';
 
 export function Login() {
   const navigate = useNavigate();
@@ -29,20 +27,21 @@ export function Login() {
   }
 
   return (
-    <Screen className="auth">
-      <AuthHero subtitle="Treino que se adapta a você." />
-      <GlassCard className="glass--hero">
-        <h1 className="screen__title">Entrar</h1>
-        <form onSubmit={submit}>
-          <Field id="email" label="E-mail" type="email" autoComplete="email" required
-            value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Field id="password" label="Senha" type="password" autoComplete="current-password" required
-            value={password} onChange={(e) => setPassword(e.target.value)} />
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <Button type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</Button>
-        </form>
-      </GlassCard>
-      <p className="form-note auth__switch">Tem um convite? <Link to="/cadastro">Criar conta</Link></p>
-    </Screen>
+    <AuthShell subtitle="Treino que se adapta a você.">
+      <h1 className="auth__title">Entrar</h1>
+      <p className="auth__lead">Seus treinos, sua água e sua comida continuam de onde você parou.</p>
+      <form onSubmit={submit} className="auth__form">
+        <Field id="email" label="E-mail" type="email" autoComplete="email" inputMode="email" required
+          value={email} onChange={(e) => setEmail(e.target.value)} />
+        <PasswordField id="password" label="Senha" autoComplete="current-password" required
+          value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <Button type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</Button>
+      </form>
+      <div className="auth__other">
+        <p>Primeira vez aqui?</p>
+        <Link className="btn btn--ghost auth__alt" to="/cadastro">Criar conta com convite</Link>
+      </div>
+    </AuthShell>
   );
 }
