@@ -32,7 +32,10 @@ async function load(): Promise<Summary[]> {
 }
 
 export function Train() {
-  const summaries = useLiveQuery(load, [], [] as Summary[]);
+  const loaded = useLiveQuery(load, []);
+  const summaries = loaded ?? [];
+  // Sem ficha nenhuma, ou sem nenhuma com dia marcado, "Dia de descanso" e a semana de "Folga" enganariam.
+  const hasDays = summaries.some((s) => s.routine.day_of_week !== null);
   const today = new Date().getDay();
   const todays = summaries.find((s) => s.routine.day_of_week === today);
   const navigate = useNavigate();
@@ -40,6 +43,7 @@ export function Train() {
 
   return (
     <Screen title="Treino">
+      {hasDays && (
       <div className="week" aria-label="Plano semanal">
         {WEEK_ORDER.map((d) => {
           const r = summaries.find((s) => s.routine.day_of_week === d);
@@ -51,6 +55,7 @@ export function Train() {
           );
         })}
       </div>
+      )}
 
       {todays ? (
         <GlassCard className="today-card glass--hero">
@@ -69,6 +74,13 @@ export function Train() {
             Começar treino<span className="btn__chip"><Icon name="arrow-right" size={18} /></span>
           </Button>
           <CardioToday day={today} routineDays={routineDays} />
+        </GlassCard>
+      ) : !loaded || summaries.length === 0 ? null : !hasDays ? (
+        <GlassCard className="today-card today-card--rest">
+          <span className="today-card__rest-icon" aria-hidden="true"><Icon name="list" size={26} weight="duotone" /></span>
+          <span className="eyebrow">HOJE · {DAY_LONG[today].toUpperCase()}</span>
+          <h2>Escolha uma ficha para hoje</h2>
+          <p className="form-note">Suas fichas não têm dia da semana. Abra uma abaixo para treinar, ou marque o dia ao editar a ficha.</p>
         </GlassCard>
       ) : (
         <GlassCard className="today-card today-card--rest">
@@ -105,9 +117,9 @@ export function Train() {
             </GlassCard>
           </Link>
         ))}
-        {summaries.length === 0 && (
+        {loaded && summaries.length === 0 && (
           <GlassCard>
-            <EmptyState icon="dumbbell" title="Nenhuma ficha ainda" text="Monte sua primeira ficha com os exercícios que você já faz." action={<Link to="/treino/nova" className="btn btn--primary">Criar ficha</Link>} />
+            <EmptyState icon="dumbbell" title="Nenhuma ficha ainda" text="Deixe o app montar a semana em Montar meu treino, ou crie uma ficha com os exercícios que você já faz." action={<Link to="/treino/nova" className="btn btn--primary">Criar ficha</Link>} />
           </GlassCard>
         )}
       </div>

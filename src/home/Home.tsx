@@ -158,8 +158,13 @@ export function Home() {
       ) : (
         <GlassCard className="home__card home__today">
           <span className="eyebrow">TREINO DE HOJE</span>
-          <h2>{data.hasRoutines ? 'Dia de descanso' : 'Sem fichas ainda'}</h2>
-          <Link to={data.hasRoutines ? '/treino' : '/treino/nova'}>{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha à mão'}</Link>
+          {!data.hasRoutines ? (
+            <><h2>Sem fichas ainda</h2><Link to="/treino/nova">Criar uma ficha à mão</Link></>
+          ) : data.routineDays.length === 0 ? (
+            <><h2>Escolha uma ficha para hoje</h2><Link to="/treino">Ver fichas</Link></>
+          ) : (
+            <><h2>Dia de descanso</h2><Link to="/treino">Ver plano semanal</Link></>
+          )}
           <CardioToday day={new Date().getDay()} routineDays={data.routineDays} />
         </GlassCard>
       )}

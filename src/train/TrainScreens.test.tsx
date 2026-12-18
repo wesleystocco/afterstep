@@ -151,3 +151,21 @@ describe('Ficha: últimas vezes', () => {
     expect(screen.queryByRole('list', { name: 'Últimas vezes: Supino reto' })).toBeNull();
   });
 });
+
+describe('Treino for someone without days planned', () => {
+  it('with no fichas, shows no rest day and no week of "Folga"', async () => {
+    await db.routines.clear();
+    at('/treino');
+    await screen.findByText('Nenhuma ficha ainda');
+    expect(screen.queryByText('Dia de descanso')).toBeNull();
+    expect(screen.queryByLabelText('Plano semanal')).toBeNull();
+  });
+
+  it('with fichas but no day marked, asks to pick one instead of calling it a rest day', async () => {
+    await db.routines.clear();
+    await saveRow('routines', { id: 'r9', name: 'Corpo todo', day_of_week: null, origin: 'manual', position: 0 });
+    at('/treino');
+    expect(await screen.findByText('Escolha uma ficha para hoje')).toBeTruthy();
+    expect(screen.queryByText('Dia de descanso')).toBeNull();
+  });
+});

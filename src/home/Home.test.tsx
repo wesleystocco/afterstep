@@ -341,3 +341,11 @@ describe('HOME for someone with no fichas yet', () => {
     expect(screen.getByRole('link', { name: /Montar meu treino/ }).getAttribute('href')).toBe('/treino/montar');
   });
 });
+
+it('HOME does not call it a rest day when the fichas have no day marked', async () => {
+  await saveRow('routines', { id: 'r1', name: 'Corpo todo', day_of_week: null, origin: 'manual', position: 0 });
+  renderHome();
+  expect(await screen.findByText('Escolha uma ficha para hoje')).toBeTruthy();
+  expect(screen.queryByText('Dia de descanso')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Ver fichas' }).getAttribute('href')).toBe('/treino');
+});
