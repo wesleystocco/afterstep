@@ -71,6 +71,7 @@ describe('Água card on HOME', () => {
 
 describe('week and history on HOME', () => {
   it('shows the seven days of the week with today highlighted', async () => {
+    await saveRow('routines', { id: 'r1', name: 'Treino A', day_of_week: 1, origin: 'manual', position: 0 });
     renderHome();
     const week = await screen.findByRole('list', { name: 'Sua semana' });
     expect(within(week).getAllByRole('listitem')).toHaveLength(7);
@@ -327,5 +328,16 @@ describe('HOME of a gym member', () => {
     renderHome();
     const link = await screen.findByRole('link', { name: /Academia Forte/ });
     expect(link.getAttribute('href')).toBe('/academia');
+  });
+});
+
+describe('HOME for someone with no fichas yet', () => {
+  it('hides the empty week and offers a ficha by hand next to Montar meu treino', async () => {
+    renderHome();
+    await screen.findByText('Sem fichas ainda');
+    expect(screen.queryByRole('list', { name: 'Sua semana' })).toBeNull();
+    expect(screen.queryByText(/0 de 0/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Criar uma ficha à mão' }).getAttribute('href')).toBe('/treino/nova');
+    expect(screen.getByRole('link', { name: /Montar meu treino/ }).getAttribute('href')).toBe('/treino/montar');
   });
 });

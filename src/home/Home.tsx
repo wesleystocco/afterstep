@@ -159,7 +159,7 @@ export function Home() {
         <GlassCard className="home__card home__today">
           <span className="eyebrow">TREINO DE HOJE</span>
           <h2>{data.hasRoutines ? 'Dia de descanso' : 'Sem fichas ainda'}</h2>
-          <Link to="/treino">{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha'}</Link>
+          <Link to={data.hasRoutines ? '/treino' : '/treino/nova'}>{data.hasRoutines ? 'Ver plano semanal' : 'Criar uma ficha à mão'}</Link>
           <CardioToday day={new Date().getDay()} routineDays={data.routineDays} />
         </GlassCard>
       )}
@@ -190,7 +190,8 @@ export function Home() {
 
       </div>
 
-      <WeekCard days={week} streak={data.streak} />
+      {/* Sem ficha e sem treino na semana, a faixa só diria "nenhum dia marcado": fica para depois. */}
+      {(data.hasRoutines || week.some((d) => d.done)) && <WeekCard days={week} streak={data.streak} />}
 
       <div className="home__band home__band--cards">
       {gym && <OwnerMonthCard gym={gym} />}

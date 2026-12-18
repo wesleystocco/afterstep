@@ -8,6 +8,13 @@ import type { RecentSession, WeekDay } from './week';
 
 const dayFmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
 
+/** "1 de 3 treinos" quando as fichas têm dia; sem dia marcado, só quantos foram feitos. */
+function weekCount(planned: number, done: number): string {
+  if (planned === 0) return done === 0 ? 'Nenhum dia marcado' : `${done} ${done === 1 ? 'treino feito' : 'treinos feitos'}`;
+  const total = Math.max(planned, done);
+  return `${done} de ${total} ${total === 1 ? 'treino' : 'treinos'}`;
+}
+
 export function WeekCard({ days, streak = 0 }: { days: WeekDay[]; streak?: number }) {
   const planned = days.filter((d) => d.routineName).length;
   const done = days.filter((d) => d.done).length;
@@ -16,7 +23,7 @@ export function WeekCard({ days, streak = 0 }: { days: WeekDay[]; streak?: numbe
       <div className="home__card-head">
         <strong className="home__week-title">Semana</strong>
         {streak >= 2 && <span className="home__streak"><Icon name="fire" size={14} weight="fill" />{streak} semanas seguidas</span>}
-        <span className="form-note home__week-count">{done} de {Math.max(planned, done)} {Math.max(planned, done) === 1 ? 'treino' : 'treinos'}</span>
+        <span className="form-note home__week-count">{weekCount(planned, done)}</span>
       </div>
       <ol className="week-strip" aria-label="Sua semana">
         {days.map((d) => (
