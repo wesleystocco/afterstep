@@ -68,9 +68,19 @@ Cada rodada faz **um item**, do primeiro que estiver sem `[x]`, verifica tudo, m
 42. [x] **Correções visuais.** Selos pequenos (regras, do professor, por quê?, BIA) voltaram a ser pílula: a classe das conquistas vazava para o app todo; um teste impede que volte. "Treino B" aparece como B na faixa da semana, não "Trei B".
 43. [x] **Sincronização parada fica parada.** Ao sair da conta, uma sincronização que estava começando ainda falava com o servidor; agora confere de novo depois de cada espera.
 44. [x] **docs/VISAO_GERAL.md**: o projeto em uma página para o dono (onde está, o que faz, como confiro, o que só você decide).
+45. [x] **Corpo no computador**: o card Seu físico ganhou largura própria na grade e não sai mais da caixa; um teste exige largura para todo bloco da grade.
+46. [x] **Bonequinho dos músculos** refeito: frente e costas lado a lado, proporção de corpo de verdade, músculo do dia aceso.
+47. [x] **App mais leve**: animações que ficam rodando só mexem em posição e transparência (nada de redesenhar a tela inteira); luzes do fundo paradas; um teste impede que voltem.
+48. [x] **Painel do admin**: resumo no topo (contas, novas e ativas na semana, treinos, academias), busca de conta por e-mail, erros em português com Tentar de novo, academias na cor delas com vagas, professores, alunos e check-ins; o admin edita nome, cores e logo de qualquer academia (SQL 0013).
+49. [x] **80 alimentos básicos** a mais na Nutrição (frutas, verduras, grãos, iogurte grego, cortes de carne, pratos de casa, temperos e suplementos); na busca, o comum vem primeiro.
+50. [x] **Peso do dia**: a HOME pergunta o peso de hoje (dá para desligar) e o Corpo mostra o gráfico de 7, 30, 90 dias ou tudo, com quanto subiu ou desceu.
+51. [x] **Fotos no Treino**: cartão de hoje, miniaturas das fichas e topo da ficha, com as fotos que o app já tinha.
+52. [x] **Ver como fazer**: em cada exercício (ficha e treino), um toque abre vídeos do exercício.
 
 ## Precisa do dono (não fazer sozinho)
 
+- **SQL 0013 (admin edita academias):** colar `supabase/TUDO.sql` (ou só `supabase/migrations/0013_admin_gyms.sql`) no SQL Editor do Supabase e rodar. Sem ele o painel funciona como antes e, ao salvar a marca de outra academia, avisa que falta rodar o SQL.
+- **Vídeos dentro do app:** não baixei nenhum. O banco aberto de exercícios mais usado (free-exercise-db) tem licença de domínio público no código, mas a das imagens está em dúvida (issue #12 do projeto). Para ter vídeos no próprio app: gravar os seus, pagar um banco licenciado, ou eu procuro fonte com licença clara e peço seu OK com nome, tamanho e licença antes de baixar.
 - **Esqueci a senha:** não existe ainda. O e-mail padrão do Supabase só entrega para quem é da equipe do projeto; antes de fazer o fluxo, é preciso um SMTP próprio (Resend, Brevo ou similar) configurado em Authentication → Emails e o endereço do site em URL Configuration.
 - Feito em 18/12: SQL 0012 rodado pelo dono; `npm run test:rls` 31/31 (inclui o cardápio: quem está fora da academia não manda nem lê).
 
@@ -161,6 +171,14 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - **"Treino B" vira só "B" na faixa da semana** (c452af6): a palavra "Treino" ou "Ficha" sai do nome curto. A ficha continua com o nome inteiro em todo o resto.
 - **Senha esquecida, por enquanto** (7fc29c3): o login manda falar com quem enviou o convite, e o README tem o SQL para você definir uma senha provisória. O "Esqueci a senha" de verdade depende de um serviço de e-mail próprio (veja "Precisa do dono").
 - **Botão "Aceitar" do Coach** (fcd7859): a sessão já abre com a carga sugerida, tocando ou não; o botão só guarda a sugestão em "o que o app aprendeu". Deixei a frase explicando em vez de tirar o botão; dá para tirar e deixar só "Ajustar".
+- **Luzes do fundo paradas e botão sem pulsar** (3a6dbec): eram o que mais pesava no celular. O brilho continua, só não se mexe. Se sentir falta do movimento, volto só no computador.
+- **Bonequinho de frente e de costas** (578756a): os dois lados aparecem juntos, menores; costas, glúteos e posterior só existem atrás. Se preferir só a frente maior, é uma linha.
+- **Peso do dia pergunta por padrão** (0f7a2e7): só com Medidas corporais ligadas e depois da primeira pesagem; some ao pesar ou ao tocar em "Não perguntar todo dia" (religa no Corpo). Não é dado novo: é o mesmo peso de antes.
+- **Gráfico do peso sem cor de bom ou ruim** (0f7a2e7): "1,7 kg a menos em 30 dias" em branco, porque perder pode ser ruim para quem quer ganhar.
+- **Admin edita a marca, não o resto** (ffb84ff): nome, paleta e logo de qualquer academia. Convites, membros e código continuam com o dono. O painel não mostra nenhum dado de treino ou saúde, só contagens.
+- **Fotos no Treino com o desenho por cima** (4dae2ad): mantive o desenho do equipamento (você tinha pedido) sobre a foto escurecida. Se ficar carregado, tiro o desenho das miniaturas.
+- **"Ver como fazer" abre o YouTube** (38cad73): sai do app numa aba nova, buscando "como fazer <exercício> execução correta". Só o nome do exercício vai junto.
+- **Busca de alimentos** (a606380): entre nomes que começam igual, os do dia a dia vêm antes (digitar "pão" mostra pão francês antes de pão sírio). Os valores dos 80 novos são médias de rótulos e tabelas, conferidos contra os macros por teste.
 
 ## Registro
 
@@ -208,3 +226,4 @@ Escolhas que fiz sozinho. Se não gostar de alguma, diga qual; cada uma está nu
 - 18/12/2026 12h: itens 34 a 37 (ajuda no app, primeiro uso, sincronização que insiste, README novo). 725 testes, tipos e build ok, sem segredos no build. Conferido no navegador em 375 e 1440 px. Publicado na Vercel (`index-DA5wK6aj.js`). Fica no ramo `etapa-4-progressao`; a `main` só com o OK do dono.
 - 18/12/2026 12h30: itens 38 a 44 (recarga em versão nova, login, Repetir de ontem, explicações do Coach e do RIR, selos de volta a pílula, "Treino B", sincronização parada, visão geral). 740 testes, tipos e build ok, sem segredos no build. Conferido no navegador em 375 px. Publicado na Vercel (`index-Ddgovb5p.js`). Fica no ramo `etapa-4-progressao`; a `main` só com o OK do dono.
 - 18/12/2026 13h30: com o OK do dono, a `main` avançou até 45dc79c (21 mudanças, sem conflito). GitHub Pages publicado e conferido (`index-BP2okGff.js`, com o código novo).
+- 18/12/2026 (fim da tarde): itens 45 a 52 (card do Corpo, bonequinho, app mais leve, painel do admin com edição de academias, 80 alimentos, peso do dia com gráfico, fotos no Treino, Ver como fazer). 773 testes, tipos e build ok, sem segredos no build. Conferido no navegador em 375 e 1440 px. Publicado na Vercel (`index-DKmpynEn.js`). SQL 0013 depende do dono. Fica no ramo `etapa-4-progressao`; a `main` só com o OK do dono.
