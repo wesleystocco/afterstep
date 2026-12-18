@@ -11,9 +11,14 @@ export function LegalPage({ kind }: { kind: 'termos' | 'privacidade' }) {
           um profissional de educação física ou de saúde, e podem conter erros. Você usa o app por sua conta e risco e pode
           excluir sua conta quando quiser.</p>
       ) : (
-        <p>Guardamos seus dados de treino no seu aparelho e em um banco de dados na nuvem, ligados à sua conta. Só você vê
-          esses dados; o administrador do teste vê apenas e-mail, datas e contagens. Dados opcionais ficam desligados até
-          você permitir. Você pode exportar ou excluir tudo a pedido.</p>
+        <>
+          <p>Guardamos seus dados no seu aparelho e em um banco de dados na nuvem, ligados à sua conta. O administrador do teste
+            vê apenas e-mail, datas e contagens. Check-in, medidas e nutrição ficam desligados até você permitir.</p>
+          <p>Se você entrar numa academia pelo app: o professor só vê seus treinos (data, ficha, séries e maior carga) se você
+            ligar "Compartilhar meus treinos com professores", e pode desligar quando quiser. O dono da academia vê nome, foto,
+            datas e contagens; ele nunca vê carga, medidas, nutrição nem check-in.</p>
+          <p>Você pode exportar tudo num arquivo ou excluir a conta em Perfil, Privacidade e permissões.</p>
+        </>
       )}
       <Link to="/">Voltar</Link>
     </Screen>
