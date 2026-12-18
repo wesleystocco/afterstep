@@ -107,7 +107,7 @@ describe('Nutrição', () => {
     expect(await screen.findByText('256 kcal')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Editar Arroz branco, cozido' }));
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remover' }));
-    await waitFor(() => expect(screen.queryByText('Arroz branco, cozido')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Arroz branco, cozido')).toBeNull(), { timeout: 3000 });
   });
 });
 

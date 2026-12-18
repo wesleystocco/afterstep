@@ -179,6 +179,29 @@ describe('comidas e bebidas do dia a dia', () => {
     expect(entryTags('Arroz branco, cozido')).toEqual([]);
     expect(entryTags('Algo que a pessoa criou')).toEqual([]);
   });
+
+  it('marks foods from the extended base by name, so the day alerts still see them', () => {
+    expect(entryTags('Vinho')).toContain('alcool');
+    expect(entryTags('Rum')).toContain('alcool');
+    expect(entryTags('Cerveja, pilsen 2')).toContain('alcool');
+    expect(entryTags('Levedo de cerveja')).not.toContain('alcool');
+    expect(entryTags('Refrigerante de guaraná comum')).toContain('acucar');
+    expect(entryTags('Refrigerante, tipo cola, diet')).not.toContain('acucar');
+    expect(entryTags('Bolo, pronto, coco')).toContain('doce');
+    expect(entryTags('Amendoim achocolatado')).toContain('doce');
+    expect(entryTags('Caqui, chocolate, cru')).toEqual([]);
+    expect(entryTags('Pastel, de queijo, frito')).toContain('frito');
+    expect(entryTags('Pastel, massa, crua')).toEqual([]);
+    expect(entryTags('Batata, frita, tipo chips, industrializada')).toContain('frito');
+    expect(entryTags('Manteiga, batida, com sal')).toEqual([]);
+    expect(entryTags('Batida de coco')).toContain('alcool');
+    expect(entryTags('Groselha, crua')).toEqual([]);
+    expect(entryTags('Gaseificado, baixa caloria, refrigerante de cola, com aspartame')).not.toContain('acucar');
+    expect(entryTags('Dourada de água doce, fresca')).toEqual([]);
+    expect(entryTags('Milho, doce, amarelo, enlatado')).toEqual([]);
+    expect(entryTags('Bolo de carne vegetariano')).toEqual([]);
+    expect(entryTags('Batata frita na air fryer sem óleo')).not.toContain('frito');
+  });
 });
 
 describe('alimentos básicos', () => {

@@ -23,7 +23,26 @@ const fold0 = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]
 const TAGS_BY_NAME = new Map(builtIn.map((f) => [fold0(f.name), foodInfo(f.slug).tags]));
 
 /** Marcas (álcool, açúcar, fritura…) de um registro, achadas pelo nome; alimento criado à mão não tem. */
-export const entryTags = (name: string): FoodTag[] => TAGS_BY_NAME.get(fold0(name)) ?? [];
+export const entryTags = (name: string): FoodTag[] => TAGS_BY_NAME.get(fold0(name)) ?? guessTags(fold0(name));
+
+// Alimentos da base ampliada não têm marcas prontas: as marcas saem do nome, para os avisos do dia valerem também.
+const ALCOHOL = /\b(vinho|cerveja|chope|cachaca|aguardente|licor|vodca|vodka|uisque|whisky|rum|gim|gin|conhaque|saque|caipirinha|caipiroska|quentao|espumante|champanhe|tequila|martini|bebida alcoolica)\b/;
+const NOT_ALCOHOL = /levedo|sem alcool|vinagre|para culinaria/;
+const BATIDA = /^batida\b/; // "Manteiga, batida" é outra coisa
+const SWEET_DRINK = /refrigerante|nectar|suco .*(adocad|industrializad|em po)|achocolatado (pronto|liquido)|cha gelado|energetico|bebida (sabor|esportiva|de soja)|xarope|limonada|(refresco|xarope|suco) de groselha/;
+const DIET = /\b(diet|zero|light|sem acucar|baixa caloria|aspartame|sacarina|sucralose|stevia)\b/;
+const SWEET = /brigadeiro|pudim|sorvete|chocolate|achocolatado|\bbolo\b|\bbala\b|pirulito|mousse|geleia|goiabada|pacoca|pe de moleque|doce de|biscoito recheado|recheado de chocolate|torta doce|quindim|cocada|rapadura|marshmallow|calda|cobertura|confeito|leite condensado|rosquinha|sonho\b|churros|^doce\b|(biscoito|bolacha|pao),? doce/;
+const NOT_SWEET = /^caqui|batata-doce|batata doce|bolo de carne|bolo de arroz|molho doce|agua doce/;
+const NOT_FRIED = /sem oleo/;
+const FRIED = /\bfrit[oa]s?\b|empanad|batata chips|chips de|salgadinho|coxinha|pastel frito|torresmo|nuggets|a milanesa/;
+function guessTags(n: string): FoodTag[] {
+  const tags: FoodTag[] = [];
+  if ((ALCOHOL.test(n) || BATIDA.test(n)) && !NOT_ALCOHOL.test(n)) tags.push('alcool');
+  if (SWEET_DRINK.test(n) && !DIET.test(n)) tags.push('acucar');
+  if (SWEET.test(n) && !NOT_SWEET.test(n) && !tags.includes('acucar')) tags.push('doce');
+  if (FRIED.test(n) && !NOT_FRIED.test(n)) tags.push('frito');
+  return tags;
+}
 
 const BY_SLUG = new Map(builtIn.map((f) => [f.slug, f]));
 /** Alimento que vem com o app, pelo slug (o cardápio de exemplo monta só com eles). */
