@@ -70,7 +70,7 @@ it('totals the day and groups by meal, ignoring removed entries', async () => {
 
 it('finds foods ignoring accents, case and word order', async () => {
   expect((await searchFoods('pao')).map((f) => f.slug)[0]).toBe('pao-frances');
-  expect((await searchFoods('FRANGO peito grelhado')).map((f) => f.slug)).toEqual(['frango-peito-grelhado']);
+  expect((await searchFoods('FRANGO peito grelhado')).map((f) => f.slug)[0]).toBe('frango-peito-grelhado');
   expect(await searchFoods('   ')).toEqual([]);
 });
 

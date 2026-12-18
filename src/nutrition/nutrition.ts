@@ -4,6 +4,7 @@ import type { Food, Meal, MealEntry, Profile } from '../db/types';
 import { saveProfile } from '../profile/profile';
 import { TACO_FOODS } from './tacoFoods';
 import { EVERYDAY_FOODS, EVERYDAY_SOURCE, foodInfo, type FoodTag, type FoodUnit } from './everydayFoods';
+import { isBaseMl, loadFoodBase, SOURCE_TIER } from './foodBase';
 
 /** Prefixo dos alimentos que vêm com o app: não existem no servidor, então o registro não guarda referência. */
 const BUILT_IN = 'taco:';
@@ -29,7 +30,7 @@ const BY_SLUG = new Map(builtIn.map((f) => [f.slug, f]));
 export const builtInFood = (slug: string): Food | undefined => BY_SLUG.get(slug);
 
 /** Unidade de um alimento da base: líquidos em ml. */
-export const unitOf = (food: Pick<Food, 'slug'>): FoodUnit => foodInfo(food.slug).unit;
+export const unitOf = (food: Pick<Food, 'slug'>): FoodUnit => (isBaseMl(food.slug) ? 'ml' : foodInfo(food.slug).unit);
 const unitField = (unit?: FoodUnit): { unit?: 'ml' } => (unit === 'ml' ? { unit: 'ml' } : {});
 
 export const MEALS: Array<{ key: Meal; label: string }> = [
@@ -147,6 +148,18 @@ async function allFoods(): Promise<Food[]> {
   return [...synced, ...builtIn.filter((f) => !known.has(f.slug))].filter((f) => f.deleted_at === null);
 }
 
+/** Nome sem acento de cada alimento da base ampliada, calculado uma vez só. */
+const FOLDED = new Map<string, string>();
+async function baseFoods(): Promise<Food[]> {
+  try {
+    const base = await loadFoodBase();
+    if (FOLDED.size === 0) for (const f of base) FOLDED.set(f.id, fold(f.name));
+    return base;
+  } catch {
+    return []; // sem a base ampliada a busca continua com a base curada
+  }
+}
+
 const COMMON = [
   'arroz-branco-cozido', 'feijao-carioca', 'frango-peito-grelhado', 'ovo-cozido', 'pao-frances', 'banana-prata',
   'carne-moida', 'batata-doce-cozida', 'aveia-flocos', 'iogurte-natural', 'queijo-minas-frescal', 'maca',
@@ -162,17 +175,23 @@ export async function commonFoods(): Promise<Food[]> {
 export async function searchFoods(query: string, limit = 40): Promise<Food[]> {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
-  const all = await allFoods();
-  const hits = all.filter((f) => {
-    const n = fold(f.name);
+  const curated = await allFoods();
+  const base = await baseFoods();
+  const folded = (f: Food) => FOLDED.get(f.id) ?? fold(f.name);
+  const hits = [...curated, ...base].filter((f) => {
+    const n = folded(f);
     return words.every((w) => n.includes(w));
   });
   const first = words[0];
-  const starts = (f: Food) => Number(!fold(f.name).startsWith(first));
-  // Entre os que começam igual, os do dia a dia (pão francês antes de pão sírio) vêm primeiro.
+  const starts = (f: Food) => Number(!folded(f).startsWith(first));
+  // A base curada (com porções prontas) vem antes da ampliada. Dentro de cada uma, o que começa com a palavra
+  // e os do dia a dia (pão francês antes de pão sírio) vêm primeiro; na ampliada, as fontes brasileiras, depois as
+  // estimativas e por último o USDA traduzido.
   const common = (f: Food) => Number(!COMMON.includes(f.slug));
+  const tier = (f: Food) => SOURCE_TIER[f.source] ?? 0;
+  const extra = (f: Food) => Number(tier(f) > 0);
   return hits
-    .sort((a, b) => starts(a) - starts(b) || common(a) - common(b) || a.name.length - b.name.length || a.name.localeCompare(b.name, 'pt-BR'))
+    .sort((a, b) => extra(a) - extra(b) || starts(a) - starts(b) || common(a) - common(b) || tier(a) - tier(b) || a.name.length - b.name.length || a.name.localeCompare(b.name, 'pt-BR'))
     .slice(0, limit);
 }
 

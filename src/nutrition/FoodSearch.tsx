@@ -10,6 +10,7 @@ import { Icon } from '../ui/icons';
 import { Screen } from '../ui/Screen';
 import { Sheet } from '../ui/Sheet';
 import { localDay } from '../water/water';
+import { sourceNote } from './foodBase';
 import { addFood, addManual, commonFoods, isMeal, mealLabel, portion, recentFoods, searchFoods, unitOf, type Macros } from './nutrition';
 import { foodInfo, type FoodUnit } from './everydayFoods';
 import { fmtG, fmtKcal, parseGrams } from './format';
@@ -77,11 +78,11 @@ export function FoodSearch() {
   }
 
   const shown = current === 'recent'
-    ? (recents ?? []).map((r) => ({ key: `r-${r.name}`, name: r.name, food_id: r.food_id, per100: r as Macros, grams: r.lastGrams, unit: r.unit, portions: [] }))
+    ? (recents ?? []).map((r) => ({ key: `r-${r.name}`, name: r.name, food_id: r.food_id, per100: r as Macros, grams: r.lastGrams, unit: r.unit, portions: [], note: null as string | null }))
     : (query.trim() === '' ? common ?? [] : results ?? []).map((f) => {
       const info = foodInfo(f.slug);
       const first = info.portions[0]?.amount;
-      return { key: f.id, name: f.name, food_id: f.id, per100: f as Macros, grams: first ?? (unitOf(f) === 'ml' ? 200 : 100), unit: unitOf(f), portions: info.portions };
+      return { key: f.id, name: f.name, food_id: f.id, per100: f as Macros, grams: first ?? (unitOf(f) === 'ml' ? 200 : 100), unit: unitOf(f), portions: info.portions, note: sourceNote(f.source) };
     });
   const preview = picked && parseGrams(grams) !== null ? portion(picked.per100, parseGrams(grams)!) : null;
 
@@ -119,7 +120,7 @@ export function FoodSearch() {
             {shown.map((f) => (
               <li key={f.key}>
                 <button type="button" className="food-row" onClick={() => pick(f)}>
-                  <span className="food-row__name"><strong>{f.name}</strong><span>{fmtKcal(f.per100.kcal)} kcal · 100 {f.unit} · P {fmtG(f.per100.protein_g)} · C {fmtG(f.per100.carbs_g)} · G {fmtG(f.per100.fat_g)}</span></span>
+                  <span className="food-row__name"><strong>{f.name}</strong><span>{fmtKcal(f.per100.kcal)} kcal · 100 {f.unit} · P {fmtG(f.per100.protein_g)} · C {fmtG(f.per100.carbs_g)} · G {fmtG(f.per100.fat_g)}{f.note && <> · <em className="food-row__source">{f.note}</em></>}</span></span>
                   <span className="food-row__add" aria-hidden="true"><Icon name="plus" size={18} weight="bold" /></span>
                 </button>
               </li>
@@ -133,8 +134,8 @@ export function FoodSearch() {
         <Icon name="edit" size={18} /> Criar alimento manualmente
       </Button>
       <p className="form-note food-search__credit">
-        Valores por 100 g (ou 100 ml) da Tabela Brasileira de Composição de Alimentos (TACO 4ª edição, NEPA/UNICAMP, 2011).
-        Bebidas em ml. Lanches, bebidas e doces sem TACO usam médias de rótulos: são estimativas.
+        Valores por 100 g (ou 100 ml). Fontes: TACO 4ª edição (NEPA/UNICAMP, 2011), POF 2008-2009 (IBGE) e USDA FoodData Central,
+        com nomes traduzidos para o português. Itens marcados como Estimativa são médias de receita ou de rótulo: confira a embalagem quando puder.
       </p>
 
       <Sheet open={picked !== null} onClose={() => setPicked(null)} title={picked?.name ?? ''}>

@@ -83,6 +83,7 @@
 .food-row__name { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .food-row__name strong { font-size: 15px; font-weight: 600; }
 .food-row__name span { font-size: 12px; color: var(--muted); }
+.food-row__source { font-style: normal; color: var(--text); opacity: .75; }
 .food-row__add { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--orange); background: rgba(255, 156, 85, 0.12); }
 .food-search__manual { margin-top: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .food-search__credit { font-size: 11px; line-height: 15px; text-align: center; margin: 12px 0 0; }

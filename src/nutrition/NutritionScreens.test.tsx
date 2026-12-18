@@ -150,9 +150,12 @@ describe('Busca de alimento', () => {
     expect((await db.meal_entries.toArray())[0]).toMatchObject({ name: 'Tapioca', grams: 80, kcal: 210, carbs_g: 52, protein_g: 0, food_id: null });
   });
 
-  it('credits the official food table', async () => {
+  it('credits the food tables and says which values are estimates', async () => {
     renderAt(`/nutricao/adicionar/almoco?dia=${today}`);
-    expect(await screen.findByText(/TACO 4ª edição, NEPA\/UNICAMP/)).toBeTruthy();
+    const credit = await screen.findByText(/TACO 4ª edição \(NEPA\/UNICAMP, 2011\)/);
+    expect(credit.textContent).toMatch(/POF 2008-2009 \(IBGE\)/);
+    expect(credit.textContent).toMatch(/USDA FoodData Central/);
+    expect(credit.textContent).toMatch(/Estimativa/);
   });
 });
 
